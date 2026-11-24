@@ -355,7 +355,8 @@
       "withActiveInsurance_other": "{{count}} mit aktiver Versicherung",
       "eventsAttended": "Besuchte Events",
       "upcomingCount_one": "{{count}} bevorstehend",
-      "upcomingCount_other": "{{count}} bevorstehend"
+      "upcomingCount_other": "{{count}} bevorstehend",
+      "collectionUnavailable": "Sammlung vorübergehend nicht verfügbar"
     },
     "activity": {
       "heading": "Letzte Aktivitäten",
@@ -931,6 +932,10 @@
         "joins": "Das Produkt kommt in Ihre Sammlung",
         "joinsSub": "Die Punkte werden Ihrem Konto gutgeschrieben, und wo das Produkt sie umfasst, können Sie die kostenlose Skiversicherung aktivieren."
       }
+    },
+    "lookupFailed": {
+      "title": "Ihre Sammlung kann gerade nicht angezeigt werden",
+      "detail": "Ihre Produkte sind sicher in Ihrem Wallet, aber der Dienst, der sie auflistet, antwortet nicht. Bitte versuchen Sie es später erneut."
     }
   },
   "events": {

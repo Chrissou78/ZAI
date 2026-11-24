@@ -355,7 +355,8 @@
       "withActiveInsurance_other": "{{count}} 件已激活保险",
       "eventsAttended": "已参加活动",
       "upcomingCount_one": "{{count}} 场即将开始",
-      "upcomingCount_other": "{{count}} 场即将开始"
+      "upcomingCount_other": "{{count}} 场即将开始",
+      "collectionUnavailable": "收藏暂时无法显示"
     },
     "activity": {
       "heading": "近期动态",
@@ -931,6 +932,10 @@
         "joins": "产品加入您的收藏",
         "joinsSub": "积分将计入您的余额；如产品包含免费滑雪保险，您可以将其激活。"
       }
+    },
+    "lookupFailed": {
+      "title": "暂时无法显示您的收藏",
+      "detail": "您的产品安全地保存在您的钱包中，但列出产品的服务暂时没有响应。请稍后再试。"
     }
   },
   "events": {

@@ -10,7 +10,8 @@ import { getDisplayName } from '../../lib/displayName';
 import { cardImageForTier } from '../../lib/tierCard';
 
 interface DashboardStats {
-  productsClaimed: number;
+  // null when WalletTwo's lookup failed: the count is unknown, not zero.
+  productsClaimed: number | null;
   eventsAttended: number;
   eventsUpcoming: number;
   insuranceActive: number;
@@ -393,7 +394,7 @@ const Dashboard: React.FC = () => {
       }));
 
       setStats({
-        productsClaimed: products.length,
+        productsClaimed: responseData?.walletLookupFailed ? null : products.length,
         eventsAttended: attendedEvents.length,
         eventsUpcoming: upcomingRegisteredEvents.length,
         insuranceActive: products.filter((p: any) => p.insurance?.active).length,
@@ -757,13 +758,15 @@ const Dashboard: React.FC = () => {
         {/* Products Claimed — always visible */}
         <div style={{ background: '#fff', padding: '1.5rem 1.25rem' }}>
           <div style={{ fontSize: '32px', fontWeight: 200, lineHeight: 1, color: '#1a1a1a' }}>
-            {stats.productsClaimed}
+            {stats.productsClaimed ?? '–'}
           </div>
           <div style={{ fontSize: '11px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#6a6a6a', marginTop: '6px' }}>
             {t('dashboard.stats.productsClaimed')}
           </div>
           <div style={{ fontSize: '11px', color: '#6a6a6a', marginTop: '2px' }}>
-            {stats.productsClaimed === 0 ? t('dashboard.stats.getStartedClaim') : t('dashboard.stats.withActiveInsurance', { count: stats.insuranceActive })}
+            {stats.productsClaimed === null
+              ? t('dashboard.stats.collectionUnavailable')
+              : stats.productsClaimed === 0 ? t('dashboard.stats.getStartedClaim') : t('dashboard.stats.withActiveInsurance', { count: stats.insuranceActive })}
           </div>
         </div>
 

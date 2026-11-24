@@ -752,8 +752,13 @@ export default async function handler(req, res) {
       ]);
 
       const { status: nftStatus, data: nftData } = nftResult;
-      const rawNfts = (nftStatus === 200 && nftData?.result) ? nftData.result : [];
-      console.log('[PRODUCTS] Blockchain returned', rawNfts.length, 'NFTs, status:', nftStatus);
+      // When WalletTwo's lookup fails, the list below is empty although the
+      // member still owns everything on chain. Report that, so the app warns
+      // instead of showing "0 products" (members took it as items being lost).
+      const walletLookupFailed = !(nftStatus === 200 && Array.isArray(nftData?.result));
+      const rawNfts = walletLookupFailed ? [] : nftData.result;
+      console.log('[PRODUCTS] Blockchain returned', rawNfts.length, 'NFTs, status:', nftStatus,
+        walletLookupFailed ? `LOOKUP FAILED: ${nftData?.message || 'no result'}` : '');
 
       const zaiContracts = getZaiContractsFromMap(zaiRwaMap);
 
@@ -911,6 +916,7 @@ export default async function handler(req, res) {
         success: true,
         data: collection,
         experienceCard,
+        walletLookupFailed,
         stats: {
           totalProducts: collection.length,
           hasExperienceCard: cardGranted,

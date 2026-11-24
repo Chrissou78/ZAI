@@ -359,7 +359,8 @@
       "upcomingCount_one": "{{count}} nadcházející",
       "upcomingCount_other": "{{count}} nadcházejících",
       "withActiveInsurance_few": "{{count}} s aktivním pojištěním",
-      "upcomingCount_few": "{{count}} nadcházející"
+      "upcomingCount_few": "{{count}} nadcházející",
+      "collectionUnavailable": "Sbírka je dočasně nedostupná"
     },
     "activity": {
       "heading": "Nedávná aktivita",
@@ -941,6 +942,10 @@
         "joins": "Produkt přibude do vaší sbírky",
         "joinsSub": "Body se připíšou na váš účet a u produktů, které ji zahrnují, si můžete aktivovat bezplatné lyžařské pojištění."
       }
+    },
+    "lookupFailed": {
+      "title": "Vaši sbírku teď nelze zobrazit",
+      "detail": "Vaše produkty jsou v bezpečí ve vaší peněžence, ale služba, která je zobrazuje, neodpovídá. Zkuste to prosím později."
     }
   },
   "events": {

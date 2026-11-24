@@ -398,6 +398,10 @@ const Products: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // The API could not ask WalletTwo which products the member's wallet holds.
+  // The list is then empty although nothing is lost, so warn instead of
+  // presenting "0 products claimed" as fact.
+  const [lookupFailed, setLookupFailed] = useState(false);
 
   // Width-tracking for layout branches that CSS alone can't express
   // (carousel arrow offsets, footer step grid stacking on phone widths).
@@ -558,7 +562,11 @@ const Products: React.FC = () => {
       setError(null);
       const response = await apiService.get(`/products/user/${user?.id}`);
       if (response.data?.success) {
-        setProducts(response.data.data || []);
+        const failed = !!(response.data as any).walletLookupFailed;
+        setLookupFailed(failed);
+        // A failed lookup returns an empty list; keep what is already shown
+        // rather than wiping a collection that loaded fine a moment ago.
+        if (!failed) setProducts(response.data.data || []);
 
         if ((response.data.data || []).length > 0) {
           window.dispatchEvent(new CustomEvent('zai:product-claimed'));
@@ -720,6 +728,7 @@ const Products: React.FC = () => {
 
   const totalClaimed = products.length;
   const activeInsurances = products.filter(p => p.insurance?.active).length;
+  const countsUnknown = lookupFailed && products.length === 0;
 
   if (isLoading) {
     return (
@@ -812,18 +821,41 @@ const Products: React.FC = () => {
           <div style={{ padding: '20px 24px', borderRight: bdr, display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 16, color: C.mid }}>■</span>
             <div>
-              <div style={{ fontSize: 28, fontWeight: 300, color: C.black }}>{totalClaimed}</div>
+              <div style={{ fontSize: 28, fontWeight: 300, color: C.black }}>{countsUnknown ? '–' : totalClaimed}</div>
               <div style={lbl}>{t('products.stats.productsClaimed')}</div>
             </div>
           </div>
           <div style={{ padding: '20px 24px', display: 'flex', alignItems: 'center', gap: 10 }}>
             <span style={{ fontSize: 16, color: C.green }}>●</span>
             <div>
-              <div style={{ fontSize: 28, fontWeight: 300, color: C.black }}>{activeInsurances}</div>
+              <div style={{ fontSize: 28, fontWeight: 300, color: C.black }}>{countsUnknown ? '–' : activeInsurances}</div>
               <div style={lbl}>{t('products.stats.insuranceActive')}</div>
             </div>
           </div>
         </div>
+
+        {/* ══════ COLLECTION UNAVAILABLE WARNING ══════ */}
+        {lookupFailed && (
+          <div role="alert" style={{
+            display: 'flex', alignItems: 'center', gap: 14,
+            padding: '14px 18px', marginTop: -12, marginBottom: 32,
+            border: bdr, background: C.surface,
+          }}>
+            <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#e65c00', flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 500, color: C.black }}>{t('products.lookupFailed.title')}</div>
+              <div style={{ fontSize: 11, color: C.gray, marginTop: 2 }}>{t('products.lookupFailed.detail')}</div>
+            </div>
+            <button
+              onClick={() => fetchUserProducts()}
+              style={{
+                background: 'none', border: 'none', color: C.red, cursor: 'pointer',
+                fontSize: 9.5, letterSpacing: '0.14em', textTransform: 'uppercase',
+                fontFamily: C.font, padding: '4px 6px', flexShrink: 0, whiteSpace: 'nowrap',
+              }}
+            >{t('products.errors.retry')}</button>
+          </div>
+        )}
 
         {/* ══════ CLAIM NOTIFICATION — latest only ══════
             One flat strip for every state, after the V2 design: a status dot

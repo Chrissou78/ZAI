@@ -355,7 +355,8 @@
       "withActiveInsurance_other": "{{count}} avec assurance active",
       "eventsAttended": "Événements suivis",
       "upcomingCount_one": "{{count}} à venir",
-      "upcomingCount_other": "{{count}} à venir"
+      "upcomingCount_other": "{{count}} à venir",
+      "collectionUnavailable": "Collection momentanément indisponible"
     },
     "activity": {
       "heading": "Activité récente",
@@ -931,6 +932,10 @@
         "joins": "Le produit rejoint votre collection",
         "joinsSub": "Les points sont crédités sur votre solde et, lorsque le produit l’inclut, vous pouvez activer l’assurance ski offerte."
       }
+    },
+    "lookupFailed": {
+      "title": "Votre collection ne peut pas être affichée pour le moment",
+      "detail": "Vos produits sont en sécurité dans votre portefeuille, mais le service qui les répertorie ne répond pas. Veuillez réessayer plus tard."
     }
   },
   "events": {

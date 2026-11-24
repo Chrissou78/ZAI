@@ -355,7 +355,8 @@
       "withActiveInsurance_other": "{{count}} with active insurance",
       "eventsAttended": "Events attended",
       "upcomingCount_one": "{{count}} upcoming",
-      "upcomingCount_other": "{{count}} upcoming"
+      "upcomingCount_other": "{{count}} upcoming",
+      "collectionUnavailable": "Collection temporarily unavailable"
     },
     "activity": {
       "heading": "Recent activity",
@@ -931,6 +932,10 @@
         "joins": "Product joins your collection",
         "joinsSub": "Points are credited to your balance, and where a product includes it you can activate the complimentary ski insurance."
       }
+    },
+    "lookupFailed": {
+      "title": "We can't show your collection right now",
+      "detail": "Your products are safe in your wallet, but the service that lists them is not responding. Please try again later."
     }
   },
   "events": {
