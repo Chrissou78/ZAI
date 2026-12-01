@@ -40,10 +40,11 @@ export default function ShopManager() {
     const dragged = products.find(p => p.id === dragId);
     setDragId(null);
     setOverId(null);
-    if (!dragged || dragged.id === target.id || dragged.grp !== target.grp) return;
+    if (!dragged || dragged.id === target.id || dragged.grp !== target.grp
+      || dragged.status === 'archived' || target.status === 'archived') return;
 
     const before = products;
-    const ids = products.filter(p => p.grp === dragged.grp).map(p => p.id);
+    const ids = products.filter(p => p.grp === dragged.grp && p.status !== 'archived').map(p => p.id);
     ids.splice(ids.indexOf(dragged.id), 1);
     ids.splice(ids.indexOf(target.id), 0, dragged.id);
     // Optimistic: show the new order now, put the old one back if the server refuses.
@@ -61,8 +62,8 @@ export default function ShopManager() {
     }
   };
 
-  const visible = (p: AdminProduct) => filter === 'all' || p.status === filter;
-  const total = products.length;
+  const visible = (p: AdminProduct) => (filter === 'all' ? p.status !== 'archived' : p.status === filter);
+  const total = products.filter(p => p.status !== 'archived').length;
 
   return (
     <div className="sa-scope">
@@ -94,7 +95,7 @@ export default function ShopManager() {
           <section key={g} className="sa-group">
             <div className="sa-ghead">
               <h3>{t(`adminStore.shop.groups.${g}`)}</h3>
-              <span className="sa-dim">{all.length}</span>
+              <span className="sa-dim">{all.filter(p => p.status !== 'archived').length}</span>
               <button type="button" className="sa-btn sa-btn-sm sa-push"
                 onClick={() => { setNotice(null); setEditing({ product: null, group: g }); }}>
                 {t('adminStore.shop.list.newInGroup')}

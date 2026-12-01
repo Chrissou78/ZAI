@@ -70,7 +70,10 @@ async function handleAdmin(req, res, segments, method, decoded) {
   const body = req.body;
 
   if (resource === 'products') {
-    if (segments.length === 1 && method === 'GET') return ok(res, await adminListProducts(db));
+    if (segments.length === 1 && method === 'GET') {
+      const q = new URLSearchParams(req.url.split('?')[1] || '');
+      return ok(res, await adminListProducts(db, { includeArchived: q.get('includeArchived') === '1' }));
+    }
 
     if (segments.length === 1 && method === 'POST') {
       const v = validateProductInput(body);

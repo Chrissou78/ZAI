@@ -239,12 +239,12 @@ export async function getProductBySlug(db, slug, { statuses = ['live'] } = {}) {
 
 // ── Products: admin ───────────────────────────────────────────────────────
 
-export async function adminListProducts(db) {
+export async function adminListProducts(db, { includeArchived = false } = {}) {
   const r = await db.query(`
     SELECT ${PRODUCT_COLUMNS} FROM shop_products p
-     WHERE p.status <> 'archived'
+     WHERE ($1::boolean OR p.status <> 'archived')
      ORDER BY p.grp, p.position, p.name
-  `);
+  `, [includeArchived]);
   const variants = await variantsFor(db, r.rows.map(p => p.id), { activeOnly: false });
   return r.rows.map(row => {
     const p = mapProduct(row);

@@ -90,8 +90,9 @@ function unwrap<T>(r: { data?: { success?: boolean; data?: T; error?: string } }
 
 const enc = encodeURIComponent;
 
+/** Archived products are included so the Archived filter has something to show; callers hide them elsewhere. */
 export async function fetchProducts(): Promise<AdminProduct[]> {
-  return unwrap(await apiService.get<AdminProduct[]>('/shop/admin/products'), 'load failed');
+  return unwrap(await apiService.get<AdminProduct[]>('/shop/admin/products?includeArchived=1'), 'load failed');
 }
 
 export async function fetchProduct(id: string): Promise<AdminProduct> {

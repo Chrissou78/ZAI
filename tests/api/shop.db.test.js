@@ -173,6 +173,8 @@ describe.skipIf(!url)('shop data layer (database)', () => {
     expect(await archiveProduct(getPool(), p.id)).toBe(true);
     expect((await listProducts(getPool())).map(x => x.slug)).toEqual(['c3', 'c2']);
     expect((await adminListProducts(getPool())).map(x => x.slug)).not.toContain('c1');
+    const withArchived = await adminListProducts(getPool(), { includeArchived: true });
+    expect(withArchived.find(x => x.slug === 'c1')).toMatchObject({ status: 'archived' });
   });
 
   it('reorderProducts changes nothing for duplicate ids or non-array input', async () => {

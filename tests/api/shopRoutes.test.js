@@ -145,6 +145,16 @@ describe.skipIf(!url)('shop routes', () => {
     expect((await call('GET', '/api/shop/products/route-ski')).status).toBe(404);
   });
 
+  it('lists archived products only when the admin asks for them', async () => {
+    const a = (await call('POST', '/api/shop/admin/products', { ...A(), body: product() })).body.data;
+    const b = (await call('POST', '/api/shop/admin/products', { ...A(), body: product({ slug: 'second' }) })).body.data;
+    await call('DELETE', `/api/shop/admin/products/${b.id}`, A());
+    expect((await call('GET', '/api/shop/admin/products', A())).body.data.map(p => p.id)).toEqual([a.id]);
+    const all = await call('GET', '/api/shop/admin/products?includeArchived=1', A());
+    expect(all.body.data.map(p => p.slug).sort()).toEqual(['route-ski', 'second']);
+    expect(all.body.data.find(p => p.id === b.id).status).toBe('archived');
+  });
+
   it('409s a duplicate slug and 400s an invalid body', async () => {
     await call('POST', '/api/shop/admin/products', { ...A(), body: product() });
     const dup = await call('POST', '/api/shop/admin/products', { ...A(), body: product() });
