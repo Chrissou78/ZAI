@@ -23,6 +23,9 @@
     "build": "cd apps/frontend && pnpm exec vite build",
     "start": "node server.js",
     "test": "vitest run",
+    "main:dev": "pnpm --filter zai-main dev",
+    "main:build": "pnpm --filter zai-main build",
+    "main:test": "pnpm --filter zai-main test",
     "mobile": "pnpm --filter zai-mobile start",
     "mobile:ios": "pnpm --filter zai-mobile ios",
     "mobile:android": "pnpm --filter zai-mobile android"
