@@ -1,0 +1,12 @@
+# Keeps the build context small for apps/main/Dockerfile (context = repo root).
+**/node_modules
+**/.next
+.git
+apps/mobile
+apps/main/design/src-assets
+.superpowers
+.impeccable
+**/.env
+**/.env.local
+**/.env.*.local
+**/*.tsbuildinfo

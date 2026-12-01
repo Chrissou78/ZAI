@@ -1,0 +1,35 @@
+# The main site (zai-main), built from the monorepo.
+# Build context = repository root:
+#   docker build -f apps/main/Dockerfile -t zai-main .
+# Runtime env: ZAI_API_URL (club API with /api/shop), REVALIDATE_SECRET,
+# NEXT_PUBLIC_* (see apps/main/.env.example). Listens on port 3000.
+
+FROM node:24-bookworm-slim AS build
+ENV PNPM_HOME=/pnpm \
+    NEXT_TELEMETRY_DISABLED=1 \
+    COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable
+WORKDIR /app
+
+# Manifests first so the dependency layer is cached until they change. Only
+# zai-main's manifest is needed: it has no workspace dependencies.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/main/package.json apps/main/
+RUN corepack pnpm@8.15.9 install --frozen-lockfile --filter zai-main... \
+      --reporter=append-only --config.confirmModulesPurge=false
+
+COPY apps/main apps/main
+RUN corepack pnpm@8.15.9 --filter zai-main build
+
+FROM node:24-bookworm-slim AS runtime
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000
+WORKDIR /app
+# pnpm links apps/main/node_modules into /app/node_modules/.pnpm, so both go.
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/apps/main ./apps/main
+WORKDIR /app/apps/main
+USER node
+EXPOSE 3000
+CMD ["node", "node_modules/next/dist/bin/next", "start", "-p", "3000"]

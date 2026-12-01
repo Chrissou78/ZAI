@@ -2,7 +2,7 @@
 nixPkgs = ["nodejs_20", "pnpm"]
 
 [phases.install]
-cmds = ["pnpm install --no-frozen-lockfile"]
+cmds = ["pnpm install --no-frozen-lockfile --filter '!zai-main'"]
 
 [phases.build]
 cmds = ["cd apps/frontend && pnpm exec vite build"]
