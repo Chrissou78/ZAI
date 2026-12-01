@@ -5,6 +5,8 @@ import Upcoming from '@/components/events/Upcoming'
 import BackToTop from '@/components/site/BackToTop'
 import Magnetic from '@/components/site/Magnetic'
 import Reveal from '@/components/site/Reveal'
+import { getEvents } from '@/lib/catalog'
+import type { PastEvent } from '@/lib/content'
 import '@/styles/pages/events.css'
 
 export const metadata: Metadata = { title: 'Events — zai' }
@@ -29,19 +31,16 @@ function EventsHero() {
   )
 }
 
-const PAST_EVENTS = [
-  { title: 'zai Experience Days Germany', date: '3 June 2026', place: 'Germany' },
-  { title: 'zai Experience Day Zurich', date: '24 July 2026', place: 'Zurich' },
-]
-
-function Past() {
+/** Events of the last twelve months, newest first; hidden when there are none. */
+function Past({ events }: { events: PastEvent[] }) {
+  if (!events.length) return null
   return (
     <section className="section section--dark ev-past">
       <div className="container">
         <span className="eyebrow" style={{ color: '#8a95ad' }}>Past events</span>
         <ul className="ev-past__list">
-          {PAST_EVENTS.map((p) => (
-            <li key={p.title} className="ev-past__row">
+          {events.map((p) => (
+            <li key={p.id} className="ev-past__row">
               <i />
               <div>
                 <div className="ev-past__title">{p.title}</div>
@@ -69,13 +68,14 @@ function EventsCta() {
   )
 }
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const { upcoming, past } = await getEvents()
   return (
     <div className="events">
       <Reveal />
       <EventsHero />
-      <Upcoming />
-      <Past />
+      <Upcoming events={upcoming} />
+      <Past events={past} />
       <EventsCta />
       <BackToTop />
     </div>

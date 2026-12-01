@@ -58,3 +58,9 @@
   .bag-line { grid-template-columns: 72px 1fr; }
   .bag-line__price { grid-column: 2; padding-top: 0; }
 }
+
+/* Refreshed lines (phase 2): price changed, only a few left, no longer available */
+.bag-line__note { color: var(--btn-fill); font-size: 0.62rem; margin-top: 6px; }
+.bag-line.is-unavailable .bag-line__img,
+.bag-line.is-unavailable .bag-line__price { opacity: 0.4; }
+.bag-line.is-unavailable .bag-line__price { text-decoration: line-through; }

@@ -1,5 +1,6 @@
 /* Ported from design/pages/story.css, scoped under .jp with CSS nesting.
-   Dropped: the jp-hero block (the page uses the shared ctex-hero). */
+   Dropped: the jp-hero block (the page uses the shared ctex-hero).
+   Added: the article page block at the end (the design has no article page). */
 .jp {
 /* Journal index page */
 
@@ -125,4 +126,17 @@
   align-self: flex-start;
 }
 .jp-card:hover .jp-card__cta { color: #7D1E2C; transform: translateX(4px); }
+
+/* ARTICLE (/journal/[slug]; new in phase 2, composed from the featured-story styles) */
+.jp-article { background: var(--paper); padding: clamp(36px, 4.5vw, 72px) 0; }
+.jp-article__inner { max-width: 920px; }
+.jp-article__body { max-width: 68ch; margin: clamp(32px, 4vw, 56px) 0 clamp(32px, 4vw, 48px); }
+.jp-article__body p {
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.75;
+  color: rgba(10,22,40,0.8);
+  margin: 0 0 1.4em;
+}
+.jp-article__body p:first-child { font-size: clamp(18px, 1.6vw, 22px); color: var(--ink); }
+.jp-article .jp-featured__cta:hover { color: #7D1E2C; }
 }

@@ -6,6 +6,9 @@ import Quiz from '@/components/quiz/Quiz'
 import BackToTop from '@/components/site/BackToTop'
 import Magnetic from '@/components/site/Magnetic'
 import Reveal from '@/components/site/Reveal'
+import { quizProducts } from '@/components/quiz/quizData'
+import { allProducts, getStories, type Product } from '@/lib/catalog'
+import type { Story } from '@/lib/content'
 import '@/styles/pages/home.css'
 
 const TICKER = [
@@ -68,31 +71,18 @@ function Collections() {
   )
 }
 
-const ARRIVALS = [
-  {
-    id: 'titan',
-    title: 'zai Titan',
-    desc: 'The glacier in the ski – developed for agility and lightning-fast response.',
-    img: '/assets/ski-titan.png',
-    href: '/collection/titan',
-    tint: 'var(--glacier)',
-  },
-  {
-    id: 'stone-black-marble',
-    title: 'zai Stone Black Marble',
-    desc: 'The latest member of the zai Stone ski family – a unique, natural character.',
-    img: '/assets/ski-stone-black-marble.png',
-    href: '/collection/stone-black-marble',
-    tint: 'var(--ink)',
-  },
-  {
-    id: 'summit',
-    title: 'zai Summit',
-    desc: 'Beyond the piste. An allmountain ski for all types of terrain and snow.',
-    img: '/assets/ski-summit.png',
-    href: '/collection/summit',
-    tint: 'var(--ochre)',
-  },
+/*
+ * The season's arrivals: catalogue products picked by slug (name and image come from the
+ * catalogue; a product that is not live is left out) plus the Moncler collaboration teaser,
+ * which is not a catalogue product.
+ */
+type Arrival = { id: string; title: string; desc: string; img: string; href: string; tint: string }
+type ArrivalPick = { slug: string; desc: string; tint: string } | (Arrival & { slug?: undefined })
+
+const ARRIVALS: ArrivalPick[] = [
+  { slug: 'titan', desc: 'The glacier in the ski – developed for agility and lightning-fast response.', tint: 'var(--glacier)' },
+  { slug: 'stone-black-marble', desc: 'The latest member of the zai Stone ski family – a unique, natural character.', tint: 'var(--ink)' },
+  { slug: 'summit', desc: 'Beyond the piste. An allmountain ski for all types of terrain and snow.', tint: 'var(--ochre)' },
   {
     id: 'moncler-zai',
     title: 'The Moncler Zai',
@@ -103,7 +93,15 @@ const ARRIVALS = [
   },
 ]
 
-function Arrivals() {
+function arrivals(products: Product[]): Arrival[] {
+  return ARRIVALS.flatMap((a) => {
+    if (a.slug === undefined) return [a]
+    const p = products.find((x) => x.slug === a.slug && !x.soon)
+    return p ? [{ id: p.slug, title: p.name, desc: a.desc, img: p.img, href: `/collection/${p.slug}`, tint: a.tint }] : []
+  })
+}
+
+function Arrivals({ items }: { items: Arrival[] }) {
   return (
     <section className="section arrivals">
       <div className="container">
@@ -114,7 +112,7 @@ function Arrivals() {
           </h2>
         </div>
         <div className="arrivals__grid">
-          {ARRIVALS.map((a, i) => (
+          {items.map((a, i) => (
             <Link key={a.id} href={a.href} className="arrival reveal" style={{ transitionDelay: `${i * 80}ms` }}>
               <div className="arrival__visual" style={{ '--tint': a.tint } as CSSProperties}>
                 <img loading="lazy" decoding="async" src={a.img} alt={a.title} className="arrival__ski" />
@@ -159,13 +157,8 @@ function StatsSection() {
   )
 }
 
-const STORIES = [
-  { cat: 'Insights', date: 'NOV 20, 2025', title: 'Three questions for Christian Seiler', alt: 'Christian Seiler and Benedikt in the zai LAB', src: '/assets/seiler-benedikt-lab.jpg' },
-  { cat: 'Research', date: 'OCT 03, 2025', title: 'The natural power of wool', alt: 'zai wool collection on the mountain', src: '/assets/journal-wool-group.jpg' },
-  { cat: 'Anniversary', date: 'AUG 12, 2025', title: 'zai — a pioneer for 20 years', alt: 'Two skis in the atelier press', src: '/assets/journal-20-years.jpg' },
-]
-
-function Journal() {
+/** The three newest journal stories that have a picture. */
+function Journal({ stories }: { stories: Story[] }) {
   return (
     <section className="section section--dark journal">
       <div className="container">
@@ -177,10 +170,10 @@ function Journal() {
           <Link href="/journal" className="mono journal__all">All stories →</Link>
         </div>
         <div className="journal__grid">
-          {STORIES.map((s, i) => (
-            <Link key={i} className="j-card reveal" style={{ transitionDelay: `${i * 80}ms` }} href="/journal">
+          {stories.filter((s) => s.img).slice(0, 3).map((s, i) => (
+            <Link key={s.slug} className="j-card reveal" style={{ transitionDelay: `${i * 80}ms` }} href={`/journal/${s.slug}`}>
               <div className="j-card__img" style={{ aspectRatio: '4/3.1' }}>
-                <img loading="lazy" decoding="async" src={s.src} alt={s.alt} />
+                <img loading="lazy" decoding="async" src={s.img} alt={s.title} />
               </div>
               <div className="j-card__body">
                 <div className="mono j-card__meta"><span>{s.cat}</span><span>{s.date}</span></div>
@@ -230,7 +223,8 @@ function Experience() {
   )
 }
 
-export default function Home() {
+export default async function Home() {
+  const [products, stories] = await Promise.all([allProducts(), getStories()])
   return (
     <div className="home">
       <Reveal />
@@ -243,10 +237,11 @@ export default function Home() {
         eyebrow="Chapter III · Matchmaker"
         title={<>Find the ski that is <em className="editorial">yours</em>.</>}
         intro="Tell us how you ski and we'll tell you which zai belongs under your feet. Six questions, and every answer is weighed against the whole collection."
+        products={quizProducts(products)}
       />
-      <Arrivals />
+      <Arrivals items={arrivals(products)} />
       <StatsSection />
-      <Journal />
+      <Journal stories={stories} />
       <Experience />
       <BackToTop />
     </div>

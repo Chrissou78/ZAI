@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { Product } from '@/lib/catalog'
+import type { Product } from '@/lib/product'
 import Placeholder from '@/components/site/Placeholder'
 
 export default function PGCard({ p, index }: { p: Product; index: number }) {

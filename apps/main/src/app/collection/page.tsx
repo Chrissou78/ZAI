@@ -4,7 +4,8 @@ import Reveal from '@/components/site/Reveal'
 import Quiz from '@/components/quiz/Quiz'
 import ProductGrid from '@/components/shop/ProductGrid'
 import ShopTop from '@/components/shop/ShopTop'
-import { getProducts, getSoonProducts, type Group } from '@/lib/catalog'
+import { quizProducts } from '@/components/quiz/quizData'
+import { allProducts, type Group } from '@/lib/catalog'
 import '@/styles/pages/shop.css'
 
 export const metadata: Metadata = { title: 'Collection — zai' }
@@ -40,15 +41,16 @@ const SECTIONS: { id: string; group: Group; title: string; soonLabel: string; le
   },
 ]
 
-export default function CollectionPage() {
+export default async function CollectionPage() {
+  const products = await allProducts()
   return (
     <div className="shop">
       <Reveal />
       <ShopTop />
 
       {SECTIONS.map((s) => {
-        const live = getProducts(s.group)
-        const soon = getSoonProducts(s.group)
+        const live = products.filter((p) => p.group === s.group && !p.soon)
+        const soon = products.filter((p) => p.group === s.group && p.soon)
         return (
           <section key={s.id} id={s.id} className="cat-section">
             <SectionHeader title={s.title} lede={s.lede} count={live.length} />
@@ -68,7 +70,7 @@ export default function CollectionPage() {
         )
       })}
 
-      <Quiz />
+      <Quiz products={quizProducts(products)} />
       <BackToTop />
     </div>
   )

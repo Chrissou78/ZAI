@@ -4,13 +4,14 @@ import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { useDialogFocus } from '@/lib/useDialogFocus'
 import { BagCheckout, BagEmpty, BagList } from './BagLines'
-import { useBag } from './BagProvider'
+import { useBag, useRefreshLines } from './BagProvider'
 import './bag.css'
 
 export default function BagDrawer() {
   const { lines, count, isOpen, close } = useBag()
   const panel = useRef<HTMLElement>(null)
   useDialogFocus(isOpen, panel)
+  useRefreshLines(isOpen)
 
   useEffect(() => {
     if (!isOpen) return

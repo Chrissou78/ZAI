@@ -128,4 +128,11 @@
   .pd-var .pd-cfg__label{margin-bottom:10px}
   .ph2__msg{margin:14px 0 0;color:#7D1E2C}
   .pd-bar__msg{color:#8a95ad}
+
+  /* STOCK: sold-out pills and buttons, "only a few left" (new, phase 2) */
+  .pd-pill:disabled{color:var(--fg-2);border-style:dashed;cursor:not-allowed;opacity:0.6}
+  .pd-pill:disabled:hover{border-color:var(--line)}
+  .pd-pill__out{display:block;font-family:var(--ff-mono);font-size:0.56rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;margin-top:3px}
+  .ph2__low{margin:12px 0 0;color:#7D1E2C}
+  .ph2__cta:disabled,.pd-bar__cta:disabled{opacity:0.45;pointer-events:none}
 }

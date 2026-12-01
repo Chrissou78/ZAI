@@ -1,12 +1,12 @@
 /* Ski matchmaker data and scoring, ported from design/shared/Quiz.jsx.
-   Specs and positioning taken from the zai Booklet 25/26. `slug` maps each quiz id to its catalogue product. */
+   Specs and positioning taken from the zai Booklet 25/26. The scoring table and the quiz copy
+   (spec line, build, line, why) are the matchmaker's own; names, prices and images come from
+   the catalogue, joined by `slug`. */
+import type { Product } from '@/lib/product'
 
 export interface ZaiSki {
   id: string
   slug: string
-  name: string
-  price: number
-  img: string
   spec: string
   build: string
   line: string
@@ -22,8 +22,7 @@ export interface ZaiQuestion {
 
 export const ZAI_SKIS: ZaiSki[] = [
   {
-    id: "titan", slug: "titan", name: "zai Titan", price: 2960,
-    img: "/assets/ski-titan.png",
+    id: "titan", slug: "titan",
     spec: "155–170 cm · 67 mm waist · radius 11–14 m · 1860–2020 g",
     build: "Titanal top sheet over a paulownia and beech core.",
     line: "The glacier in the ski.",
@@ -38,8 +37,7 @@ export const ZAI_SKIS: ZaiSki[] = [
     },
   },
   {
-    id: "onza", slug: "onza-black", name: "zai Onza Black", price: 9800,
-    img: "/assets/ski-onza.png",
+    id: "onza", slug: "onza-black",
     spec: "160 / 174 cm · 73–80 mm waist · radius 16–19 m · 1550 g",
     build: "Rofna porphyry gneiss over zaiíra®, zai's own carbon composite. Black or white.",
     line: "Gneiss over zaiíra®.",
@@ -54,8 +52,7 @@ export const ZAI_SKIS: ZaiSki[] = [
     },
   },
   {
-    id: "blade", slug: "blade", name: "zai Blade", price: 7900,
-    img: "/assets/ski-blade.png",
+    id: "blade", slug: "blade",
     spec: "172 cm only · 69 mm waist · radius 14.5 m · 2115 g",
     build: "Cellulose paper for damping, harmonised with the strength of titanal. CNC-milled.",
     line: "Razor sharp.",
@@ -70,8 +67,7 @@ export const ZAI_SKIS: ZaiSki[] = [
     },
   },
   {
-    id: "slate", slug: "stone-slate", name: "zai Stone Slate", price: 5900,
-    img: "/assets/ski-stone-slate.png",
+    id: "slate", slug: "stone-slate",
     spec: "155–174 cm · 72–75 mm waist · radius 14–16 m",
     build: "Upper chord of green slate — pressure-resistant, cushioning, flexible.",
     line: "The mountain in the ski.",
@@ -86,8 +82,7 @@ export const ZAI_SKIS: ZaiSki[] = [
     },
   },
   {
-    id: "blackmarble", slug: "stone-black-marble", name: "zai Stone Black Marble", price: 5900,
-    img: "/assets/ski-stone-black-marble.png",
+    id: "blackmarble", slug: "stone-black-marble",
     spec: "155–174 cm · 72–75 mm waist · radius 14–16 m",
     build: "Upper chord of dark natural stone — cushioning, flexible, pressure-stable.",
     line: "Nature and technology become one.",
@@ -102,8 +97,7 @@ export const ZAI_SKIS: ZaiSki[] = [
     },
   },
   {
-    id: "marble", slug: "stone-white-marble", name: "zai Stone White Marble", price: 5900,
-    img: "/assets/ski-stone-marble.png",
+    id: "marble", slug: "stone-white-marble",
     spec: "155–174 cm · 72–75 mm waist · radius 14–16 m",
     build: "Marble upper chord, sanded without residue so only the stone remains.",
     line: "Precious performance.",
@@ -118,8 +112,7 @@ export const ZAI_SKIS: ZaiSki[] = [
     },
   },
   {
-    id: "wood", slug: "wood-smoked-oak", name: "zai Wood Smoked Oak", price: 3260,
-    img: "/assets/ski-wood-smoked-oak.png",
+    id: "wood", slug: "wood-smoked-oak",
     spec: "155–174 cm · 72–80 mm waist · 1700–1950 g",
     build: "Pre-stressed wood core with steel and titanal; oak surface, refurbishable.",
     line: "Every ski unique.",
@@ -134,8 +127,7 @@ export const ZAI_SKIS: ZaiSki[] = [
     },
   },
   {
-    id: "summit", slug: "summit", name: "zai Summit", price: 1960,
-    img: "/assets/ski-summit.png",
+    id: "summit", slug: "summit",
     spec: "166–184 cm · 85 mm waist · radius 15.5–19.5 m · from 1625 g",
     build: "Rubber surface, clean set-up, slight tip rocker. Black or orange.",
     line: "Beyond the piste.",
@@ -150,8 +142,7 @@ export const ZAI_SKIS: ZaiSki[] = [
     },
   },
   {
-    id: "disruptor", slug: "disruptor-black", name: "zai Disruptor Black", price: 1950,
-    img: "/assets/ski-disruptor-black.png",
+    id: "disruptor", slug: "disruptor-black",
     spec: "145–181 cm · 71 mm waist · radius 9–17 m · from 1495 g",
     build: "Rubber, paulownia/beech and titanal in sandwich construction. Black or orange.",
     line: "A dynamic entry.",
@@ -208,16 +199,36 @@ export const ZAI_QUESTIONS: ZaiQuestion[] = [
   ]},
 ];
 
-export function pickZaiSki(a: Record<string, string>) {
-  const scored = ZAI_SKIS.map((s) => {
+/** What the quiz needs of a catalogue product. */
+export interface QuizProduct {
+  slug: string
+  name: string
+  price: number
+  img: string
+}
+export type QuizPick = ZaiSki & QuizProduct
+
+/** The live catalogue products the quiz can recommend (only the fields it shows). */
+export function quizProducts(products: Product[]): QuizProduct[] {
+  const slugs = new Set(ZAI_SKIS.map((s) => s.slug))
+  return products
+    .filter((p) => !p.soon && slugs.has(p.slug))
+    .map((p) => ({ slug: p.slug, name: p.name, price: p.price, img: p.img }))
+}
+
+/** Scores the skis that are in the catalogue; null when none is. */
+export function pickZaiSki(a: Record<string, string>, products: QuizProduct[]): { pick: QuizPick; runnerUp: QuizPick | null; max: number } | null {
+  const bySlug = new Map(products.map((p) => [p.slug, p]))
+  const scored = ZAI_SKIS.filter((s) => bySlug.has(s.slug)).map((s) => {
     let score = 0
     for (const q of ZAI_QUESTIONS) {
       const table = s.w[q.id]
       const v = a[q.id]
       if (table && v && table[v] != null) score += table[v]
     }
-    return { s, score }
+    return { s: { ...s, ...bySlug.get(s.slug)! }, score }
   })
+  if (!scored.length) return null
   scored.sort((x, y) => y.score - x.score)
   return { pick: scored[0].s, runnerUp: scored[1] ? scored[1].s : null, max: scored[0].score }
 }

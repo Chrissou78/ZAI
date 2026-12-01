@@ -2,56 +2,65 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { formatChf, subtotal, type Bag } from '@/lib/bag'
-import { getProduct } from '@/lib/catalog'
+import { formatChf, lineState, subtotal, variantLabel, type Bag, type Fresh } from '@/lib/bag'
 import { useBag } from './BagProvider'
 import './bag.css'
 
 const MAIL = 'info@zai.ch'
 
-/** A mailto prefilled with the bag contents (phase-1 checkout). */
-export function checkoutMailto(lines: Bag): string {
-  const rows = lines.map((l) => {
-    const p = getProduct(l.slug)
-    return `${l.qty} x ${p?.name ?? l.slug}${l.variant ? ` (${l.variant})` : ''} - ${formatChf((p?.price ?? 0) * l.qty)}`
+/** A mailto prefilled with the bag contents (phase-1 checkout); lines no longer available are left out. */
+export function checkoutMailto(lines: Bag, fresh: Fresh): string {
+  const rows = lines.flatMap((l) => {
+    const st = lineState(l, fresh)
+    if (st.unavailable) return []
+    const label = variantLabel(st.label)
+    return [`${l.qty} x ${st.name}${label ? ` (${label})` : ''} - ${formatChf(st.price * l.qty)}`]
   })
-  const body = ['Hello zai,', '', 'I would like to order:', '', ...rows, '', `Subtotal: ${formatChf(subtotal(lines))}`].join('\r\n')
+  const body = ['Hello zai,', '', 'I would like to order:', '', ...rows, '', `Subtotal: ${formatChf(subtotal(lines, fresh))}`].join('\r\n')
   return `mailto:${MAIL}?subject=${encodeURIComponent('Order enquiry')}&body=${encodeURIComponent(body)}`
 }
 
 export function BagList({ onNavigate }: { onNavigate?: () => void }) {
-  const { lines, setQty, remove } = useBag()
+  const { lines, fresh, setQty, remove } = useBag()
   return (
     <ul className="bag-lines">
       {lines.map((l) => {
-        const p = getProduct(l.slug)
-        if (!p) return null
+        const st = lineState(l, fresh)
+        const label = variantLabel(st.label)
+        const href = `/collection/${l.slug}`
         return (
-          <li key={`${l.slug}|${l.variant}`} className="bag-line">
-            <Link href={`/collection/${p.slug}`} className="bag-line__img" onClick={onNavigate} aria-label={p.name}>
-              <img src={p.img} alt="" />
+          <li key={l.variantId} className={`bag-line${st.unavailable ? ' is-unavailable' : ''}`}>
+            <Link href={href} className="bag-line__img" onClick={onNavigate} aria-label={st.name}>
+              <img src={st.img} alt="" />
             </Link>
             <div className="bag-line__main">
-              <Link href={`/collection/${p.slug}`} className="bag-line__name display" onClick={onNavigate}>
-                {p.name}
+              <Link href={href} className="bag-line__name display" onClick={onNavigate}>
+                {st.name}
               </Link>
-              {l.variant && <div className="bag-line__variant mono">{l.variant}</div>}
+              {label && <div className="bag-line__variant mono">{label}</div>}
+              {st.unavailable ? (
+                <div className="bag-line__note mono" role="status">{fresh[l.variantId] === null ? 'No longer available' : 'Sold out'}</div>
+              ) : st.changed && st.was !== undefined ? (
+                <div className="bag-line__note mono" role="status">Price changed — was {formatChf(st.was)}</div>
+              ) : st.low ? (
+                <div className="bag-line__note mono">Only a few left</div>
+              ) : null}
               <div className="bag-line__ctl">
-                <div className="bag-qty" role="group" aria-label={`Quantity of ${p.name}`}>
-                  <button type="button" onClick={() => setQty(l.slug, l.variant, l.qty - 1)} aria-label="Decrease quantity">
+                <div className="bag-qty" role="group" aria-label={`Quantity of ${st.name}`}>
+                  <button type="button" onClick={() => setQty(l.variantId, l.qty - 1)} aria-label="Decrease quantity">
                     −
                   </button>
                   <span className="mono" aria-live="polite">{l.qty}</span>
-                  <button type="button" onClick={() => setQty(l.slug, l.variant, l.qty + 1)} disabled={l.qty >= 9} aria-label="Increase quantity">
+                  <button type="button" onClick={() => setQty(l.variantId, l.qty + 1)} disabled={l.qty >= 9 || st.unavailable} aria-label="Increase quantity">
                     +
                   </button>
                 </div>
-                <button type="button" className="bag-line__remove mono" onClick={() => remove(l.slug, l.variant)}>
+                <button type="button" className="bag-line__remove mono" onClick={() => remove(l.variantId)}>
                   Remove
                 </button>
               </div>
             </div>
-            <div className="bag-line__price mono">{formatChf(p.price * l.qty)}</div>
+            <div className="bag-line__price mono">{formatChf(st.price * l.qty)}</div>
           </li>
         )
       })}
@@ -72,13 +81,13 @@ export function BagEmpty({ onNavigate }: { onNavigate?: () => void }) {
 
 /** Subtotal row plus the Checkout button, which reveals the phase-1 note. */
 export function BagCheckout({ children }: { children?: React.ReactNode }) {
-  const { lines } = useBag()
+  const { lines, fresh } = useBag()
   const [noted, setNoted] = useState(false)
   return (
     <div className="bag-sum">
       <div className="bag-sum__row">
         <span className="eyebrow">Subtotal</span>
-        <span className="bag-sum__total display">{formatChf(subtotal(lines))}</span>
+        <span className="bag-sum__total display">{formatChf(subtotal(lines, fresh))}</span>
       </div>
       <div className="bag-sum__btns">
         {children}
@@ -88,7 +97,7 @@ export function BagCheckout({ children }: { children?: React.ReactNode }) {
       </div>
       {noted && (
         <p className="bag-sum__note" role="status">
-          Card payment opens soon — for an order now, write to <a href={checkoutMailto(lines)}>{MAIL}</a>.
+          Card payment opens soon — for an order now, write to <a href={checkoutMailto(lines, fresh)}>{MAIL}</a>.
         </p>
       )}
     </div>

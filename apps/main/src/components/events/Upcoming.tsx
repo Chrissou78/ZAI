@@ -1,48 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import type { ZaiEvent } from '@/lib/content'
 import { useDialogFocus } from '@/lib/useDialogFocus'
-
-export type ZaiEvent = {
-  d: string
-  m: string
-  cat: string
-  full: string
-  title: string
-  place: string
-  body: string
-  meta?: string
-  img: string
-}
 
 const LOGO = '/assets/zai-logo-stacked.svg'
 
-export const ZAI_EVENTS: ZaiEvent[] = [
-  {
-    d: '21', m: 'Oct', cat: 'Test days', full: 'Wednesday, October 21, 2026',
-    title: 'zai Ski Test Days in Courchevel',
-    place: 'Courchevel, France',
-    body: '',
-    img: '/assets/alps-peak.jpg',
-  },
-  {
-    d: '7', m: 'Dec', cat: 'Community', full: '07.–10.12.2026',
-    title: 'zai Ski Experience Days in Samnaun',
-    place: 'Samnaun, Switzerland',
-    body: 'zai presents its new designs featuring innovative material combinations and creative construction concepts. Together, we will spend the day searching for our own individual lines on the mountain — playfully in the snow, like jackdaws in the sky.',
-    meta: '07.–10.12.2026 · Hotel Chasa Montana*****',
-    img: '/assets/quiz-corvatsch.jpg',
-  },
-  {
-    d: '30', m: 'Dec', cat: 'Test days', full: 'Wednesday, December 30, 2026',
-    title: 'zai Ski Test Days in Špindlerův Mlýn',
-    place: 'Špindlerův Mlýn, Czech Republic',
-    body: '',
-    img: '/assets/exp-carve.jpg',
-  },
-]
-
-export default function Upcoming() {
+/** Upcoming events (club events marked for the main site), soonest first. */
+export default function Upcoming({ events }: { events: ZaiEvent[] }) {
   const [open, setOpen] = useState<ZaiEvent | null>(null)
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') setOpen(null) }
@@ -57,9 +22,10 @@ export default function Upcoming() {
           <h2 className="display ev-head__title">Exclusive zai <em className="editorial">experiences</em></h2>
           <p className="ev-head__lede">Exclusive zai events, open by registration only. Each one is an invitation to come together with the zai community on the mountain.</p>
         </div>
+        {!events.length && <p className="mono">New dates follow soon.</p>}
         <div className="ev-grid">
-          {ZAI_EVENTS.map((e, i) => (
-            <article key={e.title} className="ev-card reveal" style={{ transitionDelay: `${i * 80}ms` }} onClick={() => setOpen(e)}>
+          {events.map((e, i) => (
+            <article key={e.id} className="ev-card reveal" style={{ transitionDelay: `${i * 80}ms` }} onClick={() => setOpen(e)}>
               <div className="ev-card__visual">
                 <img loading="lazy" decoding="async" src={e.img} alt="" aria-hidden="true" />
                 <div className="ev-card__date"><span className="ev-card__d">{e.d}</span><span className="ev-card__m">{e.m}</span></div>

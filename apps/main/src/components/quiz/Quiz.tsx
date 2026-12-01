@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import Magnetic from '@/components/site/Magnetic'
-import { ZAI_QUESTIONS, pickZaiSki } from './quizData'
+import { ZAI_QUESTIONS, pickZaiSki, type QuizProduct } from './quizData'
 
 interface QuizResult {
   ski: string
@@ -25,11 +25,14 @@ export default function Quiz({
   title = null,
   intro = null,
   variant = 'card',
+  products,
 }: {
   eyebrow?: string
   title?: ReactNode
   intro?: string | null
   variant?: 'card' | 'editorial'
+  /** The catalogue skis the quiz may recommend (names, prices, images). */
+  products: QuizProduct[]
 }) {
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -37,7 +40,9 @@ export default function Quiz({
   const questions = ZAI_QUESTIONS
 
   const finish = (a: Record<string, string>) => {
-    const { pick, runnerUp } = pickZaiSki(a)
+    const r = pickZaiSki(a, products)
+    if (!r) return
+    const { pick, runnerUp } = r
     setStep(questions.length)
     setResult({
       ski: pick.name, spec: pick.spec, href: `/collection/${pick.slug}`, price: pick.price, img: pick.img,

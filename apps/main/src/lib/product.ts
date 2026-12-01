@@ -1,0 +1,110 @@
+/*
+ * Shapes the pages use for catalogue products, and the variant choice logic of
+ * the product page. Client-safe: no data here — the catalogue comes from the
+ * shop API through src/lib/catalog.ts (server only).
+ */
+
+export type Group = 'ski' | 'apparel' | 'acc'
+
+/** One orderable item (SKU): a ski length, a size × colour, or the single item. */
+export interface Variant {
+  id: string
+  sku: string
+  /** Shown to buyers: "165 cm", "M · black", "—" for a product without choices. */
+  label: string
+  lengthCm: number | null
+  size: string | null
+  colour: string | null
+  price: number // CHF
+  inStock: boolean
+  /** In stock, but only a few left. */
+  low: boolean
+}
+
+export interface Product {
+  slug: string
+  name: string
+  group: Group
+  family: string
+  price: number // CHF, the product's base price
+  tagline: string
+  img: string
+  surface: string
+  core: string
+  lead: string
+  body: string[]
+  // ski only
+  table?: { l: number; w: [number, number, number]; r: [string, string, string]; g: number }[]
+  extra?: { k: string; v: string }[]
+  binding?: string
+  note?: string
+  // soft goods
+  specs?: { k: string; v: string }[]
+  strip?: string[] | null
+  /** Sizes and colours offered, in variant order (derived from the variants). */
+  sizes?: string[]
+  colours?: string[]
+  pack?: string
+  soon?: boolean
+  isNew?: boolean
+  // shop-card extras
+  cardName?: string
+  cardImg?: string
+  cardKicker?: string
+  cardTerrain?: string
+  cardTone?: string
+  /** Source label of the data ("zai collection 2025/26"); empty = no label. */
+  source: string
+  variants: Variant[]
+}
+
+export interface Choice {
+  length?: number | null
+  size?: string
+  colour?: string
+}
+
+type Dim = 'length' | 'size' | 'colour'
+
+const valueOf = (v: Variant, d: Dim) => (d === 'length' ? v.lengthCm : d === 'size' ? v.size : v.colour)
+const chosen = (c: Choice, d: Dim) => (d === 'length' ? c.length ?? null : (d === 'size' ? c.size : c.colour) || null)
+
+/** The dimensions a product's variants differ in (none for a single item). */
+export function variantDims(p: Product): Dim[] {
+  return (['length', 'size', 'colour'] as Dim[]).filter((d) => p.variants.some((v) => valueOf(v, d) != null))
+}
+
+/** The ski lengths on sale, in variant order. */
+export function variantLengths(p: Product): number[] {
+  return [...new Set(p.variants.map((v) => v.lengthCm).filter((l): l is number => l != null))]
+}
+
+/** The variant the choice points at, or undefined while the choice is incomplete. */
+export function findVariant(p: Product, c: Choice): Variant | undefined {
+  const dims = variantDims(p)
+  if (!dims.length) return p.variants.length === 1 ? p.variants[0] : undefined
+  if (dims.some((d) => chosen(c, d) == null)) return undefined
+  return p.variants.find((v) => dims.every((d) => valueOf(v, d) === chosen(c, d)))
+}
+
+/** The variant that may go into the bag for this choice: complete and in stock. */
+export function addableVariant(p: Product, c: Choice): Variant | undefined {
+  const v = findVariant(p, c)
+  return v && v.inStock ? v : undefined
+}
+
+/**
+ * Whether a pill (one value of one dimension) is sold out, given what else is
+ * chosen: sold out when no in-stock variant has that value together with the
+ * other chosen values.
+ */
+export function pillSoldOut(p: Product, dim: Dim, value: string | number, c: Choice): boolean {
+  const others = variantDims(p).filter((d) => d !== dim)
+  return !p.variants.some((v) =>
+    v.inStock && valueOf(v, dim) === value && others.every((d) => chosen(c, d) == null || valueOf(v, d) === chosen(c, d)))
+}
+
+/** Every variant is sold out (or there are none). */
+export function soldOut(p: Product): boolean {
+  return !p.variants.some((v) => v.inStock)
+}

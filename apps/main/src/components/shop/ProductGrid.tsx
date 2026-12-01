@@ -1,4 +1,4 @@
-import type { Product } from '@/lib/catalog'
+import type { Product } from '@/lib/product'
 import PGCard from './PGCard'
 
 export type Sort = 'featured' | 'asc' | 'desc' | 'new' | 'none'

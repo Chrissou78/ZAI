@@ -4,8 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useBag } from '@/components/bag/BagProvider'
 import Magnetic from '@/components/site/Magnetic'
-import { makeVariant, validVariant } from '@/lib/bag'
-import type { Product } from '@/lib/catalog'
+import { addableVariant, findVariant, pillSoldOut, soldOut, variantDims, variantLengths, type Choice, type Product, type Variant } from '@/lib/product'
 
 const GLOSS = {
   waist: 'The width of the ski underfoot. Narrower gets on edge faster; wider floats better in soft snow.',
@@ -16,57 +15,74 @@ const GLOSS = {
 
 const price = (n: number) => `CHF ${n.toLocaleString('de-CH')}`
 
-interface Choice {
-  len: number | null
-  size: string
-  colour: string
-}
-
 /** The short inline prompt for whatever the visitor still has to choose, or null when the choice is complete. */
 function missingPrompt(p: Product, c: Choice): string | null {
-  if (validVariant(p, makeVariant(p, { length: c.len ?? undefined, size: c.size, colour: c.colour }))) return null
-  if (p.group === 'ski') return 'Choose a length'
-  const needSize = !!p.sizes?.length && !c.size
-  const needColour = !!p.colours?.length && !c.colour
+  if (findVariant(p, c)) return null
+  const dims = variantDims(p)
+  if (dims.includes('length')) return 'Choose a length'
+  const needSize = dims.includes('size') && !c.size
+  const needColour = dims.includes('colour') && !c.colour
   if (needSize && needColour) return 'Choose a size and a colour'
   return needSize ? 'Choose a size' : 'Choose a colour'
 }
 
+/** The middle length, or the in-stock length nearest to it. */
+function defaultLength(p: Product): number | null {
+  const lengths = variantLengths(p)
+  if (!lengths.length) return null
+  const mid = Math.floor(lengths.length / 2)
+  const byDistance = lengths.map((l, i) => ({ l, d: Math.abs(i - mid) })).sort((a, b) => a.d - b.d)
+  return (byDistance.find(({ l }) => !pillSoldOut(p, 'length', l, {})) ?? byDistance[0]).l
+}
+
+/** The price to show: the chosen variant's, else the lowest on offer, else the product's. */
+function shownPrice(p: Product, v: Variant | undefined): number {
+  if (v) return v.price
+  return p.variants.length ? Math.min(...p.variants.map((x) => x.price)) : p.price
+}
+
 export default function ProductView({ p, related }: { p: Product; related: Product[] }) {
   const { add, open } = useBag()
-  const [len, setLen] = useState<number | null>(() => (p.table ? p.table[Math.floor(p.table.length / 2)].l : null))
+  const [len, setLen] = useState<number | null>(() => defaultLength(p))
   const [size, setSize] = useState('')
   const [colour, setColour] = useState('')
   const [tried, setTried] = useState(false)
 
-  const choice: Choice = { len, size, colour }
-  const variant = makeVariant(p, { length: len ?? undefined, size, colour })
-  const msg = missingPrompt(p, choice)
+  const choice: Choice = { length: len, size, colour }
+  const variant = findVariant(p, choice)
+  const out = soldOut(p)
+  const msg = out ? null : missingPrompt(p, choice) ?? (variant && !variant.inStock ? 'Sold out — choose another' : null)
 
   const addToBag = () => {
-    if (msg) {
+    const v = addableVariant(p, choice)
+    if (!v) {
+      if (out) return
       setTried(true)
       document.querySelector('.ph2__actions')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
-    add({ slug: p.slug, variant, qty: 1 })
+    add({ variantId: v.id, slug: p.slug, qty: 1, snapshot: { name: p.name, label: v.label, img: p.img, price: v.price } })
     open()
   }
 
+  const hero: HeroProps = { p, variant, out, len, setLen, size, setSize, colour, setColour, msg: tried ? msg : null, onAdd: addToBag }
   return (
     <>
-      <ProductHero p={p} len={len} setLen={setLen} size={size} setSize={setSize} colour={colour} setColour={setColour} msg={tried ? msg : null} onAdd={addToBag} />
+      <ProductHero {...hero} />
       <ProductStory p={p} />
       <TechData p={p} len={len} setLen={setLen} />
       <Included p={p} />
       <RelatedSkis related={related} />
-      <BuyBar p={p} variant={variant} msg={msg} onAdd={addToBag} />
+      <BuyBar p={p} variant={variant} out={out} msg={msg} onAdd={addToBag} />
     </>
   )
 }
 
-function ProductHero(props: {
+interface HeroProps {
   p: Product
+  variant: Variant | undefined
+  /** Nothing of this product is in stock. */
+  out: boolean
   len: number | null
   setLen: (n: number) => void
   size: string
@@ -75,12 +91,14 @@ function ProductHero(props: {
   setColour: (s: string) => void
   msg: string | null
   onAdd: () => void
-}) {
-  const { p } = props
-  return p.table?.length ? <HeroSki {...props} /> : <HeroSoft {...props} />
 }
 
-function HeroShell({ p, strip, config, variants, msg, onAdd }: { p: Product; strip: { k: string; v: string }[]; config?: React.ReactNode; variants?: React.ReactNode; msg: string | null; onAdd: () => void }) {
+function ProductHero(props: HeroProps) {
+  const { p } = props
+  return p.table?.length && variantLengths(p).length ? <HeroSki {...props} /> : <HeroSoft {...props} />
+}
+
+function HeroShell({ p, variant, out, strip, config, variants, msg, onAdd }: Pick<HeroProps, 'p' | 'variant' | 'out' | 'msg' | 'onAdd'> & { strip: { k: string; v: string }[]; config?: React.ReactNode; variants?: React.ReactNode }) {
   const back = p.group === 'apparel' ? '/collection#apparel' : p.group === 'acc' ? '/collection#accessories' : '/collection#ski'
   return (
     <section className="ph2">
@@ -93,11 +111,12 @@ function HeroShell({ p, strip, config, variants, msg, onAdd }: { p: Product; str
             <p className="ph2__lead">{p.lead}</p>
             <div className="ph2__price">
               <span className="mono ph2__price-k">from</span>
-              <span className="display ph2__price-v">{price(p.price)}</span>
+              <span className="display ph2__price-v">{price(shownPrice(p, variant))}</span>
             </div>
+            {variant?.inStock && variant.low && <p className="mono ph2__low">only a few left</p>}
             {variants}
             <div className="ph2__actions">
-              <Magnetic><button type="button" className="btn btn--solid ph2__cta" onClick={onAdd}>Add to bag</button></Magnetic>
+              <Magnetic><button type="button" className="btn btn--solid ph2__cta" onClick={onAdd} disabled={out}>{out ? 'Sold out' : 'Add to bag'}</button></Magnetic>
               <Link className="btn ph2__cta" href="/events">{p.group === 'ski' ? 'Test it at an event →' : 'Meet us at an event →'}</Link>
             </div>
             {msg && <p className="mono ph2__msg" role="alert">{msg}</p>}
@@ -123,31 +142,43 @@ function stripSpecs(p: Product) {
   return p.strip.map((k) => specs.find((s) => s.k === k)).filter((s): s is { k: string; v: string } => !!s)
 }
 
-function Pills({ label, options, value, onPick }: { label: string; options: string[]; value: string; onPick: (v: string) => void }) {
+/** A variant pill; one with nothing left in stock (given the rest of the choice) is disabled and says so. */
+function Pill({ on, out, onPick, children }: { on: boolean; out: boolean; onPick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" className={`pd-pill${on ? ' is-on' : ''}`} onClick={onPick} aria-pressed={on} disabled={out}>
+      {children}{out && <span className="pd-pill__out">sold out</span>}
+    </button>
+  )
+}
+
+function Pills({ label, options, value, isOut, onPick }: { label: string; options: string[]; value: string; isOut: (o: string) => boolean; onPick: (v: string) => void }) {
   return (
     <div>
       <span className="mono pd-cfg__label">{label}</span>
       <div className="pd-cfg__pills">
         {options.map((o) => (
-          <button key={o} type="button" className={`pd-pill${o === value ? ' is-on' : ''}`} onClick={() => onPick(o)} aria-pressed={o === value}>{o}</button>
+          <Pill key={o} on={o === value} out={isOut(o)} onPick={() => onPick(o)}>{o}</Pill>
         ))}
       </div>
     </div>
   )
 }
 
-function HeroSoft({ p, size, setSize, colour, setColour, msg, onAdd }: { p: Product; size: string; setSize: (s: string) => void; colour: string; setColour: (s: string) => void; msg: string | null; onAdd: () => void }) {
+function HeroSoft({ p, variant, out, size, setSize, colour, setColour, msg, onAdd }: HeroProps) {
   const hasChoice = !!p.sizes?.length || !!p.colours?.length
+  const choice = { size, colour }
   return (
     <HeroShell
       p={p}
+      variant={variant}
+      out={out}
       strip={stripSpecs(p)}
       msg={msg}
       onAdd={onAdd}
       variants={hasChoice ? (
         <div className="pd-var">
-          {!!p.sizes?.length && <Pills label="size" options={p.sizes} value={size} onPick={setSize} />}
-          {!!p.colours?.length && <Pills label="colour" options={p.colours} value={colour} onPick={setColour} />}
+          {!!p.sizes?.length && <Pills label="size" options={p.sizes} value={size} isOut={(o) => pillSoldOut(p, 'size', o, choice)} onPick={setSize} />}
+          {!!p.colours?.length && <Pills label="colour" options={p.colours} value={colour} isOut={(o) => pillSoldOut(p, 'colour', o, choice)} onPick={setColour} />}
         </div>
       ) : undefined}
     />
@@ -163,13 +194,16 @@ function Spec({ k, v, tip }: { k: string; v: string; tip?: string }) {
   )
 }
 
-function HeroSki({ p, len, setLen, msg, onAdd }: { p: Product; len: number | null; setLen: (n: number) => void; msg: string | null; onAdd: () => void }) {
+function HeroSki({ p, variant, out, len, setLen, msg, onAdd }: HeroProps) {
   const table = p.table!
+  const lengths = variantLengths(p)
   const row = table.find((r) => r.l === len) || table[0]
-  const one = table.length === 1
+  const one = lengths.length === 1
   return (
     <HeroShell
       p={p}
+      variant={variant}
+      out={out}
       strip={[]}
       msg={msg}
       onAdd={onAdd}
@@ -178,11 +212,11 @@ function HeroSki({ p, len, setLen, msg, onAdd }: { p: Product; len: number | nul
           <div className="pd-cfg__lengths">
             <span className="mono pd-cfg__label">length{one ? '' : ' — cm'}</span>
             {one ? (
-              <p className="pd-cfg__single">Built in one length only — {row.l} cm.</p>
+              <p className="pd-cfg__single">Built in one length only — {lengths[0]} cm.</p>
             ) : (
               <div className="pd-cfg__pills">
-                {table.map((r) => (
-                  <button key={r.l} type="button" className={`pd-pill${r.l === row.l ? ' is-on' : ''}`} onClick={() => setLen(r.l)} aria-pressed={r.l === row.l}>{r.l}</button>
+                {lengths.map((l) => (
+                  <Pill key={l} on={l === len} out={pillSoldOut(p, 'length', l, {})} onPick={() => setLen(l)}>{l}</Pill>
                 ))}
               </div>
             )}
@@ -200,7 +234,7 @@ function HeroSki({ p, len, setLen, msg, onAdd }: { p: Product; len: number | nul
   )
 }
 
-function BuyBar({ p, variant, msg, onAdd }: { p: Product; variant: string; msg: string | null; onAdd: () => void }) {
+function BuyBar({ p, variant, out, msg, onAdd }: { p: Product; variant: Variant | undefined; out: boolean; msg: string | null; onAdd: () => void }) {
   const [on, setOn] = useState(false)
   const st = useRef(false)
   useEffect(() => {
@@ -213,16 +247,19 @@ function BuyBar({ p, variant, msg, onAdd }: { p: Product; variant: string; msg: 
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
   }, [])
+  const label = variant && variant.inStock && variant.label !== '—' ? variant.label : ''
   return (
     <div className={`pd-bar${on ? ' is-on' : ''}`} aria-hidden={!on}>
       <div className="container pd-bar__in">
         <div className="pd-bar__id">
           <span className="display pd-bar__name">{p.name}</span>
-          {variant ? <span className="mono pd-bar__len">{variant}</span> : msg && <span className="mono pd-bar__len pd-bar__msg">{msg}</span>}
+          {out ? <span className="mono pd-bar__len pd-bar__msg">sold out</span>
+            : label ? <span className="mono pd-bar__len">{label}</span>
+              : msg && <span className="mono pd-bar__len pd-bar__msg">{msg}</span>}
         </div>
         <div className="pd-bar__end">
-          <span className="mono pd-bar__price">{price(p.price)}</span>
-          <button type="button" className="btn btn--accent pd-bar__cta" tabIndex={on ? 0 : -1} onClick={onAdd}>Add to bag</button>
+          <span className="mono pd-bar__price">{price(shownPrice(p, variant))}</span>
+          <button type="button" className="btn btn--accent pd-bar__cta" tabIndex={on ? 0 : -1} onClick={onAdd} disabled={out}>{out ? 'Sold out' : 'Add to bag'}</button>
         </div>
       </div>
     </div>
@@ -256,7 +293,7 @@ function TechData({ p, len, setLen }: { p: Product; len: number | null; setLen: 
         <div className="container">
           <div className="pd-tech__head">
             <h2 className="display pd-tech__title">Details</h2>
-            {p.source !== false && <span className="mono pd-tech__src">zai collection 2025/26</span>}
+            {p.source && <span className="mono pd-tech__src">{p.source}</span>}
           </div>
           <dl className="pd-spec">
             {rows.map((s) => (
@@ -270,12 +307,15 @@ function TechData({ p, len, setLen }: { p: Product; len: number | null; setLen: 
       </section>
     )
   }
+  const lengths = variantLengths(p)
+  // A row selects its length when that length is on sale and in stock.
+  const pick = (l: number) => { if (lengths.includes(l) && !pillSoldOut(p, 'length', l, {})) setLen(l) }
   return (
     <section className="section pd-tech">
       <div className="container">
         <div className="pd-tech__head">
           <h2 className="display pd-tech__title">Technical data</h2>
-          <span className="mono pd-tech__src">zai collection 2025/26</span>
+          {p.source && <span className="mono pd-tech__src">{p.source}</span>}
         </div>
         <div className="pd-tech__scroll">
           <table className="pd-tech__table">
@@ -293,7 +333,7 @@ function TechData({ p, len, setLen }: { p: Product; len: number | null; setLen: 
             </thead>
             <tbody>
               {p.table.map((r) => (
-                <tr key={r.l} className={r.l === len ? 'is-on' : ''} onClick={() => setLen(r.l)}>
+                <tr key={r.l} className={r.l === len ? 'is-on' : ''} onClick={() => pick(r.l)}>
                   <td>{r.l} cm</td>
                   <td>{r.w[0]} mm</td>
                   <td>{r.w[1]} mm</td>
