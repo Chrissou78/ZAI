@@ -3,6 +3,7 @@ import BackToTop from '@/components/site/BackToTop'
 import Footer from '@/components/site/Footer'
 import Nav from '@/components/site/Nav'
 import Reveal from '@/components/site/Reveal'
+import Quiz from '@/components/quiz/Quiz'
 import ProductGrid from '@/components/shop/ProductGrid'
 import ShopTop from '@/components/shop/ShopTop'
 import { getProducts, getSoonProducts, type Group } from '@/lib/catalog'
@@ -70,7 +71,7 @@ export default function CollectionPage() {
         )
       })}
 
-      {/* The design ends this page with the quiz band; the quiz component arrives with the home page task. */}
+      <Quiz />
       <Footer />
       <BackToTop />
     </div>
