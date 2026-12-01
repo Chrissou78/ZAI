@@ -7,6 +7,11 @@ import PromoManager from '../Promo/admin/PromoManager';
 import ShopManager from '../Admin/shop/ShopManager';
 import MainEventsManager from '../Admin/shop/MainEventsManager';
 
+// The main-site admin (Shop tab, main-site events, story main-site fields) is
+// shown only where VITE_MAIN_SITE_ADMIN=true, so the live club keeps its admin
+// unchanged until the main site goes live.
+const MAIN_SITE_ADMIN = import.meta.env.VITE_MAIN_SITE_ADMIN === 'true';
+
 const C = {
   black: '#0a0a0a', white: '#f5f4f0', red: '#7A222E',
   gray: '#6a6a6a', border: '#e0ddd6', surface: '#f0ede6',
@@ -837,16 +842,18 @@ function MediaManager() {
 
   const save = async () => {
     const slug = String(editing.slug || '').trim();
-    if (slug && (slug.length > 80 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))) {
+    if (MAIN_SITE_ADMIN && slug && (slug.length > 80 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))) {
       alert(t('adminStore.mainSite.story.slugInvalid'));
       return;
     }
     // Paragraphs are typed separated by blank lines; the server stores a list.
-    const { _bodyText, ...rest } = editing;
-    const payload = {
-      ...rest, slug,
+    const { _bodyText, slug: _slug, show_on_main, body: _body, ...rest } = editing;
+    // Without the main-site admin the story's main-site fields are not sent,
+    // so saving here never changes them.
+    const payload = MAIN_SITE_ADMIN ? {
+      ...rest, slug, show_on_main,
       body: String(_bodyText ?? '').split(/\n{2,}/).map((x: string) => x.trim()).filter(Boolean),
-    };
+    } : rest;
     setSaving(true);
     try {
       if (editing.id) {
@@ -906,7 +913,7 @@ function MediaManager() {
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 3 }}>
                 <span style={{ fontSize: 14, fontWeight: 600, wordBreak: 'break-word' }}>{s.title}</span>
                 {s.featured && <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 6px', background: C.red, color: '#fff', borderRadius: 2, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{t('adminStore.common.featured')}</span>}
-                {s.show_on_main && <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 6px', background: C.surface, color: C.mid, border: BR, borderRadius: 2, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{t('adminStore.mainSite.badge')}</span>}
+                {MAIN_SITE_ADMIN && s.show_on_main && <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 6px', background: C.surface, color: C.mid, border: BR, borderRadius: 2, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{t('adminStore.mainSite.badge')}</span>}
               </div>
               <div style={{ fontSize: 12, color: C.gray }}>
                 {s.media_type} · {s.category} · {fmtDate(s.published_at)}
@@ -971,7 +978,7 @@ function MediaManager() {
               {t('adminStore.common.featured')}
             </label>
           </div>
-          <div style={{ border: BR, borderRadius: 6, padding: '14px 14px 2px', marginBottom: 20, background: C.surface }}>
+          {MAIN_SITE_ADMIN && <div style={{ border: BR, borderRadius: 6, padding: '14px 14px 2px', marginBottom: 20, background: C.surface }}>
             <label style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', marginBottom: 14, fontWeight: 600 }}>
               <input type="checkbox" checked={editing.show_on_main === true} onChange={e => set('show_on_main', e.target.checked)} />
               {t('adminStore.mainSite.show')}
@@ -986,7 +993,7 @@ function MediaManager() {
               <textarea style={{ ...INPUT, minHeight: 120, resize: 'vertical' }} value={editing._bodyText || ''} onChange={e => set('_bodyText', e.target.value)} />
               <div style={{ fontSize: 11, color: C.gray, marginTop: 6 }}>{t('adminStore.mainSite.story.bodyHint')}</div>
             </Field>
-          </div>
+          </div>}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
             <button style={BTN_SECONDARY} onClick={() => setEditing(null)}>{t('adminStore.common.cancel')}</button>
             <button style={{ ...BTN_PRIMARY, opacity: saving ? 0.6 : 1 }} onClick={save} disabled={saving || !editing.title}>
@@ -1489,7 +1496,7 @@ export default function AdminStore() {
             { key: 'orders', label: t('adminStore.tabs.orders'), dot: pendingOrders > 0 },
             { key: 'points', label: t('adminStore.tabs.points') },
             { key: 'promos', label: t('adminStore.tabs.promos') },
-          ] as const).map(tabItem => (
+          ] as const).filter(tabItem => MAIN_SITE_ADMIN || (tabItem.key !== 'shop' && tabItem.key !== 'events')).map(tabItem => (
             <button key={tabItem.key} onClick={() => setTab(tabItem.key)} style={{
               padding: '12px 20px', background: 'none', border: 'none',
               borderBottom: tab === tabItem.key ? `2px solid ${C.black}` : '2px solid transparent',
@@ -1514,8 +1521,8 @@ export default function AdminStore() {
 
         {tab === 'orders' && <OrdersManager />}
         {tab === 'points' && <PointsManager />}
-        {tab === 'shop' && <ShopManager />}
-        {tab === 'events' && <MainEventsManager />}
+        {MAIN_SITE_ADMIN && tab === 'shop' && <ShopManager />}
+        {MAIN_SITE_ADMIN && tab === 'events' && <MainEventsManager />}
         {tab === 'deals' && <DealsManager />}
         {tab === 'collectibles' && <CollectiblesManager />}
         {tab === 'media' && <MediaManager />}

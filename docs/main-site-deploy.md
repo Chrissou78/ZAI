@@ -23,3 +23,12 @@ and committed. The root `.dockerignore` keeps `node_modules`, `.git`,
 The club's Nixpacks build (`nixpacks.toml`) installs every workspace package
 except `zai-main`. Nixpacks reads the same root `.dockerignore`, so the club
 build no longer sees `apps/mobile` either (the club never used it).
+
+## Club frontend: main-site admin switch
+
+`VITE_MAIN_SITE_ADMIN` (build-time, `apps/frontend`; there is no frontend env
+example file, so it is documented here). Set it to `true` to show the Shop tab,
+the "Events (main site)" tab and the main-site fields of a story (show on main
+site, slug, body) in Admin → Store & Content. Any other value, or unset, hides
+them and the story form leaves those fields untouched. Leave it unset on the
+live club until the main site goes live.
