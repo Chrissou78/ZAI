@@ -1957,7 +1957,10 @@ export default async function handler(req, res) {
     }
   } catch (err) {
     // requireAdmin throws FORBIDDEN; that is a refusal, not a server fault.
-    if (err?.message === 'FORBIDDEN') return res.status(403).json({ error: 'Forbidden' });
+    if (err?.message === 'FORBIDDEN') {
+      console.warn(`[store] refused admin call ${req.method} ${fullPath} for ${userId}`);
+      return res.status(403).json({ error: 'Forbidden' });
+    }
     console.error(`[store] ${domain} error:`, err);
     return res.status(500).json({ error: err.message || 'Internal error' });
   }
