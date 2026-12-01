@@ -211,9 +211,6 @@ export async function initDB() {
         role TEXT NOT NULL DEFAULT 'member',
         updated_at TIMESTAMPTZ DEFAULT NOW()
       );
-      -- isAdmin()/getUserRole() also match by wallet. Older databases got this
-      -- column outside initDB; create it here so a fresh database works too.
-      ALTER TABLE user_roles ADD COLUMN IF NOT EXISTS wallet TEXT;
 
       CREATE TABLE IF NOT EXISTS admin_emails (
         email TEXT PRIMARY KEY,
@@ -656,6 +653,17 @@ export async function initDB() {
         '[DB] Could not create idx_points_promo_once — promo claims rely on the ' +
         'advisory-lock check only. Detail:', idxErr.message
       );
+    }
+
+    // isAdmin()/getUserRole() also match by wallet. Older databases got this
+    // column outside initDB; create it here so a fresh database works too. Kept
+    // out of the big batch: if user_roles has another owner, Postgres raises
+    // "must be owner" even though the column exists, and that would roll back
+    // the whole batch.
+    try {
+      await pool.query('ALTER TABLE user_roles ADD COLUMN IF NOT EXISTS wallet TEXT');
+    } catch (err) {
+      console.error('[DB] Could not add user_roles.wallet — admin checks by wallet may fail on a fresh database. Detail:', err.message);
     }
 
     // ── Seed owner role from env var (no hardcoded ID) ──
