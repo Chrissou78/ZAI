@@ -344,6 +344,12 @@ export async function initDB() {
       -- tell the two apart without this flag.
       ALTER TABLE deal_redemptions ADD COLUMN IF NOT EXISTS points_only BOOLEAN DEFAULT false;
 
+      -- Points-only redemptions. Rather than a parallel table, a deal can be
+      -- flagged points_only: it is then bought with points alone and has no
+      -- money path at all (price_chf stays 0 and Stripe is never involved).
+      -- Reuses the whole existing deals admin/listing pipeline.
+      ALTER TABLE deals ADD COLUMN IF NOT EXISTS points_only BOOLEAN DEFAULT false;
+
       -- Backfill for rows written before the flag existed.
       UPDATE deal_redemptions r SET points_only = true
         FROM deals d
@@ -351,11 +357,6 @@ export async function initDB() {
          AND r.points_only IS DISTINCT FROM true;
       ALTER TABLE deals ADD COLUMN IF NOT EXISTS contract_address TEXT DEFAULT '';
 
-      -- Points-only redemptions. Rather than a parallel table, a deal can be
-      -- flagged points_only: it is then bought with points alone and has no
-      -- money path at all (price_chf stays 0 and Stripe is never involved).
-      -- Reuses the whole existing deals admin/listing pipeline.
-      ALTER TABLE deals ADD COLUMN IF NOT EXISTS points_only BOOLEAN DEFAULT false;
       ALTER TABLE deals ADD COLUMN IF NOT EXISTS points_price INT DEFAULT 0;
 
       -- One event voucher per member per tier, unlocked by reaching that
