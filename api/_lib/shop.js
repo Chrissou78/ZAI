@@ -460,3 +460,29 @@ export async function getMainStory(db, slug) {
   `, [slug]);
   return r.rows[0] ? mapStory(r.rows[0]) : null;
 }
+
+// ── Main-site cache refresh ───────────────────────────────────────────────
+
+/**
+ * Tell the main site its shop data changed (best effort). Skipped when
+ * MAIN_SITE_URL or MAIN_REVALIDATE_SECRET is unset; times out after 5 s;
+ * never throws, so an admin write never fails because of it.
+ */
+export async function notifyMain(paths = []) {
+  const base = process.env.MAIN_SITE_URL;
+  const secret = process.env.MAIN_REVALIDATE_SECRET;
+  if (!base || !secret) return false;
+  try {
+    const res = await fetch(`${base.replace(/\/+$/, '')}/api/revalidate`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-revalidate-secret': secret },
+      body: JSON.stringify({ tags: ['shop'], paths }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) console.warn(`[shop] main-site revalidate answered ${res.status}`);
+    return res.ok;
+  } catch (e) {
+    console.warn('[shop] main-site revalidate failed:', e.message);
+    return false;
+  }
+}

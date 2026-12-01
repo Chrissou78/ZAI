@@ -4,7 +4,8 @@
   "outputDirectory": "apps/frontend/dist",
   "functions": {
     "api/products/[...path].js": { "maxDuration": 60 },
-    "api/store/[...path].js": { "maxDuration": 60 }
+    "api/store/[...path].js": { "maxDuration": 60 },
+    "api/shop/[...path].js": { "maxDuration": 60 }
   },
   "routes": [
     { "src": "/api/auth/(.*)", "dest": "/api/auth/[...path]" },
@@ -12,6 +13,7 @@
     { "src": "/api/events(?:/(.*)|$)", "dest": "/api/events/[...path]" },
     { "src": "/api/products/(.*)", "dest": "/api/products/[...path]" },
     { "src": "/api/store/(.*)", "dest": "/api/store/[...path]" },
+    { "src": "/api/shop/(.*)", "dest": "/api/shop/[...path]" },
     { "src": "/api/users/(.*)", "dest": "/api/users/[...path]" },
     { "src": "/api/wallettwo/(.*)", "dest": "/api/wallettwo/[...path]" },
     { "src": "/api/health", "dest": "/api/health.js" },
