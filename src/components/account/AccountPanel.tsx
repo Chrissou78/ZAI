@@ -11,6 +11,35 @@ const clubUrl = process.env.NEXT_PUBLIC_CLUB_URL || 'https://zai.onchainlabs.ch'
 const companyId = process.env.NEXT_PUBLIC_WALLETTWO_COMPANY_ID || 'p7IH5cVirHbWy1a0hPxeKro5j9bRSJtt'
 const iframeSrc = `https://wallet.wallettwo.com/auth/login?action=session&iframe=true&companyId=${encodeURIComponent(companyId)}`
 
+const logoutSrc = () =>
+  `https://wallet.wallettwo.com/auth/login?action=logout&iframe=true&auto_accept=true&companyId=${encodeURIComponent(companyId)}&_t=${Date.now()}`
+
+/** Ends the WalletTwo session through an off-screen frame (as the Experience Club does); resolves on its wallet_logout message or after 6 s. */
+function endWalletSession(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    const iframe = document.createElement('iframe')
+    // Not display:none: Safari would not run its script.
+    iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:400px;height:600px;opacity:0;pointer-events:none;'
+    iframe.setAttribute('aria-hidden', 'true')
+    iframe.tabIndex = -1
+    iframe.title = 'Experience Club sign-out'
+    iframe.src = logoutSrc()
+    const done = () => {
+      clearTimeout(timer)
+      window.removeEventListener('message', onMessage)
+      iframe.remove()
+      resolve()
+    }
+    const timer = setTimeout(done, 6000)
+    const onMessage = (event: MessageEvent) => {
+      if (!trustedOrigin(event.origin) || event.source !== iframe.contentWindow) return
+      if (event.data?.type === 'wallet_logout') done()
+    }
+    window.addEventListener('message', onMessage)
+    document.body.appendChild(iframe)
+  })
+}
+
 const AUTH_STEPS = ['login_required', 'pin_required', 'register_required', 'email_verification_required', 'wallet_required']
 const UNREACHABLE = 'The Experience Club cannot be reached right now. Please try again in a moment.'
 
@@ -40,6 +69,7 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
   const [canRetry, setCanRetry] = useState(false)
   const [frameKey, setFrameKey] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
@@ -131,10 +161,16 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
   }, [showFrame, onSignedIn])
 
   const signOut = async () => {
+    if (signingOut) return
+    setSigningOut(true)
+    try {
+      await endWalletSession()
+    } catch {}
     try {
       await fetch('/api/member/session', { method: 'DELETE' })
     } catch {}
     onSignedOut()
+    setSigningOut(false)
     close()
   }
 
@@ -169,9 +205,13 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
               <a className="btn" href={clubUrl}>
                 Open the Experience Club
               </a>
-              <button type="button" className="account-panel__signout mono" onClick={signOut}>
-                Sign out
-              </button>
+              {signingOut ? (
+                <p className="account-panel__note" role="status">Signing you out…</p>
+              ) : (
+                <button type="button" className="account-panel__signout mono" onClick={signOut}>
+                  Sign out
+                </button>
+              )}
             </>
           )}
           {state === 'out' && (
