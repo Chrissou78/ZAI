@@ -58,20 +58,25 @@ there with no change to those queries. The dashboard's type-to-dot-colour mappin
 
 ### Member (any signed-in user)
 
-- `GET /api/store/promos/active` → `{ promo: { id, title, message, startsOn, endsOn, points, bannerUrl } | null }`.
+- `GET /api/store/promos/active` → `{ success: true, data: { id, title, message, startsOn, endsOn, points, bannerUrl } | null }`.
   The live, active campaign this member has not claimed, earliest `starts_on` first (ties: oldest
   `created_at`). One promo at a time; a second live one shows on a later visit after the first is
   claimed.
 - `POST /api/store/promos/:id/claim` → in one transaction on a pool client:
   1. load the campaign; 404 if missing or inactive, 409 `not_live` if outside its window;
   2. `INSERT ... ON CONFLICT DO NOTHING RETURNING id` into `points_ledger`;
-  3. `COMMIT`, then return `{ claimed: true|false, points, balance }` (`claimed: false` means it was
-     already claimed; still 200 so the client simply shows the confirmation with the real balance).
+  3. `COMMIT`, then return `{ success: true, data: { claimed, points, balance } }` (`claimed: false`
+     means it was already claimed; still 200 so the client simply shows the confirmation with the real
+     balance).
 
 `/store/promos` is added to `NO_CACHE_PATTERNS` in `apps/frontend/src/services/api.ts` so the active
 promo is never served from the sessionStorage cache.
 
 ### Admin (inside `handleStoreAdmin`, so `requireAdmin` already applies)
+
+A non-admin gets 403: the store router now maps `requireAdmin`'s `FORBIDDEN` to 403 instead of the
+generic 500.
+
 
 - `GET /api/store/admin/promos` → every active campaign with `status`, `claimCount`, `pointsGiven`,
   plus `memberCount` (for the "of members" rate).
@@ -97,8 +102,8 @@ the dates of an ended campaign makes it run again for members who never claimed 
   type, title, message, gift box "+500 points" with the "click the button" line, one **Accept the gift**
   button, × in the corner. Backdrop click, × and Escape close it and record nothing.
 - Accept: button shows a busy state, POSTs the claim, then the popup switches to the confirmation
-  ("Points are yours", new balance, **Back to the club**) and a toast "+500 points added to your
-  balance". On error the popup stays open with a short translated error and the button re-enabled.
+  ("Points are yours", new balance, **Back to the club**); the club has no toast component, so the
+  confirmation is the acknowledgement. On error the popup stays open with a short translated error and the button re-enabled.
 - After a successful claim it dispatches `window` event `zai:points-updated`. Dashboard, Rewards,
   PointsStore, Profile and Updates listen for it and re-fetch their balance (and the dashboard its
   activity), following the existing `zai:experience-card-updated` pattern.
