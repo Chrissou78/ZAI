@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { testDatabaseUrl } from './testDb.js';
 import jwt from 'jsonwebtoken';
 import { zurichToday } from '../../api/_lib/promos.js';
 
-const url = process.env.TEST_DATABASE_URL;
+const url = testDatabaseUrl();
 const SECRET = 'test-only-secret-for-promo-route-tests-0123456789abcdef0123456789';
 let handler;
 let getPool;

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { testDatabaseUrl } from './testDb.js';
 import { getPool, initDB } from '../../api/db.js';
 import {
   claimPromo, findActivePromo, createPromo, listClaims, listPromos, removePromo, updatePromo,
@@ -6,7 +7,7 @@ import {
 
 // getPool() reads DATABASE_URL on first use, so pointing it at the test
 // database here (after the imports, before any query) is enough.
-const url = process.env.TEST_DATABASE_URL;
+const url = testDatabaseUrl();
 if (url) process.env.DATABASE_URL = url;
 
 const TODAY = '2026-12-10';
