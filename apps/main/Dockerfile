@@ -27,8 +27,10 @@ ENV NODE_ENV=production \
     PORT=3000
 WORKDIR /app
 # pnpm links apps/main/node_modules into /app/node_modules/.pnpm, so both go.
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/apps/main ./apps/main
+# Owned by node: at run time Next writes its fetch cache and revalidated pages
+# under apps/main/.next (cache/fetch-cache, server/route-cache).
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/apps/main ./apps/main
 WORKDIR /app/apps/main
 USER node
 EXPOSE 3000
