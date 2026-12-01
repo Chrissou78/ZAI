@@ -20,13 +20,16 @@ export default function ShopManager() {
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
 
+  /** Resolves true when the list was refreshed. A quiet reload keeps the old list on failure. */
   const load = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
     setLoadFailed(false);
     try {
       setProducts(await fetchProducts());
+      return true;
     } catch {
       if (!quiet) setLoadFailed(true);
+      return false;
     } finally {
       if (!quiet) setLoading(false);
     }
@@ -48,18 +51,21 @@ export default function ShopManager() {
     ids.splice(ids.indexOf(dragged.id), 1);
     ids.splice(ids.indexOf(target.id), 0, dragged.id);
     // Optimistic: show the new order now, put the old one back if the server refuses.
+    // Only the group's non-archived slots take the new order; archived products
+    // were not part of the drag and keep their place.
     const byId = new Map(products.map(p => [p.id, p]));
     const reordered = ids.map(id => byId.get(id)!);
     let k = 0;
-    setProducts(products.map(p => (p.grp === dragged.grp ? reordered[k++] : p)));
+    setProducts(products.map(p => (p.grp === dragged.grp && p.status !== 'archived' ? reordered[k++] : p)));
     setNotice(null);
     try {
       await reorderProducts(dragged.grp, ids);
-      load(true);
     } catch {
       setProducts(before);
       setNotice(t('adminStore.shop.list.reorderFailed'));
+      return;
     }
+    if (!(await load(true))) setNotice(t('adminStore.shop.list.reloadFailed'));
   };
 
   const visible = (p: AdminProduct) => (filter === 'all' ? p.status !== 'archived' : p.status === filter);

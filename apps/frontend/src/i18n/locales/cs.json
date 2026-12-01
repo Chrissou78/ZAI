@@ -1760,7 +1760,8 @@
         "lowTitle": "{{count}} variant má 2 nebo méně kusů",
         "low": "Málo · {{count}}",
         "hint": "Změny se na hlavním webu objeví během chvíle. Produkt přetáhněte za úchyt a změníte pořadí ve skupině.",
-        "reorderFailed": "Nové pořadí se nepodařilo uložit, vrátilo se původní."
+        "reorderFailed": "Nové pořadí se nepodařilo uložit, vrátilo se původní.",
+        "reloadFailed": "Nové pořadí je uložené, ale seznam se nepodařilo obnovit. Načtěte stránku znovu, abyste viděli aktuální stav."
       },
       "stock": {
         "title": "Upravit zásoby",

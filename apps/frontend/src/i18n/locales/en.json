@@ -1734,7 +1734,8 @@
         "lowTitle": "{{count}} variants have 2 or fewer left",
         "low": "Low · {{count}}",
         "hint": "Changes appear on the main site within moments. Drag a product by its handle to change the order inside its group.",
-        "reorderFailed": "The new order could not be saved, so the old one is back."
+        "reorderFailed": "The new order could not be saved, so the old one is back.",
+        "reloadFailed": "The new order is saved, but the list could not be refreshed. Reload the page to see the latest."
       },
       "stock": {
         "title": "Adjust stock",

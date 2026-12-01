@@ -1734,7 +1734,8 @@
         "lowTitle": "{{count}} variantes ont 2 unités ou moins",
         "low": "Faible · {{count}}",
         "hint": "Les modifications apparaissent sur le site principal en quelques instants. Faites glisser un produit par sa poignée pour changer l'ordre dans son groupe.",
-        "reorderFailed": "Le nouvel ordre n'a pas pu être enregistré, l'ancien est rétabli."
+        "reorderFailed": "Le nouvel ordre n'a pas pu être enregistré, l'ancien est rétabli.",
+        "reloadFailed": "Le nouvel ordre est enregistré, mais la liste n'a pas pu être actualisée. Rechargez la page pour voir la dernière version."
       },
       "stock": {
         "title": "Ajuster le stock",
