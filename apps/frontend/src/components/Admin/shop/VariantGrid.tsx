@@ -80,7 +80,7 @@ export default function VariantGrid({ productId, productName, variants, onChange
     patch(r.key, { busy: true, error: null });
     try {
       const saved = r.id ? await updateVariant(r.id, input) : await createVariant(productId, input);
-      setRows(rs => rs.map(x => (x.key === r.key ? { ...fromVariant(saved), key: x.key } : x)));
+      setRows(rs => rs.map(x => (x.key === r.key ? fromVariant(saved) : x)));
       onChanged();
     } catch (e) {
       patch(r.key, { busy: false, error: describeError(e, t) });

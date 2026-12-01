@@ -7,7 +7,7 @@ import {
 import './shopAdmin.css';
 
 type Filter = 'all' | ShopStatus;
-const FILTERS: Filter[] = ['all', 'live', 'soon', 'draft'];
+const FILTERS: Filter[] = ['all', 'live', 'soon', 'draft', 'archived'];
 
 export default function ShopManager() {
   const { t, i18n } = useTranslation();
