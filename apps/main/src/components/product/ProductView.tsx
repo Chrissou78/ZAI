@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useBag } from '@/components/bag/BagProvider'
 import Magnetic from '@/components/site/Magnetic'
-import { addableVariant, findVariant, pillSoldOut, soldOut, variantDims, variantLengths, type Choice, type Product, type Variant } from '@/lib/product'
+import { addableVariant, choose, findVariant, pillSoldOut, soldOut, variantDims, variantLengths, type Choice, type Product, type Variant } from '@/lib/product'
 
 const GLOSS = {
   waist: 'The width of the ski underfoot. Narrower gets on edge faster; wider floats better in soft snow.',
@@ -32,7 +32,7 @@ function defaultLength(p: Product): number | null {
   if (!lengths.length) return null
   const mid = Math.floor(lengths.length / 2)
   const byDistance = lengths.map((l, i) => ({ l, d: Math.abs(i - mid) })).sort((a, b) => a.d - b.d)
-  return (byDistance.find(({ l }) => !pillSoldOut(p, 'length', l, {})) ?? byDistance[0]).l
+  return (byDistance.find(({ l }) => !pillSoldOut(p, 'length', l)) ?? byDistance[0]).l
 }
 
 /** The price to show: the chosen variant's, else the lowest on offer, else the product's. */
@@ -65,7 +65,14 @@ export default function ProductView({ p, related }: { p: Product; related: Produ
     open()
   }
 
-  const hero: HeroProps = { p, variant, out, len, setLen, size, setSize, colour, setColour, msg: tried ? msg : null, onAdd: addToBag }
+  /** Picks a size or colour; a now-impossible value of the other dimension is cleared (see choose). */
+  const pickSoft = (dim: 'size' | 'colour', value: string) => {
+    const next = choose(p, choice, dim, value)
+    setSize(next.size ?? '')
+    setColour(next.colour ?? '')
+  }
+
+  const hero: HeroProps = { p, variant, out, len, setLen, size, colour, pickSoft, msg: tried ? msg : null, onAdd: addToBag }
   return (
     <>
       <ProductHero {...hero} />
@@ -86,9 +93,8 @@ interface HeroProps {
   len: number | null
   setLen: (n: number) => void
   size: string
-  setSize: (s: string) => void
   colour: string
-  setColour: (s: string) => void
+  pickSoft: (dim: 'size' | 'colour', value: string) => void
   msg: string | null
   onAdd: () => void
 }
@@ -142,7 +148,7 @@ function stripSpecs(p: Product) {
   return p.strip.map((k) => specs.find((s) => s.k === k)).filter((s): s is { k: string; v: string } => !!s)
 }
 
-/** A variant pill; one with nothing left in stock (given the rest of the choice) is disabled and says so. */
+/** A variant pill; a value with nothing left in stock in any combination is disabled and says so. */
 function Pill({ on, out, onPick, children }: { on: boolean; out: boolean; onPick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" className={`pd-pill${on ? ' is-on' : ''}`} onClick={onPick} aria-pressed={on} disabled={out}>
@@ -164,9 +170,8 @@ function Pills({ label, options, value, isOut, onPick }: { label: string; option
   )
 }
 
-function HeroSoft({ p, variant, out, size, setSize, colour, setColour, msg, onAdd }: HeroProps) {
+function HeroSoft({ p, variant, out, size, colour, pickSoft, msg, onAdd }: HeroProps) {
   const hasChoice = !!p.sizes?.length || !!p.colours?.length
-  const choice = { size, colour }
   return (
     <HeroShell
       p={p}
@@ -177,8 +182,8 @@ function HeroSoft({ p, variant, out, size, setSize, colour, setColour, msg, onAd
       onAdd={onAdd}
       variants={hasChoice ? (
         <div className="pd-var">
-          {!!p.sizes?.length && <Pills label="size" options={p.sizes} value={size} isOut={(o) => pillSoldOut(p, 'size', o, choice)} onPick={setSize} />}
-          {!!p.colours?.length && <Pills label="colour" options={p.colours} value={colour} isOut={(o) => pillSoldOut(p, 'colour', o, choice)} onPick={setColour} />}
+          {!!p.sizes?.length && <Pills label="size" options={p.sizes} value={size} isOut={(o) => pillSoldOut(p, 'size', o)} onPick={(o) => pickSoft('size', o)} />}
+          {!!p.colours?.length && <Pills label="colour" options={p.colours} value={colour} isOut={(o) => pillSoldOut(p, 'colour', o)} onPick={(o) => pickSoft('colour', o)} />}
         </div>
       ) : undefined}
     />
@@ -216,7 +221,7 @@ function HeroSki({ p, variant, out, len, setLen, msg, onAdd }: HeroProps) {
             ) : (
               <div className="pd-cfg__pills">
                 {lengths.map((l) => (
-                  <Pill key={l} on={l === len} out={pillSoldOut(p, 'length', l, {})} onPick={() => setLen(l)}>{l}</Pill>
+                  <Pill key={l} on={l === len} out={pillSoldOut(p, 'length', l)} onPick={() => setLen(l)}>{l}</Pill>
                 ))}
               </div>
             )}
@@ -309,7 +314,7 @@ function TechData({ p, len, setLen }: { p: Product; len: number | null; setLen: 
   }
   const lengths = variantLengths(p)
   // A row selects its length when that length is on sale and in stock.
-  const pick = (l: number) => { if (lengths.includes(l) && !pillSoldOut(p, 'length', l, {})) setLen(l) }
+  const pick = (l: number) => { if (lengths.includes(l) && !pillSoldOut(p, 'length', l)) setLen(l) }
   return (
     <section className="section pd-tech">
       <div className="container">

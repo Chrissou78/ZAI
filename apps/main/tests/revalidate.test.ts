@@ -36,11 +36,15 @@ describe('POST /api/revalidate', () => {
     expect(revalidateTag).not.toHaveBeenCalled()
   })
 
-  it('refuses everything when no secret is configured', async () => {
+  it('refuses everything when no secret is configured, and says so once per process', async () => {
     delete process.env.REVALIDATE_SECRET
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     expect((await post({ tags: ['shop'] }, '')).status).toBe(401)
     expect((await post({ tags: ['shop'] }, 'undefined')).status).toBe(401)
+    expect((await post({ tags: ['shop'] })).status).toBe(401)
     expect(revalidateTag).not.toHaveBeenCalled()
+    expect(warn).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
   })
 
   it('accepts only the shop tag', async () => {

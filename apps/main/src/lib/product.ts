@@ -94,14 +94,29 @@ export function addableVariant(p: Product, c: Choice): Variant | undefined {
 }
 
 /**
- * Whether a pill (one value of one dimension) is sold out, given what else is
- * chosen: sold out when no in-stock variant has that value together with the
- * other chosen values.
+ * Whether a pill (one value of one dimension) is sold out: no in-stock variant
+ * has that value at all. Judged on its own, not against the other dimension's
+ * current choice, so every in-stock combination stays reachable (see choose).
  */
-export function pillSoldOut(p: Product, dim: Dim, value: string | number, c: Choice): boolean {
+export function pillSoldOut(p: Product, dim: Dim, value: string | number): boolean {
+  return !p.variants.some((v) => v.inStock && valueOf(v, dim) === value)
+}
+
+const EMPTY: Record<Dim, null | ''> = { length: null, size: '', colour: '' }
+
+/**
+ * The choice after picking `value` for `dim`. When the other dimensions' current
+ * values have no in-stock variant together with it (sold out, or a combination
+ * that does not exist), those other values are cleared, so the buyer picks them
+ * again from what is available — never locked out of an in-stock combination.
+ */
+export function choose(p: Product, c: Choice, dim: Dim, value: string | number): Choice {
+  const next: Choice = { ...c, [dim]: value }
   const others = variantDims(p).filter((d) => d !== dim)
-  return !p.variants.some((v) =>
-    v.inStock && valueOf(v, dim) === value && others.every((d) => chosen(c, d) == null || valueOf(v, d) === chosen(c, d)))
+  const fits = p.variants.some((v) =>
+    v.inStock && valueOf(v, dim) === value && others.every((d) => chosen(next, d) == null || valueOf(v, d) === chosen(next, d)))
+  if (fits) return next
+  return others.reduce<Choice>((acc, d) => ({ ...acc, [d]: EMPTY[d] }), next)
 }
 
 /** Every variant is sold out (or there are none). */

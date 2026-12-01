@@ -12,6 +12,15 @@ const MAX_BODY = 10_000
 
 const digest = (s: string) => createHash('sha256').update(s).digest()
 
+let warnedNoSecret = false
+
+/** Logs the missing configuration once per process, not on every call. */
+function warnIfNoSecret(): void {
+  if (process.env.REVALIDATE_SECRET || warnedNoSecret) return
+  warnedNoSecret = true
+  console.warn('[revalidate] REVALIDATE_SECRET is not set; refusing all requests')
+}
+
 /** Constant-time comparison (hashing first so the lengths match). */
 function secretMatches(given: string | null): boolean {
   const secret = process.env.REVALIDATE_SECRET
@@ -20,7 +29,7 @@ function secretMatches(given: string | null): boolean {
 }
 
 export async function POST(req: Request) {
-  if (!process.env.REVALIDATE_SECRET) console.warn('[revalidate] REVALIDATE_SECRET is not set; refusing')
+  warnIfNoSecret()
   if (!secretMatches(req.headers.get('x-revalidate-secret'))) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
