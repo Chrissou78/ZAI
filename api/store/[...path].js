@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { getPool, initDB, requireAdmin, isAdmin } from '../db.js';
+import { getPool, initDB, requireAdmin, isAdmin, mediaMainColumns } from '../db.js';
 import { pointsForAmount, chfForPoints, categoryEarnsPoints, pointsToCoverCHF, TIERS, VOUCHER_VALID_YEARS, tierForPoints, effectivePriceCHF } from '../points.js';
 import { applyCors, authenticate } from '../middleware.js';
 import { notifyOrder, notifyMember, mailStatus, SALES_COPY_TO } from '../_lib/mailer.js';
@@ -1627,14 +1627,18 @@ async function handleCollectibles(req, res, segments, method, userId) {
 }
 
 // ── MEDIA ───────────────────────────────────────────────
+// The club's own story columns. The main-site columns (show_on_main, slug,
+// body) are added by initDB on a best-effort basis, so they are only read or
+// written when mediaMainColumns() says they exist, and members never get them.
+const MEDIA_COLUMNS = `id, title, media_type, category, description, media_url,
+              thumbnail_url, duration, exclusive, published_at, featured`;
+
 async function handleMedia(req, res, segments, method, decoded) {
 
   // GET /api/store/media
   if (method === 'GET' && segments.length === 0) {
     const r = await getPool().query(
-      `SELECT id, title, media_type, category, description, media_url,
-              thumbnail_url, duration, exclusive, published_at, featured,
-              slug, show_on_main, body
+      `SELECT ${MEDIA_COLUMNS}
        FROM media_stories
        WHERE active = true AND published_at <= NOW()
        ORDER BY featured DESC, published_at DESC`
@@ -1642,10 +1646,24 @@ async function handleMedia(req, res, segments, method, decoded) {
     return res.json({ success: true, data: r.rows });
   }
 
+  // GET /api/store/media/admin — every active story, scheduled ones too, with
+  // the main-site fields when the database has them.
+  if (method === 'GET' && segments.length === 1 && segments[0] === 'admin') {
+    await requireAdmin(decoded);
+    const r = await getPool().query(
+      `SELECT ${MEDIA_COLUMNS}${mediaMainColumns() ? ', slug, show_on_main, body' : ''}
+       FROM media_stories
+       WHERE active = true
+       ORDER BY featured DESC, published_at DESC`
+    );
+    return res.json({ success: true, data: r.rows, mainSiteFields: mediaMainColumns() });
+  }
+
   // GET /api/store/media/:id
   if (method === 'GET' && segments.length === 1 && segments[0] !== 'admin') {
     const r = await getPool().query(
-      'SELECT * FROM media_stories WHERE id = $1 AND active = true', [segments[0]]
+      `SELECT ${MEDIA_COLUMNS}, active, created_at FROM media_stories WHERE id = $1 AND active = true`,
+      [segments[0]]
     );
     if (!r.rows.length) return res.status(404).json({ error: 'Not found' });
     return res.json({ success: true, data: r.rows[0] });
@@ -1659,17 +1677,22 @@ async function handleMedia(req, res, segments, method, decoded) {
     const main = validateStoryMainFields(req.body);
     if (!main.ok) return res.status(400).json({ success: false, error: main.error });
     const id = randomUUID();
+    const cols = ['id', 'title', 'media_type', 'category', 'description', 'media_url',
+                  'thumbnail_url', 'duration', 'exclusive', 'published_at', 'featured'];
+    const vals = [id, title, media_type || 'article', category || 'editorial',
+                  description || '', media_url || '', thumbnail_url || '',
+                  duration || '', exclusive !== false, published_at || new Date().toISOString(),
+                  featured === true];
+    if (mediaMainColumns()) {
+      cols.push('show_on_main', 'slug', 'body');
+      vals.push(main.value.showOnMain === true, main.value.slug ?? null,
+                JSON.stringify(main.value.body ?? []));
+    }
+    const placeholders = cols.map((c, i) => `$${i + 1}${c === 'body' ? '::jsonb' : ''}`);
     try {
       await getPool().query(
-        `INSERT INTO media_stories (id, title, media_type, category, description, media_url,
-                                    thumbnail_url, duration, exclusive, published_at, featured,
-                                    show_on_main, slug, body)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb)`,
-        [id, title, media_type || 'article', category || 'editorial',
-         description || '', media_url || '', thumbnail_url || '',
-         duration || '', exclusive !== false, published_at || new Date().toISOString(),
-         featured === true, main.value.showOnMain === true, main.value.slug ?? null,
-         JSON.stringify(main.value.body ?? [])]
+        `INSERT INTO media_stories (${cols.join(', ')}) VALUES (${placeholders.join(', ')})`,
+        vals
       );
     } catch (e) {
       if (e?.code === '23505') return res.status(409).json({ success: false, error: 'conflict' });
@@ -1687,24 +1710,29 @@ async function handleMedia(req, res, segments, method, decoded) {
     const main = validateStoryMainFields(req.body);
     if (!main.ok) return res.status(400).json({ success: false, error: main.error });
     const m = main.value;
+    const params = [segments[1], title, media_type, category, description, media_url,
+                    thumbnail_url, duration, exclusive, published_at, featured, active];
+    let mainSet = '';
+    if (mediaMainColumns()) {
+      params.push(m.showOnMain ?? null, m.slug !== undefined, m.slug ?? null,
+                  m.body ? JSON.stringify(m.body) : null);
+      mainSet = `,
+           show_on_main = COALESCE($13, show_on_main),
+           slug = CASE WHEN $14::boolean THEN $15 ELSE slug END,
+           body = COALESCE($16::jsonb, body)`;
+    }
     try {
-    await getPool().query(
-      `UPDATE media_stories SET
-         title = COALESCE($2, title), media_type = COALESCE($3, media_type),
-         category = COALESCE($4, category), description = COALESCE($5, description),
-         media_url = COALESCE($6, media_url), thumbnail_url = COALESCE($7, thumbnail_url),
-         duration = COALESCE($8, duration), exclusive = COALESCE($9, exclusive),
-         published_at = COALESCE($10, published_at), featured = COALESCE($11, featured),
-         active = COALESCE($12, active),
-         show_on_main = COALESCE($13, show_on_main),
-         slug = CASE WHEN $14::boolean THEN $15 ELSE slug END,
-         body = COALESCE($16::jsonb, body)
-       WHERE id = $1`,
-      [segments[1], title, media_type, category, description, media_url,
-       thumbnail_url, duration, exclusive, published_at, featured, active,
-       m.showOnMain ?? null, m.slug !== undefined, m.slug ?? null,
-       m.body ? JSON.stringify(m.body) : null]
-    );
+      await getPool().query(
+        `UPDATE media_stories SET
+           title = COALESCE($2, title), media_type = COALESCE($3, media_type),
+           category = COALESCE($4, category), description = COALESCE($5, description),
+           media_url = COALESCE($6, media_url), thumbnail_url = COALESCE($7, thumbnail_url),
+           duration = COALESCE($8, duration), exclusive = COALESCE($9, exclusive),
+           published_at = COALESCE($10, published_at), featured = COALESCE($11, featured),
+           active = COALESCE($12, active)${mainSet}
+         WHERE id = $1`,
+        params
+      );
     } catch (e) {
       if (e?.code === '23505') return res.status(409).json({ success: false, error: 'conflict' });
       throw e;

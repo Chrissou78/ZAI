@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import { eventsMainColumn, mediaMainColumns } from '../db.js';
 
 /*
  * Shop data layer for the main site: products with variants (sizes, lengths,
@@ -428,6 +429,8 @@ function mapEvent(row) {
 
 /** Events marked for the main site: everything ahead, and the last 12 months behind. */
 export async function listMainEvents(db, now = new Date()) {
+  // initDB could not add events.show_on_main: nothing is marked for the main site.
+  if (!eventsMainColumn()) return { upcoming: [], past: [] };
   const from = new Date(now);
   from.setUTCFullYear(from.getUTCFullYear() - 1);
   const [up, past] = await Promise.all([
@@ -446,6 +449,7 @@ const STORY_COLUMNS = `id, slug, title, media_type AS "mediaType", category, des
 const mapStory = (row) => ({ ...row, publishedAt: iso(row.publishedAt) });
 
 export async function listMainStories(db) {
+  if (!mediaMainColumns()) return [];
   const r = await db.query(`
     SELECT ${STORY_COLUMNS} FROM media_stories
      WHERE show_on_main AND active AND slug IS NOT NULL ORDER BY published_at DESC, id
@@ -454,6 +458,7 @@ export async function listMainStories(db) {
 }
 
 export async function getMainStory(db, slug) {
+  if (!mediaMainColumns()) return null;
   const r = await db.query(`
     SELECT ${STORY_COLUMNS} FROM media_stories
      WHERE show_on_main AND active AND slug = $1

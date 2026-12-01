@@ -827,7 +827,8 @@ function MediaManager() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await apiService.get('/store/media');
+      // The admin list carries the main-site fields; the members' list does not.
+      const r = await apiService.get('/store/media/admin');
       if (r.data?.success) setStories(r.data.data || []);
     } catch {} finally { setLoading(false); }
   }, []);

@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { applyCors } from '../middleware.js';
 import { randomUUID } from 'crypto';
-import { getPool, initDB, requireAdmin } from '../db.js';
+import { getPool, initDB, requireAdmin, eventsMainColumn } from '../db.js';
 import { notifyMain } from '../_lib/shop.js';
 import { getStripe, chargeContext, applyChargeRouting, onPaymentAccount } from '../_lib/stripe.js';
 import { notifyOrder, notifyMember } from '../_lib/mailer.js';
@@ -383,6 +383,8 @@ function validateEventInput(b, { partial }) {
 async function handleAdminEvents(req, res, segments) {
   const db = getPool();
   const done = (status, body) => res.status(status).json(body);
+  // These routes exist for the main site; without events.show_on_main they cannot work.
+  if (!eventsMainColumn()) return done(503, { success: false, error: 'main_site_columns_missing' });
   if (segments.length === 0 && req.method === 'GET') {
     const r = await db.query(`SELECT id, title, tag, location, date, description, image_url,
                                      tier, max_attendees, show_on_main

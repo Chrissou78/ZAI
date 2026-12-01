@@ -5,6 +5,37 @@ const { Pool } = pg;
 let pool;
 let dbReady = false;
 
+// Main-site columns added to existing club tables by initDB. They start false
+// and turn true only once the column is known to exist (the ALTER succeeded or
+// information_schema shows it), so the club's own routes never touch a column
+// that is not there.
+let mediaMainCols = false;
+let eventsMainCol = false;
+
+/** True when media_stories has show_on_main, slug and body. */
+export function mediaMainColumns() { return mediaMainCols; }
+
+/** True when events has show_on_main. */
+export function eventsMainColumn() { return eventsMainCol; }
+
+/** Tests only: simulate a database where the main-site columns could not be added. */
+export function setSchemaFlagsForTests({ media, events } = {}) {
+  if (media !== undefined) mediaMainCols = media;
+  if (events !== undefined) eventsMainCol = events;
+}
+
+async function columnsExist(db, table, columns) {
+  try {
+    const r = await db.query(
+      `SELECT column_name FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = $1 AND column_name = ANY($2::text[])`,
+      [table, columns]);
+    return r.rowCount === columns.length;
+  } catch {
+    return false;
+  }
+}
+
 // ── Contract addresses ──
 export const ZAI_PRODUCTS_CONTRACT = '0xedd1a9446a2c0e50a8287c9527bf2a7498bfbc55';
 export const ZAI_EXPERIENCE_CARD_CONTRACT = '0x3ec471e2a68238ee75b395eff068e04b6b5da5d';
@@ -709,11 +740,15 @@ export async function initDB() {
     // Guarded apart from the batch: Postgres checks table ownership before
     // IF NOT EXISTS, so a database where these tables have another owner would
     // otherwise roll back the shop tables too.
+    // The club's routes read mediaMainColumns()/eventsMainColumn() and leave
+    // these columns out of their SQL while the flags are false.
     try {
       await pool.query(`
         ALTER TABLE events ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false
       `);
+      eventsMainCol = true;
     } catch (err) {
+      eventsMainCol = await columnsExist(pool, 'events', ['show_on_main']);
       console.error('[DB] Could not add main-site columns to events/media_stories — the main site will not show events/stories. Detail:', err.message);
     }
     try {
@@ -723,16 +758,20 @@ export async function initDB() {
           ADD COLUMN IF NOT EXISTS slug TEXT,
           ADD COLUMN IF NOT EXISTS body JSONB NOT NULL DEFAULT '[]'
       `);
+      mediaMainCols = true;
     } catch (err) {
+      mediaMainCols = await columnsExist(pool, 'media_stories', ['show_on_main', 'slug', 'body']);
       console.error('[DB] Could not add main-site columns to events/media_stories — the main site will not show events/stories. Detail:', err.message);
     }
-    try {
-      await pool.query(`
-        CREATE UNIQUE INDEX IF NOT EXISTS idx_media_stories_slug
-          ON media_stories(slug) WHERE slug IS NOT NULL
-      `);
-    } catch (idxErr) {
-      console.error('[DB] Could not create idx_media_stories_slug — story slugs are not enforced unique. Detail:', idxErr.message);
+    if (mediaMainCols) {
+      try {
+        await pool.query(`
+          CREATE UNIQUE INDEX IF NOT EXISTS idx_media_stories_slug
+            ON media_stories(slug) WHERE slug IS NOT NULL
+        `);
+      } catch (idxErr) {
+        console.error('[DB] Could not create idx_media_stories_slug — story slugs are not enforced unique. Detail:', idxErr.message);
+      }
     }
 
     // ── Seed owner role from env var (no hardcoded ID) ──

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { testDatabaseUrl } from './testDb.js';
 import jwt from 'jsonwebtoken';
 
@@ -7,6 +7,7 @@ const SECRET = 'test-only-secret-for-main-toggle-tests-0123456789abcdef012345678
 let store;
 let events;
 let getPool;
+let setSchemaFlagsForTests;
 
 const member = () => jwt.sign({ userId: 'test-toggle-member' }, SECRET);
 const admin = () => jwt.sign({ userId: 'test-toggle-admin' }, SECRET);
@@ -40,7 +41,7 @@ describe.skipIf(!url)('main-site toggles on stories and events', () => {
     delete process.env.MAIN_REVALIDATE_SECRET;
     ({ default: store } = await import('../../api/store/[...path].js'));
     ({ default: events } = await import('../../api/events/[...path].js'));
-    ({ getPool } = await import('../../api/db.js'));
+    ({ getPool, setSchemaFlagsForTests } = await import('../../api/db.js'));
     await S('GET', '/api/store/media', { token: jwt.sign({ userId: 'x' }, SECRET) });   // runs initDB()
   }, 60_000);
   beforeEach(async () => {
@@ -101,13 +102,51 @@ describe.skipIf(!url)('main-site toggles on stories and events', () => {
       expect((await readStory(id)).slug).toBeNull();
     });
 
-    it('lists the new fields and still refuses non-admins', async () => {
-      await S('POST', '/api/store/media/admin', A(story({ show_on_main: true, slug: 'toggle-list' })));
+    it('lists the new fields to admins only and still refuses non-admins', async () => {
+      const c = await S('POST', '/api/store/media/admin', A(story({ show_on_main: true, slug: 'toggle-list' })));
+      const id = c.body.data.id;
+      const adminList = await S('GET', '/api/store/media/admin', { token: admin() });
+      expect(adminList.body.data.find(s => s.id === id)).toMatchObject({ show_on_main: true, slug: 'toggle-list', body: [] });
       const list = await S('GET', '/api/store/media', { token: member() });
-      const row = list.body.data.find(s => s.slug === 'toggle-list');
-      expect(row).toMatchObject({ show_on_main: true, body: [] });
+      const row = list.body.data.find(s => s.id === id);
+      expect(row).toMatchObject({ title: 'Toggle story' });
+      for (const k of ['slug', 'show_on_main', 'body']) expect(row).not.toHaveProperty(k);
+      const detail = await S('GET', `/api/store/media/${id}`, { token: member() });
+      for (const k of ['slug', 'show_on_main', 'body']) expect(detail.body.data).not.toHaveProperty(k);
+      expect((await S('GET', '/api/store/media/admin', { token: member() })).status).toBe(403);
       const denied = await S('POST', '/api/store/media/admin', { token: member(), body: story() });
       expect(denied.status).toBe(403);
+    });
+  });
+
+  describe('when initDB could not add the main-site columns', () => {
+    beforeEach(() => setSchemaFlagsForTests({ media: false, events: false }));
+    afterEach(() => setSchemaFlagsForTests({ media: true, events: true }));
+
+    it('members still list and open stories, without the new fields', async () => {
+      const c = await S('POST', '/api/store/media/admin', A(story({ show_on_main: true, slug: 'toggle-off', body: ['X'] })));
+      expect(c.status).toBe(200);
+      const id = c.body.data.id;
+      // The new fields were not written: the columns "do not exist".
+      expect(await readStory(id)).toEqual({ show_on_main: false, slug: null, body: [] });
+      const list = await S('GET', '/api/store/media', { token: member() });
+      expect(list.status).toBe(200);
+      const row = list.body.data.find(s => s.id === id);
+      expect(row).toMatchObject({ title: 'Toggle story' });
+      for (const k of ['slug', 'show_on_main', 'body']) expect(row).not.toHaveProperty(k);
+      expect((await S('GET', `/api/store/media/${id}`, { token: member() })).status).toBe(200);
+      const adminList = await S('GET', '/api/store/media/admin', { token: admin() });
+      expect(adminList.body.mainSiteFields).toBe(false);
+      for (const k of ['slug', 'show_on_main', 'body']) expect(adminList.body.data.find(s => s.id === id)).not.toHaveProperty(k);
+      expect((await S('PUT', `/api/store/media/admin/${id}`, A({ title: 'Toggle still editable', slug: 'toggle-x' }))).status).toBe(200);
+      expect(await readStory(id)).toEqual({ show_on_main: false, slug: null, body: [] });
+    });
+
+    it('answers 503 on the events admin routes', async () => {
+      const r = await E('GET', '/api/events/admin', { token: admin() });
+      expect(r.status).toBe(503);
+      expect(r.body.error).toBe('main_site_columns_missing');
+      expect((await E('POST', '/api/events/admin', A({ title: 'Toggle x', date: '2031-05-01T10:00:00.000Z' }))).status).toBe(503);
     });
   });
 
