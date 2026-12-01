@@ -22,11 +22,13 @@
     "dev": "pnpm --filter zai-frontend dev",
     "build": "cd apps/frontend && pnpm exec vite build",
     "start": "node server.js",
+    "test": "vitest run",
     "mobile": "pnpm --filter zai-mobile start",
     "mobile:ios": "pnpm --filter zai-mobile ios",
     "mobile:android": "pnpm --filter zai-mobile android"
   },
   "devDependencies": {
-    "@types/nodemailer": "^8.0.1"
+    "@types/nodemailer": "^8.0.1",
+    "vitest": "1.6.1"
   }
 }
