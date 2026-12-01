@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
   const jwt = up.data?.jwtToken
   if (up.data?.success && nonEmpty(jwt)) {
     const res = NextResponse.json({ user: { name: displayName(up.data.user), email: String(up.data.user?.email ?? '') } })
-    res.cookies.set(memberCookie(jwt, jwtMaxAge(jwt)))
+    res.cookies.set(memberCookie(req, jwt, jwtMaxAge(jwt)))
     return res
   }
   // A JSON error body means the club answered (e.g. WalletTwo rejected the token); no body on 5xx means it is down.
@@ -53,8 +53,8 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ error: 'login_failed' }, { status: 401 })
 }
 
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
   const res = NextResponse.json({ ok: true })
-  res.cookies.set(clearedCookie())
+  res.cookies.set(clearedCookie(req))
   return res
 }

@@ -75,12 +75,23 @@ describe('POST /api/member/session', () => {
     expect(c.maxAge).toBeLessThanOrEqual(1800)
     expect(c.secure).toBeFalsy() // test env is not production
   })
-  it('sets secure in production unless COOKIE_SECURE=false', async () => {
+  it('is secure in production with no override', async () => {
     vi.stubEnv('NODE_ENV', 'production')
     fetchMock.mockImplementation(async () => json({ success: true, jwtToken: jwt({}), user: {} }))
     expect((await POST(post({ token: 't', userId: 'u' }))).cookies.get('zai_member')!.secure).toBe(true)
+  })
+  it('stays secure behind https even with COOKIE_SECURE=false', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
     vi.stubEnv('COOKIE_SECURE', 'false')
-    expect((await POST(post({ token: 't', userId: 'u' }))).cookies.get('zai_member')!.secure).toBeFalsy()
+    fetchMock.mockImplementation(async () => json({ success: true, jwtToken: jwt({}), user: {} }))
+    const res = await POST(post({ token: 't', userId: 'u' }, { 'x-forwarded-proto': 'https, http' }))
+    expect(res.cookies.get('zai_member')!.secure).toBe(true)
+  })
+  it('COOKIE_SECURE=false turns secure off for plain http', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('COOKIE_SECURE', 'false')
+    fetchMock.mockImplementation(async () => json({ success: true, jwtToken: jwt({}), user: {} }))
+    expect((await POST(post({ token: 't', userId: 'u' }))).cookies.get('zai_member')!.secure).toBe(false)
   })
   it('honours ZAI_API_URL', async () => {
     vi.stubEnv('ZAI_API_URL', 'http://example.test/')
@@ -149,7 +160,7 @@ describe('POST /api/member/session', () => {
 
 describe('DELETE /api/member/session', () => {
   it('clears the cookie', async () => {
-    const res = await DELETE()
+    const res = await DELETE(new NextRequest('http://localhost/api/member/session', { method: 'DELETE' }))
     expect(res.status).toBe(200)
     const c = res.cookies.get('zai_member')!
     expect(c.value).toBe('')

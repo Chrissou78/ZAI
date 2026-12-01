@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const { profile, rewards } = r
   if (profile.status === 401 || rewards.status === 401) {
     const res = NextResponse.json({ error: 'signed_out' }, { status: 401 })
-    res.cookies.set(clearedCookie())
+    res.cookies.set(clearedCookie(req))
     return res
   }
   if (profile.status >= 500 || !profile.data?.data) {

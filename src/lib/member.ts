@@ -44,16 +44,30 @@ export function jwtMaxAge(jwt: string, nowMs = Date.now()): number {
   return 3600
 }
 
-export function cookieSecure(): boolean {
-  return process.env.NODE_ENV === 'production' && (process.env.COOKIE_SECURE ?? 'true') !== 'false'
+let warned = false
+
+type ReqLike = { headers: { get(name: string): string | null }; nextUrl?: { protocol: string } }
+
+/** Secure is on for any https request (first x-forwarded-proto value wins); COOKIE_SECURE=false only relaxes it for plain-http production requests. */
+export function cookieSecure(req: ReqLike): boolean {
+  const proto = (req.headers.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase()
+  const https = proto === 'https' || req.nextUrl?.protocol === 'https:'
+  const override = process.env.COOKIE_SECURE === 'false'
+  if (override && !warned) {
+    warned = true
+    console.warn('COOKIE_SECURE=false is set: member cookies are not Secure on plain-http requests.')
+  }
+  if (https) return true
+  if (process.env.NODE_ENV !== 'production') return false
+  return !override
 }
 
-export function memberCookie(value: string, maxAge: number) {
-  return { name: MEMBER_COOKIE, value, httpOnly: true, secure: cookieSecure(), sameSite: 'lax' as const, path: '/', maxAge }
+export function memberCookie(req: ReqLike, value: string, maxAge: number) {
+  return { name: MEMBER_COOKIE, value, httpOnly: true, secure: cookieSecure(req), sameSite: 'lax' as const, path: '/', maxAge }
 }
 
-export function clearedCookie() {
-  return memberCookie('', 0)
+export function clearedCookie(req: ReqLike) {
+  return memberCookie(req, '', 0)
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
