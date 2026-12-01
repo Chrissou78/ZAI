@@ -1432,14 +1432,15 @@
     "header": {
       "badge": "admin",
       "title": "Store & Content",
-      "subtitle": "Manage deals, collectible drops, and media stories."
+      "subtitle": "Manage deals, collectible drops, media stories, orders and promo campaigns."
     },
     "tabs": {
       "deals": "Deals",
       "collectibles": "Collectibles",
       "media": "Media & Stories",
       "points": "Points",
-      "orders": "Orders"
+      "orders": "Orders",
+      "promos": "Promo Management"
     },
     "common": {
       "loading": "Loading…",
@@ -1620,6 +1621,81 @@
       "mailOff": "Order emails are not being sent.",
       "mailOffDetail": "Orders are still recorded here, but nothing is reaching {{inbox}}.",
       "mailOffUnset": "Set SMTP_USER and SMTP_PASS in the API environment."
+    },
+    "promos": {
+      "count": "Promos: {{count}} · live: {{live}}",
+      "resetSeen": "Reset seen flag",
+      "resetSeenDone": "Done. Reload the club in this tab to see the popup again.",
+      "new": "+ New promo",
+      "hint": "Click a promo to see who claimed it. The popup appears when a member opens the club inside the date window and comes back at each new visit until they accept, or the window closes. Accepting adds the points to their balance and their activity.",
+      "empty": "No promos yet. Create one with “+ New promo”.",
+      "loadFailed": "The promos could not be loaded.",
+      "removeFailed": "The promo could not be removed.",
+      "status": {
+        "live": "Live now",
+        "scheduled": "Scheduled",
+        "ended": "Ended"
+      },
+      "endedOn": "Ended {{date}}",
+      "window": "{{start}} to {{end}}",
+      "pointsEach": "{{points}} points each",
+      "claimed": "claimed",
+      "edit": "Edit",
+      "remove": "Remove",
+      "removeConfirm": "Remove “{{title}}”? Members will no longer see it. Points already given stay on their balance.",
+      "form": {
+        "newTitle": "New promo",
+        "editTitle": "Edit promo",
+        "title": "Title of the promo",
+        "titlePlaceholder": "The lifts are turning",
+        "message": "Text of the promo",
+        "messagePlaceholder": "Tell members what you are celebrating and what they are getting.",
+        "starts": "Starts",
+        "ends": "Ends",
+        "points": "Points to give",
+        "pointsHint": "each member, once",
+        "banner": "Banner image",
+        "bannerHint": "1320 × 550 or wider",
+        "uploadBanner": "Upload a banner",
+        "uploadHint": "JPG, PNG or WebP, shown at the top of the popup",
+        "uploading": "Uploading…",
+        "removeBanner": "Remove the banner",
+        "preview": "Preview popup",
+        "cancel": "Cancel",
+        "save": "Save promo",
+        "saving": "Saving…",
+        "noteLiveLead": "Live now.",
+        "noteLive": "Members who open the club today see this popup, and anyone who closes it without accepting sees it again on their next visit. {{n}} have claimed it so far.",
+        "noteScheduledLead": "Scheduled.",
+        "noteScheduled": "Nothing shows to members until {{date}}.",
+        "noteEndedLead": "Ended {{date}}.",
+        "noteEnded": "{{n}} members claimed it. Moving the dates makes it run again for members who have not claimed it.",
+        "errors": {
+          "titleRequired": "Give the promo a title first.",
+          "endBeforeStart": "The end date is before the start date.",
+          "points": "Points must be a whole number from 1 to 100,000.",
+          "saveFailed": "The promo could not be saved."
+        }
+      },
+      "claims": {
+        "pointsPerMember": "{{points}} points per member",
+        "noText": "No text yet.",
+        "statClaimed": "Claimed",
+        "statPointsGiven": "Points given",
+        "statOfMembers": "Of members",
+        "statEach": "Each",
+        "who": "Who claimed it",
+        "search": "Search a member",
+        "member": "Member",
+        "email": "Email",
+        "date": "Claimed",
+        "points": "Points",
+        "none": "Nobody has claimed this one yet.",
+        "noMatch": "No member matches that search.",
+        "loadFailed": "The claims could not be loaded.",
+        "edit": "Edit this promo",
+        "done": "Done"
+      }
     }
   },
   "welcomeGift": {

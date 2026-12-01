@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppContext } from '../../context/AppContext';
 import { apiService } from '../../services/api';
 import { usePendingOrders } from '../../hooks/usePendingOrders';
+import PromoManager from '../Promo/admin/PromoManager';
 
 const C = {
   black: '#0a0a0a', white: '#f5f4f0', red: '#7A222E',
@@ -1418,7 +1419,7 @@ export default function AdminStore() {
   const { t } = useTranslation();
   const { user } = useAppContext();
   const isAdminUser = user?.role === 'admin' || user?.role === 'owner';
-  const [tab, setTab] = useState<'deals' | 'collectibles' | 'media' | 'points' | 'orders'>('deals');
+  const [tab, setTab] = useState<'deals' | 'collectibles' | 'media' | 'points' | 'orders' | 'promos'>('deals');
 
   // Orders waiting to be processed, for the dot on the ORDERS tab. Called
   // above the access-denied return below, because hooks must run every render.
@@ -1452,6 +1453,7 @@ export default function AdminStore() {
             { key: 'media', label: t('adminStore.tabs.media') },
             { key: 'orders', label: t('adminStore.tabs.orders'), dot: pendingOrders > 0 },
             { key: 'points', label: t('adminStore.tabs.points') },
+            { key: 'promos', label: t('adminStore.tabs.promos') },
           ] as const).map(tabItem => (
             <button key={tabItem.key} onClick={() => setTab(tabItem.key)} style={{
               padding: '12px 20px', background: 'none', border: 'none',
@@ -1480,6 +1482,7 @@ export default function AdminStore() {
         {tab === 'deals' && <DealsManager />}
         {tab === 'collectibles' && <CollectiblesManager />}
         {tab === 'media' && <MediaManager />}
+        {tab === 'promos' && <PromoManager />}
       </div>
     </div>
   );

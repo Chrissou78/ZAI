@@ -1428,14 +1428,15 @@
     "header": {
       "badge": "管理",
       "title": "商店与内容",
-      "subtitle": "管理优惠活动、收藏卡系列和媒体报道。"
+      "subtitle": "管理优惠活动、收藏卡系列、媒体报道、订单和促销活动。"
     },
     "tabs": {
       "deals": "优惠",
       "collectibles": "收藏卡",
       "media": "媒体与报道",
       "points": "积分",
-      "orders": "订单"
+      "orders": "订单",
+      "promos": "促销管理"
     },
     "common": {
       "loading": "加载中…",
@@ -1613,6 +1614,81 @@
       "mailOff": "订单邮件未能发送。",
       "mailOffDetail": "订单仍会记录在此，但没有任何邮件送达 {{inbox}}。",
       "mailOffUnset": "请在 API 环境中设置 SMTP_USER 和 SMTP_PASS。"
+    },
+    "promos": {
+      "count": "促销活动：{{count}} · 进行中：{{live}}",
+      "resetSeen": "重置“已显示”标记",
+      "resetSeenDone": "完成。在此标签页重新加载俱乐部即可再次看到弹窗。",
+      "new": "+ 新建促销",
+      "hint": "点击促销可查看领取人。会员在活动期间打开俱乐部时会看到弹窗，每次新访问都会再次出现，直到领取或活动结束。领取后积分会添加到其余额和动态中。",
+      "empty": "暂无促销。点击“+ 新建促销”创建。",
+      "loadFailed": "无法加载促销。",
+      "removeFailed": "无法移除该促销。",
+      "status": {
+        "live": "进行中",
+        "scheduled": "已排期",
+        "ended": "已结束"
+      },
+      "endedOn": "已于 {{date}} 结束",
+      "window": "{{start}} 至 {{end}}",
+      "pointsEach": "每人 {{points}} 积分",
+      "claimed": "已领取",
+      "edit": "编辑",
+      "remove": "移除",
+      "removeConfirm": "移除“{{title}}”？会员将不再看到它。已发放的积分保留在其余额中。",
+      "form": {
+        "newTitle": "新建促销",
+        "editTitle": "编辑促销",
+        "title": "促销标题",
+        "titlePlaceholder": "缆车开动了",
+        "message": "促销文案",
+        "messagePlaceholder": "告诉会员您在庆祝什么，以及他们将获得什么。",
+        "starts": "开始",
+        "ends": "结束",
+        "points": "赠送积分",
+        "pointsHint": "每位会员一次",
+        "banner": "横幅图片",
+        "bannerHint": "1320 × 550 或更宽",
+        "uploadBanner": "上传横幅",
+        "uploadHint": "JPG、PNG 或 WebP，显示在弹窗顶部",
+        "uploading": "上传中…",
+        "removeBanner": "移除横幅",
+        "preview": "预览弹窗",
+        "cancel": "取消",
+        "save": "保存促销",
+        "saving": "保存中…",
+        "noteLiveLead": "进行中。",
+        "noteLive": "今天打开俱乐部的会员会看到此弹窗，未领取就关闭的会员下次访问时会再次看到。目前已领取 {{n}} 次。",
+        "noteScheduledLead": "已排期。",
+        "noteScheduled": "{{date}} 之前不会向会员显示。",
+        "noteEndedLead": "已于 {{date}} 结束。",
+        "noteEnded": "共有 {{n}} 位会员领取。调整日期后，未领取的会员将再次看到它。",
+        "errors": {
+          "titleRequired": "请先填写促销标题。",
+          "endBeforeStart": "结束日期早于开始日期。",
+          "points": "积分必须是 1 到 100,000 之间的整数。",
+          "saveFailed": "无法保存促销。"
+        }
+      },
+      "claims": {
+        "pointsPerMember": "每位会员 {{points}} 积分",
+        "noText": "暂无文案。",
+        "statClaimed": "已领取",
+        "statPointsGiven": "已发放积分",
+        "statOfMembers": "会员占比",
+        "statEach": "每人",
+        "who": "领取人",
+        "search": "搜索会员",
+        "member": "会员",
+        "email": "邮箱",
+        "date": "领取时间",
+        "points": "积分",
+        "none": "还没有人领取。",
+        "noMatch": "没有匹配的会员。",
+        "loadFailed": "无法加载领取记录。",
+        "edit": "编辑此促销",
+        "done": "完成"
+      }
     }
   },
   "welcomeGift": {

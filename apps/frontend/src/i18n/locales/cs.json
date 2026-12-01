@@ -1452,14 +1452,15 @@
     "header": {
       "badge": "administrace",
       "title": "Obchod a obsah",
-      "subtitle": "Spravujte nabídky, sběratelské dropy a mediální příběhy."
+      "subtitle": "Spravujte nabídky, sběratelské dropy, mediální příběhy, objednávky a promo akce."
     },
     "tabs": {
       "deals": "Nabídky",
       "collectibles": "Sběratelské kusy",
       "media": "Média a příběhy",
       "points": "Body",
-      "orders": "Objednávky"
+      "orders": "Objednávky",
+      "promos": "Správa promo akcí"
     },
     "common": {
       "loading": "Načítání…",
@@ -1646,6 +1647,81 @@
       "mailOffDetail": "Objednávky se zde stále zaznamenávají, ale na {{inbox}} nic nedorazí.",
       "mailOffUnset": "Nastavte SMTP_USER a SMTP_PASS v prostředí API.",
       "count_few": "{{count}} objednávky"
+    },
+    "promos": {
+      "count": "Promo akce: {{count}} · aktivní: {{live}}",
+      "resetSeen": "Resetovat „zobrazeno“",
+      "resetSeenDone": "Hotovo. Znovu načtěte klub v této záložce a okno se zobrazí znovu.",
+      "new": "+ Nová promo akce",
+      "hint": "Kliknutím na promo akci zobrazíte, kdo ji uplatnil. Okno se zobrazí, když člen otevře klub v období akce, a při každé další návštěvě se vrací, dokud dárek nepřijme nebo období neskončí. Přijetím se body připíší k jeho zůstatku a do jeho aktivity.",
+      "empty": "Zatím žádné promo akce. Vytvořte jednu tlačítkem „+ Nová promo akce“.",
+      "loadFailed": "Promo akce se nepodařilo načíst.",
+      "removeFailed": "Promo akci se nepodařilo odstranit.",
+      "status": {
+        "live": "Právě běží",
+        "scheduled": "Naplánováno",
+        "ended": "Skončeno"
+      },
+      "endedOn": "Skončeno {{date}}",
+      "window": "{{start}} – {{end}}",
+      "pointsEach": "{{points}} bodů pro každého",
+      "claimed": "uplatněno",
+      "edit": "Upravit",
+      "remove": "Odstranit",
+      "removeConfirm": "Odstranit „{{title}}“? Členové ji už neuvidí. Již udělené body jim zůstanou.",
+      "form": {
+        "newTitle": "Nová promo akce",
+        "editTitle": "Upravit promo akci",
+        "title": "Název promo akce",
+        "titlePlaceholder": "Lanovky jezdí",
+        "message": "Text promo akce",
+        "messagePlaceholder": "Napište členům, co slavíte a co dostanou.",
+        "starts": "Začátek",
+        "ends": "Konec",
+        "points": "Body k udělení",
+        "pointsHint": "každému členovi, jednou",
+        "banner": "Obrázek banneru",
+        "bannerHint": "1320 × 550 nebo širší",
+        "uploadBanner": "Nahrát banner",
+        "uploadHint": "JPG, PNG nebo WebP, zobrazí se nahoře v okně",
+        "uploading": "Nahrávání…",
+        "removeBanner": "Odstranit banner",
+        "preview": "Náhled okna",
+        "cancel": "Zrušit",
+        "save": "Uložit promo akci",
+        "saving": "Ukládání…",
+        "noteLiveLead": "Právě běží.",
+        "noteLive": "Členové, kteří dnes otevřou klub, uvidí toto okno, a kdo ho zavře bez přijetí, uvidí ho znovu při příští návštěvě. Zatím uplatněno: {{n}}.",
+        "noteScheduledLead": "Naplánováno.",
+        "noteScheduled": "Členům se nic nezobrazí před {{date}}.",
+        "noteEndedLead": "Skončeno {{date}}.",
+        "noteEnded": "Uplatněno členy: {{n}}. Posunutím dat se akce znovu spustí pro členy, kteří ji neuplatnili.",
+        "errors": {
+          "titleRequired": "Nejprve zadejte název promo akce.",
+          "endBeforeStart": "Datum konce je před datem začátku.",
+          "points": "Body musí být celé číslo od 1 do 100 000.",
+          "saveFailed": "Promo akci se nepodařilo uložit."
+        }
+      },
+      "claims": {
+        "pointsPerMember": "{{points}} bodů na člena",
+        "noText": "Zatím bez textu.",
+        "statClaimed": "Uplatněno",
+        "statPointsGiven": "Uděleno bodů",
+        "statOfMembers": "Ze členů",
+        "statEach": "Každému",
+        "who": "Kdo ji uplatnil",
+        "search": "Hledat člena",
+        "member": "Člen",
+        "email": "E-mail",
+        "date": "Uplatněno",
+        "points": "Body",
+        "none": "Zatím ji nikdo neuplatnil.",
+        "noMatch": "Hledání neodpovídá žádný člen.",
+        "loadFailed": "Uplatnění se nepodařilo načíst.",
+        "edit": "Upravit tuto promo akci",
+        "done": "Hotovo"
+      }
     }
   },
   "welcomeGift": {

@@ -35,6 +35,7 @@ const NO_CACHE_PATTERNS = [
                      // page reads these uncached, so caching here made the dashboard
                      // visibly disagree with it
   '/store/promos',   // the live promo disappears the moment it is claimed
+  '/store/admin/promos', // claim counts change while the admin is looking
 ];
 
 interface CacheEntry {

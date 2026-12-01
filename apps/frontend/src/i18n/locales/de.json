@@ -1432,14 +1432,15 @@
     "header": {
       "badge": "admin",
       "title": "Shop & Inhalte",
-      "subtitle": "Verwalten Sie Angebote, Sammelkarten-Drops und Medienbeiträge."
+      "subtitle": "Verwalten Sie Angebote, Sammelkarten-Drops, Medienbeiträge, Bestellungen und Promo-Aktionen."
     },
     "tabs": {
       "deals": "Angebote",
       "collectibles": "Sammelkarten",
       "media": "Medien & Beiträge",
       "points": "Punkte",
-      "orders": "Bestellungen"
+      "orders": "Bestellungen",
+      "promos": "Promo-Verwaltung"
     },
     "common": {
       "loading": "Wird geladen…",
@@ -1620,6 +1621,81 @@
       "mailOff": "Bestell-E-Mails werden nicht versendet.",
       "mailOffDetail": "Bestellungen werden hier weiterhin erfasst, aber es erreicht nichts {{inbox}}.",
       "mailOffUnset": "Bitte SMTP_USER und SMTP_PASS in der API-Umgebung setzen."
+    },
+    "promos": {
+      "count": "Promos: {{count}} · live: {{live}}",
+      "resetSeen": "„Gesehen“ zurücksetzen",
+      "resetSeenDone": "Erledigt. Laden Sie den Club in diesem Tab neu, um das Popup wieder zu sehen.",
+      "new": "+ Neue Promo",
+      "hint": "Klicken Sie auf eine Promo, um zu sehen, wer sie eingelöst hat. Das Popup erscheint, wenn ein Mitglied den Club im Aktionszeitraum öffnet, und kommt bei jedem neuen Besuch wieder, bis es angenommen wird oder der Zeitraum endet. Beim Annehmen werden die Punkte dem Guthaben und den Aktivitäten des Mitglieds gutgeschrieben.",
+      "empty": "Noch keine Promos. Erstellen Sie eine mit „+ Neue Promo“.",
+      "loadFailed": "Die Promos konnten nicht geladen werden.",
+      "removeFailed": "Die Promo konnte nicht entfernt werden.",
+      "status": {
+        "live": "Jetzt live",
+        "scheduled": "Geplant",
+        "ended": "Beendet"
+      },
+      "endedOn": "Beendet am {{date}}",
+      "window": "{{start}} bis {{end}}",
+      "pointsEach": "{{points}} Punkte pro Mitglied",
+      "claimed": "eingelöst",
+      "edit": "Bearbeiten",
+      "remove": "Entfernen",
+      "removeConfirm": "„{{title}}“ entfernen? Mitglieder sehen sie dann nicht mehr. Bereits vergebene Punkte bleiben im Guthaben.",
+      "form": {
+        "newTitle": "Neue Promo",
+        "editTitle": "Promo bearbeiten",
+        "title": "Titel der Promo",
+        "titlePlaceholder": "Die Lifte laufen",
+        "message": "Text der Promo",
+        "messagePlaceholder": "Erzählen Sie den Mitgliedern, was Sie feiern und was sie erhalten.",
+        "starts": "Beginn",
+        "ends": "Ende",
+        "points": "Zu vergebende Punkte",
+        "pointsHint": "pro Mitglied, einmal",
+        "banner": "Bannerbild",
+        "bannerHint": "1320 × 550 oder breiter",
+        "uploadBanner": "Banner hochladen",
+        "uploadHint": "JPG, PNG oder WebP, oben im Popup angezeigt",
+        "uploading": "Wird hochgeladen…",
+        "removeBanner": "Banner entfernen",
+        "preview": "Popup-Vorschau",
+        "cancel": "Abbrechen",
+        "save": "Promo speichern",
+        "saving": "Wird gespeichert…",
+        "noteLiveLead": "Jetzt live.",
+        "noteLive": "Mitglieder, die heute den Club öffnen, sehen dieses Popup. Wer es ohne Annehmen schliesst, sieht es beim nächsten Besuch wieder. Bisher eingelöst: {{n}}.",
+        "noteScheduledLead": "Geplant.",
+        "noteScheduled": "Mitglieder sehen nichts vor dem {{date}}.",
+        "noteEndedLead": "Beendet am {{date}}.",
+        "noteEnded": "Eingelöst von {{n}} Mitgliedern. Wenn Sie die Daten verschieben, läuft die Promo erneut für Mitglieder, die sie noch nicht eingelöst haben.",
+        "errors": {
+          "titleRequired": "Geben Sie der Promo zuerst einen Titel.",
+          "endBeforeStart": "Das Enddatum liegt vor dem Startdatum.",
+          "points": "Die Punkte müssen eine ganze Zahl von 1 bis 100’000 sein.",
+          "saveFailed": "Die Promo konnte nicht gespeichert werden."
+        }
+      },
+      "claims": {
+        "pointsPerMember": "{{points}} Punkte pro Mitglied",
+        "noText": "Noch kein Text.",
+        "statClaimed": "Eingelöst",
+        "statPointsGiven": "Vergebene Punkte",
+        "statOfMembers": "Der Mitglieder",
+        "statEach": "Pro Mitglied",
+        "who": "Wer sie eingelöst hat",
+        "search": "Mitglied suchen",
+        "member": "Mitglied",
+        "email": "E-Mail",
+        "date": "Eingelöst",
+        "points": "Punkte",
+        "none": "Noch niemand hat diese Promo eingelöst.",
+        "noMatch": "Kein Mitglied entspricht dieser Suche.",
+        "loadFailed": "Die Einlösungen konnten nicht geladen werden.",
+        "edit": "Diese Promo bearbeiten",
+        "done": "Fertig"
+      }
     }
   },
   "welcomeGift": {

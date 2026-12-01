@@ -1432,14 +1432,15 @@
     "header": {
       "badge": "admin",
       "title": "Boutique et contenus",
-      "subtitle": "Gérez les offres, les collectibles et les récits."
+      "subtitle": "Gérez les offres, les collectibles, les récits, les commandes et les campagnes promotionnelles."
     },
     "tabs": {
       "deals": "Offres",
       "collectibles": "Collectibles",
       "media": "Médias et récits",
       "points": "Points",
-      "orders": "Commandes"
+      "orders": "Commandes",
+      "promos": "Gestion des promos"
     },
     "common": {
       "loading": "Chargement…",
@@ -1620,6 +1621,81 @@
       "mailOff": "Les e-mails de commande ne sont pas envoyés.",
       "mailOffDetail": "Les commandes restent enregistrées ici, mais rien n'arrive à {{inbox}}.",
       "mailOffUnset": "Définissez SMTP_USER et SMTP_PASS dans l'environnement de l'API."
+    },
+    "promos": {
+      "count": "Promos : {{count}} · en cours : {{live}}",
+      "resetSeen": "Réinitialiser « vu »",
+      "resetSeenDone": "C’est fait. Rechargez le club dans cet onglet pour revoir la fenêtre.",
+      "new": "+ Nouvelle promo",
+      "hint": "Cliquez sur une promo pour voir qui l’a réclamée. La fenêtre s’affiche lorsqu’un membre ouvre le club pendant la période et revient à chaque nouvelle visite jusqu’à ce qu’il accepte, ou que la période se termine. En acceptant, les points sont ajoutés à son solde et à son activité.",
+      "empty": "Aucune promo pour l’instant. Créez-en une avec « + Nouvelle promo ».",
+      "loadFailed": "Les promos n’ont pas pu être chargées.",
+      "removeFailed": "La promo n’a pas pu être retirée.",
+      "status": {
+        "live": "En cours",
+        "scheduled": "Programmée",
+        "ended": "Terminée"
+      },
+      "endedOn": "Terminée le {{date}}",
+      "window": "Du {{start}} au {{end}}",
+      "pointsEach": "{{points}} points chacun",
+      "claimed": "réclamées",
+      "edit": "Modifier",
+      "remove": "Retirer",
+      "removeConfirm": "Retirer « {{title}} » ? Les membres ne la verront plus. Les points déjà donnés restent sur leur solde.",
+      "form": {
+        "newTitle": "Nouvelle promo",
+        "editTitle": "Modifier la promo",
+        "title": "Titre de la promo",
+        "titlePlaceholder": "Les remontées tournent",
+        "message": "Texte de la promo",
+        "messagePlaceholder": "Dites aux membres ce que vous célébrez et ce qu’ils reçoivent.",
+        "starts": "Début",
+        "ends": "Fin",
+        "points": "Points à offrir",
+        "pointsHint": "par membre, une fois",
+        "banner": "Image de bannière",
+        "bannerHint": "1320 × 550 ou plus large",
+        "uploadBanner": "Importer une bannière",
+        "uploadHint": "JPG, PNG ou WebP, affichée en haut de la fenêtre",
+        "uploading": "Importation…",
+        "removeBanner": "Retirer la bannière",
+        "preview": "Aperçu de la fenêtre",
+        "cancel": "Annuler",
+        "save": "Enregistrer la promo",
+        "saving": "Enregistrement…",
+        "noteLiveLead": "En cours.",
+        "noteLive": "Les membres qui ouvrent le club aujourd’hui voient cette fenêtre, et ceux qui la ferment sans accepter la revoient à leur prochaine visite. Réclamée {{n}} fois jusqu’ici.",
+        "noteScheduledLead": "Programmée.",
+        "noteScheduled": "Rien ne s’affiche aux membres avant le {{date}}.",
+        "noteEndedLead": "Terminée le {{date}}.",
+        "noteEnded": "Réclamée par {{n}} membres. Déplacer les dates la relance pour les membres qui ne l’ont pas réclamée.",
+        "errors": {
+          "titleRequired": "Donnez d’abord un titre à la promo.",
+          "endBeforeStart": "La date de fin est antérieure à la date de début.",
+          "points": "Les points doivent être un nombre entier de 1 à 100 000.",
+          "saveFailed": "La promo n’a pas pu être enregistrée."
+        }
+      },
+      "claims": {
+        "pointsPerMember": "{{points}} points par membre",
+        "noText": "Pas encore de texte.",
+        "statClaimed": "Réclamées",
+        "statPointsGiven": "Points donnés",
+        "statOfMembers": "Des membres",
+        "statEach": "Chacun",
+        "who": "Qui l’a réclamée",
+        "search": "Rechercher un membre",
+        "member": "Membre",
+        "email": "E-mail",
+        "date": "Réclamée le",
+        "points": "Points",
+        "none": "Personne ne l’a encore réclamée.",
+        "noMatch": "Aucun membre ne correspond à cette recherche.",
+        "loadFailed": "Les réclamations n’ont pas pu être chargées.",
+        "edit": "Modifier cette promo",
+        "done": "Terminé"
+      }
     }
   },
   "welcomeGift": {
