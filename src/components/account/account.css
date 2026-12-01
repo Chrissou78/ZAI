@@ -1,0 +1,24 @@
+/* Account panel: same scrim/panel tokens as the bag drawer, narrower. */
+.account-btn { position: relative; }
+.account-btn__dot { position: absolute; top: 6px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--btn-fill); }
+.account-panel { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+.account-panel__scrim { position: absolute; inset: 0; background: rgba(10,10,10,0.45); opacity: 0; transition: opacity 320ms var(--ease-out); }
+.account-panel__box {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(380px, 100vw);
+  background: var(--bg); color: var(--fg); border-left: 1px solid var(--line);
+  display: flex; flex-direction: column; transform: translateX(100%); transition: transform 380ms var(--ease-out);
+}
+.account-panel.is-open { pointer-events: auto; }
+.account-panel.is-open .account-panel__scrim { opacity: 1; }
+.account-panel.is-open .account-panel__box { transform: none; }
+.account-panel__head { display: flex; justify-content: space-between; align-items: center; padding: 20px var(--gutter); border-bottom: 1px solid var(--line); }
+.account-panel__close, .account-panel__signout { background: none; border: 0; color: inherit; padding: 4px 0; font-size: 0.72rem; }
+.account-panel__close:hover, .account-panel__signout:hover { color: var(--btn-fill); }
+.account-panel__body { flex: 1; overflow-y: auto; padding: 28px var(--gutter); display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+.account-panel__line, .account-panel__name { margin: 0; font-size: var(--step-1); font-weight: 300; letter-spacing: -0.02em; line-height: 1.15; }
+.account-panel__note, .account-panel__error { margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--fg-2); }
+.account-panel__error { color: var(--fg); }
+.account-panel__frame { width: 100%; height: 520px; border: 0; background: transparent; }
+.account-panel__stats { display: flex; gap: 40px; margin: 0; }
+.account-panel__stats dt { color: var(--fg-2); font-size: 0.68rem; margin-bottom: 6px; }
+.account-panel__stats dd { margin: 0; font-size: var(--step-2); font-weight: 300; letter-spacing: -0.02em; }

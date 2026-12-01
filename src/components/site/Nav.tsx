@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useBag } from '@/components/bag/BagProvider'
+import AccountButton from '@/components/account/AccountButton'
 
 type NavId = 'home' | 'ski' | 'events' | 'about' | 'story' | 'experience'
 
@@ -70,8 +71,7 @@ export default function Nav() {
           <button className="nav__icon" aria-label="Search">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><circle cx="7" cy="7" r="5" /><path d="M11 11l4 4" /></svg>
           </button>
-          {/* Task 7 fills the account button here */}
-          <span data-slot="account" />
+          <AccountButton />
           <button className="nav__icon" aria-label={`Bag, ${bag.count} items`} aria-haspopup="dialog" onClick={bag.open}>
             <span className="mono">Bag ({bag.count})</span>
           </button>

@@ -1,0 +1,155 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import type { AccountState } from './AccountButton'
+import './account.css'
+
+export type Member = { name: string; email: string; points: number; tier: string | null }
+
+const clubUrl = process.env.NEXT_PUBLIC_CLUB_URL || 'https://zai.onchainlabs.ch'
+const companyId = process.env.NEXT_PUBLIC_WALLETTWO_COMPANY_ID || 'p7IH5cVirHbWy1a0hPxeKro5j9bRSJtt'
+const iframeSrc = `https://wallet.wallettwo.com/auth/login?action=session&iframe=true&companyId=${encodeURIComponent(companyId)}`
+
+const AUTH_STEPS = ['login_required', 'pin_required', 'register_required', 'email_verification_required', 'wallet_required']
+const UNREACHABLE = 'The Experience Club cannot be reached right now. Please try again in a moment.'
+
+function trustedOrigin(origin: string) {
+  try {
+    const h = new URL(origin).hostname.toLowerCase()
+    return h === 'wallettwo.com' || h.endsWith('.wallettwo.com')
+  } catch {
+    return false
+  }
+}
+
+type Props = {
+  isOpen: boolean
+  close: () => void
+  state: AccountState
+  member: Member | null
+  onSignedIn: (m: Member) => void
+  onSignedOut: () => void
+}
+
+export default function AccountPanel({ isOpen, close, state, member, onSignedIn, onSignedOut }: Props) {
+  const frame = useRef<HTMLIFrameElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isOpen, close])
+
+  const showFrame = isOpen && state === 'out'
+  useEffect(() => {
+    if (!showFrame) return
+    const onMessage = async (event: MessageEvent) => {
+      if (!trustedOrigin(event.origin)) return
+      if (!frame.current || event.source !== frame.current.contentWindow) return
+      const d = event.data
+      if (!d || typeof d !== 'object') return
+      const type = d.type || d.event || d.action
+      if (AUTH_STEPS.includes(type)) return
+      const token = d.token || d.code || d.accessToken || d.access_token
+      const wallet = d.wallet || d.address || d.walletAddress
+      const userId = d.user || d.userId || d.user_id || d.id || wallet
+      if (!token || !userId) return
+      window.removeEventListener('message', onMessage)
+      setBusy(true)
+      setError('')
+      try {
+        const res = await fetch('/api/member/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(wallet ? { token, userId, wallet } : { token, userId }),
+        })
+        if (res.ok) {
+          const { user } = await res.json()
+          onSignedIn({ name: user.name, email: user.email, points: 0, tier: null })
+        } else if (res.status === 502) {
+          setError(UNREACHABLE)
+        } else {
+          setError('Sign-in did not go through. Please try again.')
+        }
+      } catch {
+        setError(UNREACHABLE)
+      } finally {
+        setBusy(false)
+      }
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [showFrame, onSignedIn])
+
+  const signOut = async () => {
+    try {
+      await fetch('/api/member/session', { method: 'DELETE' })
+    } catch {}
+    onSignedOut()
+    close()
+  }
+
+  if (!mounted) return null
+
+  return createPortal(
+    <div className={`account-panel ${isOpen ? 'is-open' : ''}`}>
+      <div className="account-panel__scrim" onClick={close} />
+      <aside className="account-panel__box" role="dialog" aria-modal="true" aria-label="Your account" inert={!isOpen}>
+        <header className="account-panel__head">
+          <span className="mono">Account</span>
+          <button type="button" className="account-panel__close mono" onClick={close} aria-label="Close account">
+            Close
+          </button>
+        </header>
+        <div className="account-panel__body">
+          {state === 'loading' && <p className="account-panel__note">Checking your account…</p>}
+          {state === 'unavailable' && <p className="account-panel__note">{UNREACHABLE}</p>}
+          {state === 'in' && member && (
+            <>
+              <p className="account-panel__name">{member.name}</p>
+              <dl className="account-panel__stats">
+                <div>
+                  <dt className="mono">Points</dt>
+                  <dd>{member.points.toLocaleString('de-CH')}</dd>
+                </div>
+                <div>
+                  <dt className="mono">Tier</dt>
+                  <dd>{member.tier ?? '—'}</dd>
+                </div>
+              </dl>
+              <a className="btn" href={clubUrl}>
+                Open the Experience Club
+              </a>
+              <button type="button" className="account-panel__signout mono" onClick={signOut}>
+                Sign out
+              </button>
+            </>
+          )}
+          {state === 'out' && (
+            <>
+              <p className="account-panel__line">Your zai Experience Club account</p>
+              {error && (
+                <p className="account-panel__error" role="alert">
+                  {error}
+                </p>
+              )}
+              {busy && <p className="account-panel__note">Signing you in…</p>}
+              {isOpen && (
+                <iframe ref={frame} className="account-panel__frame" title="Experience Club sign-in" src={iframeSrc} allow="clipboard-write" />
+              )}
+            </>
+          )}
+        </div>
+      </aside>
+    </div>,
+    document.body,
+  )
+}
