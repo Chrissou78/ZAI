@@ -124,3 +124,10 @@ describe('loadBag', () => {
     expect(loadBag(JSON.stringify([good, good]))).toEqual([{ ...good, qty: 4 }])
   })
 })
+
+describe('non-finite quantities', () => {
+  it('treat NaN and Infinity as 1', () => {
+    expect(addLine([], { slug: 'a', variant: '', qty: NaN })[0].qty).toBe(1)
+    expect(addLine([], { slug: 'a', variant: '', qty: Infinity })[0].qty).toBe(1)
+  })
+})

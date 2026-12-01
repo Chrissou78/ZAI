@@ -10,7 +10,8 @@ export async function GET(req: NextRequest) {
   let r
   try {
     r = await clubMe(jwt)
-  } catch {
+  } catch (err) {
+    console.error('member/me: club unreachable:', err instanceof Error ? err.name : 'unknown error')
     return NextResponse.json({ error: 'club_unavailable' }, { status: 502 })
   }
   const { profile, rewards } = r
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
     return res
   }
   if (profile.status >= 500 || !profile.data?.data) {
+    console.error('member/me: club answered without a profile, status', profile.status)
     return NextResponse.json({ error: 'club_unavailable' }, { status: 502 })
   }
   const u = profile.data.data

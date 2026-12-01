@@ -12,7 +12,7 @@ export interface BagLine {
 export type Bag = BagLine[]
 type Lookup = (slug: string) => Product | undefined
 
-const clampQty = (q: number) => Math.min(MAX_QTY, Math.max(1, Math.floor(q)))
+const clampQty = (q: number) => (Number.isFinite(q) ? Math.min(MAX_QTY, Math.max(1, Math.floor(q))) : 1)
 const same = (l: BagLine, slug: string, variant: string) => l.slug === slug && l.variant === variant
 
 export function addLine(bag: Bag, line: BagLine): Bag {

@@ -45,7 +45,14 @@ export default function Footer() {
           </div>
           <div>
             <div className="eyebrow" style={{ marginBottom: 18 }}>Collection</div>
-            <ul><li>Titan</li><li>Stone Marble</li><li>Summit</li><li>Spada</li><li>Apparel</li><li>Accessories</li></ul>
+            <ul>
+              <li><Link href="/collection/titan">Titan</Link></li>
+              <li><Link href="/collection/stone-white-marble">Stone Marble</Link></li>
+              <li><Link href="/collection/summit">Summit</Link></li>
+              <li>Spada</li>
+              <li><Link href="/collection#apparel">Apparel</Link></li>
+              <li><Link href="/collection#accessories">Accessories</Link></li>
+            </ul>
           </div>
           <div>
             <div className="eyebrow" style={{ marginBottom: 18 }}>Atelier</div>
@@ -60,7 +67,7 @@ export default function Footer() {
           </div>
           <div>
             <div className="eyebrow" style={{ marginBottom: 18 }}>Index</div>
-            <ul><li>Instagram</li><li>YouTube</li><li>LinkedIn</li><li>Terms</li><li>Privacy</li></ul>
+            <ul><li><a href="https://www.instagram.com/zai_ski/" target="_blank" rel="noreferrer">Instagram</a></li><li>YouTube</li><li>LinkedIn</li><li>Terms</li><li>Privacy</li></ul>
           </div>
         </div>
 

@@ -186,7 +186,7 @@ function HeroSki({ p, len, setLen, msg, onAdd }: { p: Product; len: number | nul
                 ))}
               </div>
             )}
-            {!one && <a className="mono pd-cfg__help" href={`mailto:info@zai.ch?subject=Length advice — ${p.name}`}>Not sure which length? Ask us →</a>}
+            {!one && <a className="mono pd-cfg__help" href={`mailto:info@zai.ch?subject=${encodeURIComponent(`Length advice — ${p.name}`)}`}>Not sure which length? Ask us →</a>}
           </div>
           <div className="pd-read">
             <Spec k="waist" v={`${row.w[1]} mm`} tip={GLOSS.waist} />

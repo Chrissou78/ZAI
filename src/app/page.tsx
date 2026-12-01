@@ -82,7 +82,7 @@ const ARRIVALS = [
     title: 'zai Stone Black Marble',
     desc: 'The latest member of the zai Stone ski family – a unique, natural character.',
     img: '/assets/ski-stone-black-marble.png',
-    href: '/collection',
+    href: '/collection/stone-black-marble',
     tint: 'var(--ink)',
   },
   {
@@ -90,7 +90,7 @@ const ARRIVALS = [
     title: 'zai Summit',
     desc: 'Beyond the piste. An allmountain ski for all types of terrain and snow.',
     img: '/assets/ski-summit.png',
-    href: '/collection',
+    href: '/collection/summit',
     tint: 'var(--ochre)',
   },
   {

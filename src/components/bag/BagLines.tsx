@@ -15,7 +15,7 @@ export function checkoutMailto(lines: Bag): string {
     const p = getProduct(l.slug)
     return `${l.qty} x ${p?.name ?? l.slug}${l.variant ? ` (${l.variant})` : ''} - ${formatChf((p?.price ?? 0) * l.qty)}`
   })
-  const body = ['Hello zai,', '', 'I would like to order:', '', ...rows, '', `Subtotal: ${formatChf(subtotal(lines))}`].join('\n')
+  const body = ['Hello zai,', '', 'I would like to order:', '', ...rows, '', `Subtotal: ${formatChf(subtotal(lines))}`].join('\r\n')
   return `mailto:${MAIL}?subject=${encodeURIComponent('Order enquiry')}&body=${encodeURIComponent(body)}`
 }
 

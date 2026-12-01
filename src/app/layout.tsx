@@ -16,6 +16,7 @@ const montserrat = Montserrat({
 
 export const metadata: Metadata = {
   title: "zai — the world's finest ski",
+  robots: { index: false, follow: false }, // temporary domain
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

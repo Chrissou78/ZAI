@@ -15,6 +15,8 @@ interface BagContextValue {
   open: () => void
   close: () => void
   isOpen: boolean
+  /** False until the stored bag has been read (after mount). */
+  ready: boolean
 }
 
 const BagContext = createContext<BagContextValue | null>(null)
@@ -65,8 +67,8 @@ export default function BagProvider({ children }: { children: React.ReactNode })
   const close = useCallback(() => setIsOpen(false), [])
 
   const value = useMemo<BagContextValue>(
-    () => ({ lines, count: bagCount(lines), add, setQty, remove, open, close, isOpen }),
-    [lines, add, setQty, remove, open, close, isOpen],
+    () => ({ lines, count: bagCount(lines), add, setQty, remove, open, close, isOpen, ready }),
+    [lines, add, setQty, remove, open, close, isOpen, ready],
   )
 
   return (

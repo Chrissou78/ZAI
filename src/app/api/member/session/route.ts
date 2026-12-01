@@ -36,7 +36,8 @@ export async function POST(req: NextRequest) {
   let up
   try {
     up = await clubLogin(forward)
-  } catch {
+  } catch (err) {
+    console.error('member/session: club unreachable:', err instanceof Error ? err.name : 'unknown error')
     return NextResponse.json({ error: 'club_unavailable' }, { status: 502 })
   }
   if (up.status === 429) return NextResponse.json({ error: 'too_many_attempts' }, { status: 429 })
@@ -48,6 +49,7 @@ export async function POST(req: NextRequest) {
   }
   // A JSON error body means the club answered (e.g. WalletTwo rejected the token); no body on 5xx means it is down.
   if (up.status >= 500 && !(up.data && typeof up.data === 'object' && up.data.error)) {
+    console.error('member/session: club answered with status', up.status)
     return NextResponse.json({ error: 'club_unavailable' }, { status: 502 })
   }
   return NextResponse.json({ error: 'login_failed' }, { status: 401 })
