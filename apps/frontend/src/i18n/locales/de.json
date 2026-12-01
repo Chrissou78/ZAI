@@ -1440,7 +1440,9 @@
       "media": "Medien & Beiträge",
       "points": "Punkte",
       "orders": "Bestellungen",
-      "promos": "Promo-Verwaltung"
+      "promos": "Promo-Verwaltung",
+      "shop": "Shop (Hauptseite)",
+      "events": "Events (Hauptseite)"
     },
     "common": {
       "loading": "Wird geladen…",
@@ -1696,6 +1698,188 @@
         "loadFailed": "Die Einlösungen konnten nicht geladen werden.",
         "edit": "Diese Promo bearbeiten",
         "done": "Fertig"
+      }
+    },
+    "shop": {
+      "errors": {
+        "conflict": "Dieser Slug, diese SKU oder Variantenkombination existiert bereits.",
+        "belowZero": "Der Bestand kann nicht unter null fallen.",
+        "forbidden": "Dazu fehlt die Berechtigung. Bitte erneut als Admin anmelden.",
+        "notFound": "Dieser Eintrag existiert nicht mehr. Liste neu laden.",
+        "server": "Auf dem Server ist ein Fehler aufgetreten. Bitte gleich erneut versuchen."
+      },
+      "groups": {
+        "ski": "Ski",
+        "apparel": "Bekleidung",
+        "acc": "Zubehör"
+      },
+      "status": {
+        "draft": "Entwurf",
+        "live": "Live",
+        "soon": "Bald",
+        "archived": "Archiviert"
+      },
+      "list": {
+        "count": "{{count}} Produkte",
+        "filter": "Nach Status filtern",
+        "all": "Alle",
+        "new": "Neues Produkt",
+        "newInGroup": "Hier hinzufügen",
+        "loadFailed": "Die Produkte konnten nicht geladen werden.",
+        "empty": "Noch keine Produkte.",
+        "groupEmpty": "Nichts in dieser Gruppe für diesen Filter.",
+        "drag": "Ziehen, um innerhalb der Gruppe zu sortieren",
+        "variantsCount": "{{count}} Varianten",
+        "inStock": "auf Lager",
+        "lowTitle": "{{count}} Varianten haben 2 oder weniger übrig",
+        "low": "Knapp · {{count}}",
+        "hint": "Änderungen erscheinen kurz darauf auf der Hauptseite. Produkte am Griff ziehen, um die Reihenfolge in der Gruppe zu ändern.",
+        "reorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden, die alte ist wieder aktiv."
+      },
+      "stock": {
+        "title": "Bestand anpassen",
+        "current": "Aktueller Bestand",
+        "delta": "Änderung (+ oder −)",
+        "reason": "Grund",
+        "reasonPlaceholder": "z. B. Lieferung erhalten",
+        "close": "Schliessen",
+        "apply": "Anwenden",
+        "history": "Letzte 20 Änderungen",
+        "historyFailed": "Der Verlauf konnte nicht geladen werden.",
+        "historyEmpty": "Noch keine Änderungen.",
+        "errors": {
+          "delta": "Eine ganze Zahl ungleich null eingeben, höchstens 10 000 in jede Richtung.",
+          "reason": "Ein Grund mit 1 bis 200 Zeichen ist erforderlich."
+        }
+      },
+      "variants": {
+        "sku": "SKU",
+        "label": "Bezeichnung",
+        "length": "Länge cm",
+        "size": "Grösse",
+        "colour": "Farbe",
+        "price": "Preis CHF",
+        "priceDefault": "wie Produkt",
+        "active": "Aktiv",
+        "stock": "Bestand",
+        "adjust": "Anpassen",
+        "save": "Speichern",
+        "saveFirst": "Zuerst die Zeile speichern",
+        "add": "Variante hinzufügen",
+        "empty": "Noch keine Varianten.",
+        "deleteConfirm": "Variante {{sku}} entfernen? Hat sie einen Bestandsverlauf, wird sie stattdessen deaktiviert.",
+        "deactivated": "{{sku}} hat einen Bestandsverlauf und wurde deaktiviert statt entfernt.",
+        "errors": {
+          "sku": "SKU: 2 bis 40 Zeichen, A–Z, 0–9 und Bindestriche.",
+          "label": "Bezeichnung: 1 bis 60 Zeichen.",
+          "length": "Länge: eine ganze Zahl von 50 bis 250.",
+          "price": "Preis: leer oder 0 bis 1 000 000 mit höchstens 2 Dezimalstellen.",
+          "text": "Grösse und Farbe: höchstens 40 Zeichen."
+        }
+      },
+      "editor": {
+        "moveUp": "Nach oben",
+        "moveDown": "Nach unten",
+        "kvKey": "Bezeichnung",
+        "kvValue": "Wert",
+        "techLength": "Länge",
+        "techGirth": "Umfang",
+        "techWidth": "Breite (Spitze / Taille / Ende)",
+        "techRadius": "Radius",
+        "errors": {
+          "slug": "Slug: Kleinbuchstaben, Ziffern und einzelne Bindestriche, höchstens 80 Zeichen.",
+          "name": "Name: 1 bis 120 Zeichen.",
+          "price": "Preis: 0 bis 1 000 000 mit höchstens 2 Dezimalstellen.",
+          "position": "Position: eine ganze Zahl von 0 bis 100 000.",
+          "textLong": "Ein Textfeld ist länger als 2000 Zeichen.",
+          "image": "Bild: leer, ein /assets/…-Pfad oder eine https-Adresse.",
+          "cardImage": "Kartenbild: leer, ein /assets/…-Pfad oder eine https-Adresse.",
+          "cardLong": "Ein Kartenfeld ist länger als 500 Zeichen.",
+          "kvKey": "Jede Angabe braucht eine Bezeichnung.",
+          "tech": "Technische Tabelle: Länge, Umfang und die drei Breiten müssen ganze Zahlen sein.",
+          "strip": "Strip muss gültiges JSON sein (Liste oder Objekt) oder leer."
+        },
+        "editTitle": "{{name}} bearbeiten",
+        "newTitle": "Neues Produkt",
+        "createdNotice": "Gespeichert. Unten können jetzt Varianten hinzugefügt werden.",
+        "basics": "Grunddaten",
+        "name": "Name",
+        "slug": "Slug (Webadresse)",
+        "family": "Familie",
+        "group": "Gruppe",
+        "status": "Status",
+        "price": "Preis CHF",
+        "position": "Position",
+        "tagline": "Tagline",
+        "lead": "Einleitung",
+        "image": "Bild",
+        "noImage": "Kein Bild",
+        "imageUrl": "Bildadresse",
+        "uploading": "Wird hochgeladen…",
+        "upload": "Bild hochladen",
+        "story": "Beschreibung und Spezifikationen",
+        "body": "Textabsätze",
+        "addParagraph": "Absatz hinzufügen",
+        "specs": "Spezifikationen",
+        "extra": "Weitere Angaben",
+        "addSpec": "Zeile hinzufügen",
+        "techTable": "Technische Tabelle (eine Zeile pro Länge)",
+        "addTechRow": "Länge hinzufügen",
+        "details": "Weitere Details",
+        "surface": "Oberfläche",
+        "core": "Kern",
+        "binding": "Bindung",
+        "pack": "Paket",
+        "note": "Hinweis",
+        "source": "Quelle",
+        "strip": "Strip (JSON, optional)",
+        "card": "Shop-Karte",
+        "cardName": "Kartenname",
+        "cardKicker": "Kicker",
+        "cardTerrain": "Gelände",
+        "cardTone": "Ton",
+        "cardImage": "Adresse des Kartenbilds",
+        "cardNew": "„Neu“-Markierung anzeigen",
+        "archive": "Produkt archivieren",
+        "archiveConfirm": "{{name}} archivieren? Es verschwindet von der Hauptseite und aus dieser Liste.",
+        "variants": "Varianten und Bestand",
+        "variantsAfterSave": "Zuerst das Produkt speichern, dann hier die Varianten hinzufügen."
+      }
+    },
+    "mainSite": {
+      "show": "Auf der Hauptseite anzeigen",
+      "badge": "Hauptseite",
+      "story": {
+        "slug": "Slug für die Hauptseite (Webadresse)",
+        "slugInvalid": "Slug: Kleinbuchstaben, Ziffern und einzelne Bindestriche, höchstens 80 Zeichen.",
+        "slugTaken": "Dieser Slug wird bereits von einer anderen Story verwendet.",
+        "slugNeeded": "Eine Story braucht einen Slug, bevor sie auf der Hauptseite erscheinen kann.",
+        "body": "Text für die Hauptseite",
+        "bodyHint": "Absätze durch eine Leerzeile trennen."
+      },
+      "events": {
+        "count": "{{count}} Events, {{shown}} auf der Hauptseite",
+        "new": "Neues Event",
+        "loadFailed": "Die Events konnten nicht geladen werden.",
+        "empty": "Noch keine Events.",
+        "hint": "Diese Events liegen in der Club-Datenbank und speisen nur die Hauptseite. Club-Buchungen kommen weiterhin vom Event-Anbieter.",
+        "editTitle": "Event bearbeiten",
+        "newTitle": "Neues Event",
+        "errors": {
+          "title": "Ein Titel ist erforderlich.",
+          "date": "Gültiges Datum und Uhrzeit wählen.",
+          "max": "Max. Teilnehmer: eine ganze Zahl, 0 oder mehr.",
+          "image": "Bild: eine https-Adresse oder ein Pfad."
+        },
+        "fields": {
+          "title": "Titel",
+          "date": "Datum und Uhrzeit",
+          "location": "Ort",
+          "tag": "Typ",
+          "maxAttendees": "Max. Teilnehmer (0 = unbegrenzt)",
+          "description": "Beschreibung",
+          "image": "Bildadresse"
+        }
       }
     }
   },

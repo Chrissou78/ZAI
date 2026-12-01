@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken';
 import { applyCors } from '../middleware.js';
 import { randomUUID } from 'crypto';
-import { getPool, initDB } from '../db.js';
+import { getPool, initDB, requireAdmin } from '../db.js';
+import { notifyMain } from '../_lib/shop.js';
 import { getStripe, chargeContext, applyChargeRouting, onPaymentAccount } from '../_lib/stripe.js';
 import { notifyOrder, notifyMember } from '../_lib/mailer.js';
 
@@ -340,6 +341,89 @@ function notifyRegistration({ userId, eventTitle, eventId, amountCHF, voucherCod
   }).catch(() => {});
 }
 
+/** Validate an admin events body. Returns { ok, value } or { ok:false, error }. */
+function validateEventInput(b, { partial }) {
+  const o = b || {};
+  const v = {};
+  const bad = (error) => ({ ok: false, error });
+  const text = (k, max) => {
+    if (o[k] === undefined) return true;
+    if (typeof o[k] !== 'string' || o[k].length > max) return false;
+    v[k] = o[k].trim();
+    return true;
+  };
+  if (!text('title', 200) || !text('location', 300) || !text('description', 5000)
+      || !text('tag', 40) || !text('tier', 40)) return bad('Text fields are too long or not text');
+  if (o.image_url !== undefined) {
+    if (o.image_url === null || o.image_url === '') v.image_url = null;
+    else if (typeof o.image_url !== 'string' || !/^(https:\/\/|\/)\S+$/.test(o.image_url)) {
+      return bad('Image must be an https URL or a path');
+    } else v.image_url = o.image_url;
+  }
+  if (o.date !== undefined) {
+    const d = new Date(o.date);
+    if (typeof o.date !== 'string' || Number.isNaN(d.getTime())) return bad('Date is not valid');
+    v.date = d.toISOString();
+  }
+  if (o.max_attendees !== undefined) {
+    if (!Number.isInteger(o.max_attendees) || o.max_attendees < 0 || o.max_attendees > 100000) {
+      return bad('Max attendees must be a whole number');
+    }
+    v.max_attendees = o.max_attendees;
+  }
+  if (o.show_on_main !== undefined) {
+    if (typeof o.show_on_main !== 'boolean') return bad('show_on_main must be true or false');
+    v.show_on_main = o.show_on_main;
+  }
+  if (!partial && (!v.title || !v.date)) return bad('Title and date are required');
+  if (partial && v.title === '') return bad('Title cannot be empty');
+  return { ok: true, value: v };
+}
+
+async function handleAdminEvents(req, res, segments) {
+  const db = getPool();
+  const done = (status, body) => res.status(status).json(body);
+  if (segments.length === 0 && req.method === 'GET') {
+    const r = await db.query(`SELECT id, title, tag, location, date, description, image_url,
+                                     tier, max_attendees, show_on_main
+                                FROM events ORDER BY date DESC, id`);
+    return done(200, { success: true, data: r.rows });
+  }
+  if (segments.length === 0 && req.method === 'POST') {
+    const v = validateEventInput(req.body, { partial: false });
+    if (!v.ok) return done(400, { success: false, error: v.error });
+    const e = v.value;
+    const id = randomUUID();
+    await db.query(
+      `INSERT INTO events (id, title, tag, location, date, description, image_url, tier, max_attendees, show_on_main)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [id, e.title, e.tag || 'community', e.location || '', e.date, e.description || '',
+       e.image_url ?? null, e.tier || 'all', e.max_attendees ?? 0, e.show_on_main === true]);
+    notifyMain().catch(() => {});
+    return done(200, { success: true, data: { id } });
+  }
+  if (segments.length === 1 && req.method === 'PUT') {
+    const v = validateEventInput(req.body, { partial: true });
+    if (!v.ok) return done(400, { success: false, error: v.error });
+    const e = v.value;
+    const r = await db.query(
+      `UPDATE events SET
+         title = COALESCE($2, title), tag = COALESCE($3, tag), location = COALESCE($4, location),
+         date = COALESCE($5, date), description = COALESCE($6, description),
+         image_url = CASE WHEN $7::boolean THEN $8 ELSE image_url END,
+         tier = COALESCE($9, tier), max_attendees = COALESCE($10, max_attendees),
+         show_on_main = COALESCE($11, show_on_main)
+       WHERE id = $1`,
+      [segments[0], e.title ?? null, e.tag ?? null, e.location ?? null, e.date ?? null,
+       e.description ?? null, e.image_url !== undefined, e.image_url ?? null, e.tier ?? null,
+       e.max_attendees ?? null, e.show_on_main ?? null]);
+    if (!r.rowCount) return done(404, { success: false, error: 'not_found' });
+    notifyMain().catch(() => {});
+    return done(200, { success: true });
+  }
+  return done(404, { success: false, error: 'not_found' });
+}
+
 export default async function handler(req, res) {
   // Shared allowlist rather than '*', so every handler agrees on which
   // origins may call the API and the set can be changed in one place.
@@ -355,6 +439,16 @@ export default async function handler(req, res) {
   const query = parseQuery(req.url);
 
   try {
+    /* ─── Admin: events kept in the club database (the main site's events page) ─── */
+    if (segments[0] === 'admin') {
+      const decoded = authenticate(req);
+      if (!decoded) return res.status(401).json({ success: false, error: 'unauthorized' });
+      try { await requireAdmin(decoded); } catch {
+        return res.status(403).json({ success: false, error: 'forbidden' });
+      }
+      return await handleAdminEvents(req, res, segments.slice(1));
+    }
+
     /* ─── GET /api/events ─── list all events ─── */
     if (req.method === 'GET' && segments.length === 0) {
       const decoded = authenticate(req);

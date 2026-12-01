@@ -1440,7 +1440,9 @@
       "media": "Médias et récits",
       "points": "Points",
       "orders": "Commandes",
-      "promos": "Gestion des promos"
+      "promos": "Gestion des promos",
+      "shop": "Boutique (site principal)",
+      "events": "Événements (site principal)"
     },
     "common": {
       "loading": "Chargement…",
@@ -1696,6 +1698,188 @@
         "loadFailed": "Les réclamations n’ont pas pu être chargées.",
         "edit": "Modifier cette promo",
         "done": "Terminé"
+      }
+    },
+    "shop": {
+      "errors": {
+        "conflict": "Ce slug, ce SKU ou cette combinaison de variantes existe déjà.",
+        "belowZero": "Le stock ne peut pas passer sous zéro.",
+        "forbidden": "Vous n'y êtes pas autorisé. Reconnectez-vous en tant qu'administrateur.",
+        "notFound": "Cet élément n'existe plus. Rechargez la liste.",
+        "server": "Le serveur a rencontré un problème. Réessayez dans un instant."
+      },
+      "groups": {
+        "ski": "Skis",
+        "apparel": "Vêtements",
+        "acc": "Accessoires"
+      },
+      "status": {
+        "draft": "Brouillon",
+        "live": "En ligne",
+        "soon": "Bientôt",
+        "archived": "Archivé"
+      },
+      "list": {
+        "count": "{{count}} produits",
+        "filter": "Filtrer par statut",
+        "all": "Tous",
+        "new": "Nouveau produit",
+        "newInGroup": "Ajouter ici",
+        "loadFailed": "Les produits n'ont pas pu être chargés.",
+        "empty": "Aucun produit pour le moment.",
+        "groupEmpty": "Rien dans ce groupe pour ce filtre.",
+        "drag": "Glisser pour réordonner dans le groupe",
+        "variantsCount": "{{count}} variantes",
+        "inStock": "en stock",
+        "lowTitle": "{{count}} variantes ont 2 unités ou moins",
+        "low": "Faible · {{count}}",
+        "hint": "Les modifications apparaissent sur le site principal en quelques instants. Faites glisser un produit par sa poignée pour changer l'ordre dans son groupe.",
+        "reorderFailed": "Le nouvel ordre n'a pas pu être enregistré, l'ancien est rétabli."
+      },
+      "stock": {
+        "title": "Ajuster le stock",
+        "current": "Stock actuel",
+        "delta": "Variation (+ ou −)",
+        "reason": "Motif",
+        "reasonPlaceholder": "p. ex. livraison reçue",
+        "close": "Fermer",
+        "apply": "Appliquer",
+        "history": "20 dernières modifications",
+        "historyFailed": "L'historique n'a pas pu être chargé.",
+        "historyEmpty": "Aucune modification pour le moment.",
+        "errors": {
+          "delta": "Saisissez un nombre entier non nul, au plus 10 000 dans un sens ou dans l’autre.",
+          "reason": "Un motif de 1 à 200 caractères est requis."
+        }
+      },
+      "variants": {
+        "sku": "SKU",
+        "label": "Libellé",
+        "length": "Longueur cm",
+        "size": "Taille",
+        "colour": "Couleur",
+        "price": "Prix CHF",
+        "priceDefault": "comme produit",
+        "active": "Actif",
+        "stock": "Stock",
+        "adjust": "Ajuster",
+        "save": "Enregistrer",
+        "saveFirst": "Enregistrez d'abord la ligne",
+        "add": "Ajouter une variante",
+        "empty": "Aucune variante pour le moment.",
+        "deleteConfirm": "Supprimer la variante {{sku}} ? Si elle a un historique de stock, elle est désactivée à la place.",
+        "deactivated": "{{sku}} a un historique de stock : elle a été désactivée au lieu d'être supprimée.",
+        "errors": {
+          "sku": "SKU : 2 à 40 caractères, A–Z, 0–9 et tirets.",
+          "label": "Libellé : 1 à 60 caractères.",
+          "length": "Longueur : un nombre entier de 50 à 250.",
+          "price": "Prix : vide, ou de 0 à 1 000 000 avec au plus 2 décimales.",
+          "text": "Taille et couleur : 40 caractères au plus."
+        }
+      },
+      "editor": {
+        "moveUp": "Monter",
+        "moveDown": "Descendre",
+        "kvKey": "Libellé",
+        "kvValue": "Valeur",
+        "techLength": "Longueur",
+        "techGirth": "Tour",
+        "techWidth": "Largeur (spatule / patin / talon)",
+        "techRadius": "Rayon",
+        "errors": {
+          "slug": "Slug : minuscules, chiffres et tirets simples, 80 caractères au plus.",
+          "name": "Nom : 1 à 120 caractères.",
+          "price": "Prix : de 0 à 1 000 000 avec au plus 2 décimales.",
+          "position": "Position : un nombre entier de 0 à 100 000.",
+          "textLong": "Un champ de texte dépasse 2 000 caractères.",
+          "image": "Image : vide, un chemin /assets/… ou une adresse https.",
+          "cardImage": "Image de carte : vide, un chemin /assets/… ou une adresse https.",
+          "cardLong": "Un champ de carte dépasse 500 caractères.",
+          "kvKey": "Chaque caractéristique a besoin d’un libellé.",
+          "tech": "Tableau technique : longueur, tour et les trois largeurs doivent être des nombres entiers.",
+          "strip": "Strip doit être du JSON valide (liste ou objet), ou vide."
+        },
+        "editTitle": "Modifier {{name}}",
+        "newTitle": "Nouveau produit",
+        "createdNotice": "Enregistré. Vous pouvez maintenant ajouter des variantes ci-dessous.",
+        "basics": "Informations de base",
+        "name": "Nom",
+        "slug": "Slug (adresse web)",
+        "family": "Famille",
+        "group": "Groupe",
+        "status": "Statut",
+        "price": "Prix CHF",
+        "position": "Position",
+        "tagline": "Accroche",
+        "lead": "Paragraphe d’introduction",
+        "image": "Image",
+        "noImage": "Pas d'image",
+        "imageUrl": "Adresse de l'image",
+        "uploading": "Téléversement…",
+        "upload": "Téléverser une image",
+        "story": "Description et caractéristiques",
+        "body": "Paragraphes",
+        "addParagraph": "Ajouter un paragraphe",
+        "specs": "Caractéristiques",
+        "extra": "Détails supplémentaires",
+        "addSpec": "Ajouter une ligne",
+        "techTable": "Tableau technique (une ligne par longueur)",
+        "addTechRow": "Ajouter une longueur",
+        "details": "Autres détails",
+        "surface": "Surface",
+        "core": "Âme",
+        "binding": "Fixation",
+        "pack": "Pack",
+        "note": "Remarque",
+        "source": "Source",
+        "strip": "Strip (JSON, facultatif)",
+        "card": "Carte boutique",
+        "cardName": "Nom de la carte",
+        "cardKicker": "Surtitre",
+        "cardTerrain": "Terrain",
+        "cardTone": "Ton",
+        "cardImage": "Adresse de l'image de carte",
+        "cardNew": "Afficher le marqueur « Nouveau »",
+        "archive": "Archiver le produit",
+        "archiveConfirm": "Archiver {{name}} ? Il disparaît du site principal et de cette liste.",
+        "variants": "Variantes et stock",
+        "variantsAfterSave": "Enregistrez d'abord le produit, puis ajoutez ses variantes ici."
+      }
+    },
+    "mainSite": {
+      "show": "Afficher sur le site principal",
+      "badge": "Site principal",
+      "story": {
+        "slug": "Slug du site principal (adresse web)",
+        "slugInvalid": "Slug : minuscules, chiffres et tirets simples, 80 caractères au plus.",
+        "slugTaken": "Un autre article utilise déjà ce slug.",
+        "slugNeeded": "Un article a besoin d'un slug avant de pouvoir apparaître sur le site principal.",
+        "body": "Texte du site principal",
+        "bodyHint": "Séparez les paragraphes par une ligne vide."
+      },
+      "events": {
+        "count": "{{count}} événements, {{shown}} sur le site principal",
+        "new": "Nouvel événement",
+        "loadFailed": "Les événements n'ont pas pu être chargés.",
+        "empty": "Aucun événement pour le moment.",
+        "hint": "Ces événements sont dans la base du club et alimentent uniquement le site principal. Les réservations du club viennent toujours du fournisseur d'événements.",
+        "editTitle": "Modifier l'événement",
+        "newTitle": "Nouvel événement",
+        "errors": {
+          "title": "Un titre est requis.",
+          "date": "Choisissez une date et une heure valides.",
+          "max": "Participants max. : un nombre entier, 0 ou plus.",
+          "image": "Image : une adresse https ou un chemin."
+        },
+        "fields": {
+          "title": "Titre",
+          "date": "Date et heure",
+          "location": "Lieu",
+          "tag": "Type",
+          "maxAttendees": "Participants max. (0 = illimité)",
+          "description": "Description",
+          "image": "Adresse de l'image"
+        }
       }
     }
   },

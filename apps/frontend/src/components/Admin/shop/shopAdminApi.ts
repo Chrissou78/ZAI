@@ -1,0 +1,189 @@
+import { apiService } from '../../../services/api';
+
+export type ShopGroup = 'ski' | 'apparel' | 'acc';
+export type ShopStatus = 'draft' | 'live' | 'soon' | 'archived';
+
+export const SHOP_GROUPS: ShopGroup[] = ['ski', 'apparel', 'acc'];
+export const SHOP_STATUSES: ShopStatus[] = ['draft', 'live', 'soon', 'archived'];
+
+export interface Kv { k: string; v: string }
+export interface TechRow { l: number; g: number; w: [number, number, number]; r: [string, string, string] }
+export interface ProductCard { name?: string; img?: string; kicker?: string; terrain?: string; tone?: string; isNew?: boolean }
+
+export interface AdminVariant {
+  id: string;
+  productId: string;
+  sku: string;
+  label: string;
+  lengthCm: number | null;
+  size: string | null;
+  colour: string | null;
+  priceChf: number | null;
+  price: number;
+  stock: number;
+  position: number;
+  active: boolean;
+}
+
+export interface AdminProduct {
+  id: string;
+  slug: string;
+  grp: ShopGroup;
+  family: string;
+  status: ShopStatus;
+  position: number;
+  name: string;
+  tagline: string;
+  surface: string;
+  core: string;
+  lead: string;
+  body: string[];
+  specs: Kv[];
+  strip: unknown;
+  extra: Kv[];
+  techTable: TechRow[] | null;
+  binding: string;
+  pack: string;
+  note: string;
+  source: string;
+  priceChf: number;
+  imageUrl: string;
+  card: ProductCard;
+  totalStock: number;
+  lowVariants: number;
+  variants: AdminVariant[];
+}
+
+/** The body the server validates for create and update. */
+export type ProductInput = Omit<AdminProduct, 'id' | 'totalStock' | 'lowVariants' | 'variants'>;
+
+export interface VariantInput {
+  sku: string;
+  label: string;
+  lengthCm: number | null;
+  size: string | null;
+  colour: string | null;
+  priceChf: number | null;
+  position: number;
+  active: boolean;
+}
+
+export interface StockMove {
+  id: string;
+  variantId: string;
+  delta: number;
+  reason: string;
+  adminId: string | null;
+  createdAt: string;
+}
+
+/** The server's error code or message for a refused request, if it sent one. */
+export function serverError(err: any): string | null {
+  const data = err?.response?.data;
+  return data?.error || null;
+}
+
+function unwrap<T>(r: { data?: { success?: boolean; data?: T; error?: string } }, fallback: string): T {
+  if (!r.data?.success) throw new Error(r.data?.error || fallback);
+  return r.data.data as T;
+}
+
+const enc = encodeURIComponent;
+
+export async function fetchProducts(): Promise<AdminProduct[]> {
+  return unwrap(await apiService.get<AdminProduct[]>('/shop/admin/products'), 'load failed');
+}
+
+export async function fetchProduct(id: string): Promise<AdminProduct> {
+  return unwrap(await apiService.get<AdminProduct>(`/shop/admin/products/${enc(id)}`), 'load failed');
+}
+
+export async function saveProduct(id: string | null, input: ProductInput): Promise<AdminProduct> {
+  const r = id
+    ? await apiService.put<AdminProduct>(`/shop/admin/products/${enc(id)}`, input)
+    : await apiService.post<AdminProduct>('/shop/admin/products', input);
+  return unwrap(r, 'save failed');
+}
+
+export async function archiveProduct(id: string): Promise<void> {
+  unwrap(await apiService.delete(`/shop/admin/products/${enc(id)}`), 'archive failed');
+}
+
+export async function reorderProducts(grp: ShopGroup, ids: string[]): Promise<void> {
+  unwrap(await apiService.put('/shop/admin/products/order', { grp, ids }), 'reorder failed');
+}
+
+export async function createVariant(productId: string, input: VariantInput): Promise<AdminVariant> {
+  return unwrap(await apiService.post<AdminVariant>(`/shop/admin/products/${enc(productId)}/variants`, input), 'save failed');
+}
+
+export async function updateVariant(id: string, input: VariantInput): Promise<AdminVariant> {
+  return unwrap(await apiService.put<AdminVariant>(`/shop/admin/variants/${enc(id)}`, input), 'save failed');
+}
+
+export async function deleteVariant(id: string): Promise<'deleted' | 'deactivated'> {
+  const d = unwrap<{ result: string }>(await apiService.delete(`/shop/admin/variants/${enc(id)}`), 'delete failed');
+  return d.result === 'deactivated' ? 'deactivated' : 'deleted';
+}
+
+export async function adjustStock(id: string, delta: number, reason: string): Promise<number> {
+  const d = unwrap<{ stock: number }>(await apiService.post(`/shop/admin/variants/${enc(id)}/stock`, { delta, reason }), 'adjust failed');
+  return d.stock;
+}
+
+export async function fetchMoves(id: string): Promise<StockMove[]> {
+  return unwrap(await apiService.get<StockMove[]>(`/shop/admin/variants/${enc(id)}/moves`), 'load failed');
+}
+
+/** Same upload the Deals tab uses: JPG/PNG/WebP up to 8 MB. */
+export async function uploadImage(dataUri: string): Promise<string> {
+  const r = await apiService.post('/store/deals/admin/upload-image', { image: dataUri });
+  const url = (r.data as any)?.data?.url;
+  if (!url) throw new Error((r.data as any)?.error || 'no url');
+  return url;
+}
+
+export function readAsDataUri(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('read failed'));
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Events kept in the club database (shown on the main site when flagged). */
+export interface MainEvent {
+  id: string;
+  title: string;
+  tag: string;
+  location: string;
+  date: string;
+  description: string;
+  image_url: string | null;
+  tier: string;
+  max_attendees: number;
+  show_on_main: boolean;
+}
+
+export async function fetchMainEvents(): Promise<MainEvent[]> {
+  return unwrap(await apiService.get<MainEvent[]>('/events/admin'), 'load failed');
+}
+
+export async function saveMainEvent(id: string | null, input: Partial<Omit<MainEvent, 'id'>>): Promise<void> {
+  const r = id
+    ? await apiService.put(`/events/admin/${enc(id)}`, input)
+    : await apiService.post('/events/admin', input);
+  unwrap(r, 'save failed');
+}
+
+/** A message for an admin: known codes are translated, other server messages shown as sent. */
+export function describeError(err: any, t: (key: string) => string): string {
+  const code = serverError(err);
+  if (code === 'conflict') return t('adminStore.shop.errors.conflict');
+  if (code === 'below_zero') return t('adminStore.shop.errors.belowZero');
+  if (code === 'forbidden' || code === 'unauthorized') return t('adminStore.shop.errors.forbidden');
+  if (code === 'not_found') return t('adminStore.shop.errors.notFound');
+  if (code === 'internal_error') return t('adminStore.shop.errors.server');
+  return code || t('adminStore.common.saveFailed');
+}

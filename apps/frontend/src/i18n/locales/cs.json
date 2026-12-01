@@ -1460,7 +1460,9 @@
       "media": "Média a příběhy",
       "points": "Body",
       "orders": "Objednávky",
-      "promos": "Správa promo akcí"
+      "promos": "Správa promo akcí",
+      "shop": "Obchod (hlavní web)",
+      "events": "Akce (hlavní web)"
     },
     "common": {
       "loading": "Načítání…",
@@ -1722,6 +1724,188 @@
         "loadFailed": "Uplatnění se nepodařilo načíst.",
         "edit": "Upravit tuto promo akci",
         "done": "Hotovo"
+      }
+    },
+    "shop": {
+      "errors": {
+        "conflict": "Tento slug, SKU nebo kombinace variant již existuje.",
+        "belowZero": "Zásoby nemohou klesnout pod nulu.",
+        "forbidden": "K tomu nemáte oprávnění. Přihlaste se znovu jako správce.",
+        "notFound": "Tato položka už neexistuje. Načtěte seznam znovu.",
+        "server": "Na serveru nastala chyba. Zkuste to za chvíli znovu."
+      },
+      "groups": {
+        "ski": "Lyže",
+        "apparel": "Oblečení",
+        "acc": "Doplňky"
+      },
+      "status": {
+        "draft": "Koncept",
+        "live": "Zveřejněno",
+        "soon": "Brzy",
+        "archived": "Archivováno"
+      },
+      "list": {
+        "count": "{{count}} produktů",
+        "filter": "Filtrovat podle stavu",
+        "all": "Vše",
+        "new": "Nový produkt",
+        "newInGroup": "Přidat sem",
+        "loadFailed": "Produkty se nepodařilo načíst.",
+        "empty": "Zatím žádné produkty.",
+        "groupEmpty": "V této skupině nic neodpovídá filtru.",
+        "drag": "Přetažením změníte pořadí ve skupině",
+        "variantsCount": "{{count}} variant",
+        "inStock": "skladem",
+        "lowTitle": "{{count}} variant má 2 nebo méně kusů",
+        "low": "Málo · {{count}}",
+        "hint": "Změny se na hlavním webu objeví během chvíle. Produkt přetáhněte za úchyt a změníte pořadí ve skupině.",
+        "reorderFailed": "Nové pořadí se nepodařilo uložit, vrátilo se původní."
+      },
+      "stock": {
+        "title": "Upravit zásoby",
+        "current": "Aktuálně skladem",
+        "delta": "Změna (+ nebo −)",
+        "reason": "Důvod",
+        "reasonPlaceholder": "např. přijatá dodávka",
+        "close": "Zavřít",
+        "apply": "Použít",
+        "history": "Posledních 20 změn",
+        "historyFailed": "Historii se nepodařilo načíst.",
+        "historyEmpty": "Zatím žádné změny.",
+        "errors": {
+          "delta": "Zadejte celé číslo různé od nuly, nejvýše 10 000 na obě strany.",
+          "reason": "Je nutný důvod o délce 1 až 200 znaků."
+        }
+      },
+      "variants": {
+        "sku": "SKU",
+        "label": "Název",
+        "length": "Délka cm",
+        "size": "Velikost",
+        "colour": "Barva",
+        "price": "Cena CHF",
+        "priceDefault": "jako produkt",
+        "active": "Aktivní",
+        "stock": "Zásoby",
+        "adjust": "Upravit",
+        "save": "Uložit",
+        "saveFirst": "Nejdříve řádek uložte",
+        "add": "Přidat variantu",
+        "empty": "Zatím žádné varianty.",
+        "deleteConfirm": "Odebrat variantu {{sku}}? Pokud má historii zásob, bude místo toho deaktivována.",
+        "deactivated": "{{sku}} má historii zásob, a proto byla deaktivována místo odstranění.",
+        "errors": {
+          "sku": "SKU: 2 až 40 znaků, A–Z, 0–9 a pomlčky.",
+          "label": "Název: 1 až 60 znaků.",
+          "length": "Délka: celé číslo od 50 do 250.",
+          "price": "Cena: prázdná, nebo 0 až 1 000 000 s nejvýše 2 desetinnými místy.",
+          "text": "Velikost a barva: nejvýše 40 znaků."
+        }
+      },
+      "editor": {
+        "moveUp": "Posunout nahoru",
+        "moveDown": "Posunout dolů",
+        "kvKey": "Název",
+        "kvValue": "Hodnota",
+        "techLength": "Délka",
+        "techGirth": "Obvod",
+        "techWidth": "Šířka (špice / střed / pata)",
+        "techRadius": "Rádius",
+        "errors": {
+          "slug": "Slug: malá písmena, číslice a jednotlivé pomlčky, nejvýše 80 znaků.",
+          "name": "Název: 1 až 120 znaků.",
+          "price": "Cena: 0 až 1 000 000 s nejvýše 2 desetinnými místy.",
+          "position": "Pozice: celé číslo od 0 do 100 000.",
+          "textLong": "Některé textové pole má více než 2 000 znaků.",
+          "image": "Obrázek: prázdné, cesta /assets/… nebo adresa https.",
+          "cardImage": "Obrázek karty: prázdné, cesta /assets/… nebo adresa https.",
+          "cardLong": "Některé pole karty má více než 500 znaků.",
+          "kvKey": "Každý parametr potřebuje název.",
+          "tech": "Technická tabulka: délka, obvod a tři šířky musí být celá čísla.",
+          "strip": "Strip musí být platný JSON (seznam nebo objekt), nebo prázdný."
+        },
+        "editTitle": "Upravit {{name}}",
+        "newTitle": "Nový produkt",
+        "createdNotice": "Uloženo. Níže teď můžete přidat varianty.",
+        "basics": "Základní údaje",
+        "name": "Název",
+        "slug": "Slug (webová adresa)",
+        "family": "Řada",
+        "group": "Skupina",
+        "status": "Stav",
+        "price": "Cena CHF",
+        "position": "Pozice",
+        "tagline": "Slogan",
+        "lead": "Úvodní odstavec",
+        "image": "Obrázek",
+        "noImage": "Bez obrázku",
+        "imageUrl": "Adresa obrázku",
+        "uploading": "Nahrávání…",
+        "upload": "Nahrát obrázek",
+        "story": "Popis a specifikace",
+        "body": "Odstavce textu",
+        "addParagraph": "Přidat odstavec",
+        "specs": "Specifikace",
+        "extra": "Další údaje",
+        "addSpec": "Přidat řádek",
+        "techTable": "Technická tabulka (řádek na délku)",
+        "addTechRow": "Přidat délku",
+        "details": "Další podrobnosti",
+        "surface": "Povrch",
+        "core": "Jádro",
+        "binding": "Vázání",
+        "pack": "Balení",
+        "note": "Poznámka",
+        "source": "Zdroj",
+        "strip": "Strip (JSON, volitelné)",
+        "card": "Karta v obchodě",
+        "cardName": "Název karty",
+        "cardKicker": "Nadpis",
+        "cardTerrain": "Terén",
+        "cardTone": "Tón",
+        "cardImage": "Adresa obrázku karty",
+        "cardNew": "Zobrazit štítek „Novinka“",
+        "archive": "Archivovat produkt",
+        "archiveConfirm": "Archivovat {{name}}? Zmizí z hlavního webu i z tohoto seznamu.",
+        "variants": "Varianty a zásoby",
+        "variantsAfterSave": "Nejdříve produkt uložte, potom zde přidejte varianty."
+      }
+    },
+    "mainSite": {
+      "show": "Zobrazit na hlavním webu",
+      "badge": "Hlavní web",
+      "story": {
+        "slug": "Slug pro hlavní web (webová adresa)",
+        "slugInvalid": "Slug: malá písmena, číslice a jednotlivé pomlčky, nejvýše 80 znaků.",
+        "slugTaken": "Tento slug už používá jiný příběh.",
+        "slugNeeded": "Příběh potřebuje slug, než se může objevit na hlavním webu.",
+        "body": "Text pro hlavní web",
+        "bodyHint": "Odstavce oddělte prázdným řádkem."
+      },
+      "events": {
+        "count": "{{count}} akcí, {{shown}} na hlavním webu",
+        "new": "Nová akce",
+        "loadFailed": "Akce se nepodařilo načíst.",
+        "empty": "Zatím žádné akce.",
+        "hint": "Tyto akce jsou v databázi klubu a slouží jen hlavnímu webu. Klubové rezervace stále pocházejí od poskytovatele akcí.",
+        "editTitle": "Upravit akci",
+        "newTitle": "Nová akce",
+        "errors": {
+          "title": "Název je povinný.",
+          "date": "Vyberte platné datum a čas.",
+          "max": "Max. účastníků: celé číslo, 0 nebo více.",
+          "image": "Obrázek: adresa https nebo cesta."
+        },
+        "fields": {
+          "title": "Název",
+          "date": "Datum a čas",
+          "location": "Místo",
+          "tag": "Typ",
+          "maxAttendees": "Max. účastníků (0 = bez limitu)",
+          "description": "Popis",
+          "image": "Adresa obrázku"
+        }
       }
     }
   },

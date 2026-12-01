@@ -1436,7 +1436,9 @@
       "media": "媒体与报道",
       "points": "积分",
       "orders": "订单",
-      "promos": "促销管理"
+      "promos": "促销管理",
+      "shop": "商店（主站）",
+      "events": "活动（主站）"
     },
     "common": {
       "loading": "加载中…",
@@ -1689,6 +1691,188 @@
         "loadFailed": "无法加载领取记录。",
         "edit": "编辑此促销",
         "done": "完成"
+      }
+    },
+    "shop": {
+      "errors": {
+        "conflict": "该 slug、SKU 或变体组合已存在。",
+        "belowZero": "库存不能低于零。",
+        "forbidden": "没有权限。请以管理员身份重新登录。",
+        "notFound": "该项目已不存在。请重新加载列表。",
+        "server": "服务器出现问题。请稍后重试。"
+      },
+      "groups": {
+        "ski": "滑雪板",
+        "apparel": "服饰",
+        "acc": "配件"
+      },
+      "status": {
+        "draft": "草稿",
+        "live": "上线",
+        "soon": "即将推出",
+        "archived": "已归档"
+      },
+      "list": {
+        "count": "{{count}} 件商品",
+        "filter": "按状态筛选",
+        "all": "全部",
+        "new": "新建商品",
+        "newInGroup": "添加到此处",
+        "loadFailed": "无法加载商品。",
+        "empty": "暂无商品。",
+        "groupEmpty": "此分组中没有符合筛选条件的商品。",
+        "drag": "拖动以在分组内排序",
+        "variantsCount": "{{count}} 个变体",
+        "inStock": "库存",
+        "lowTitle": "{{count}} 个变体剩余 2 件或更少",
+        "low": "偏低 · {{count}}",
+        "hint": "更改会在片刻后显示在主站上。拖动商品的手柄可调整其在分组内的顺序。",
+        "reorderFailed": "新顺序保存失败，已恢复原顺序。"
+      },
+      "stock": {
+        "title": "调整库存",
+        "current": "当前库存",
+        "delta": "变动（+ 或 −）",
+        "reason": "原因",
+        "reasonPlaceholder": "例如：收到货物",
+        "close": "关闭",
+        "apply": "应用",
+        "history": "最近 20 次变动",
+        "historyFailed": "无法加载历史记录。",
+        "historyEmpty": "暂无变动。",
+        "errors": {
+          "delta": "请输入非零整数，上下限为 10,000。",
+          "reason": "必须填写 1 至 200 个字符的原因。"
+        }
+      },
+      "variants": {
+        "sku": "SKU",
+        "label": "名称",
+        "length": "长度 cm",
+        "size": "尺码",
+        "colour": "颜色",
+        "price": "价格 CHF",
+        "priceDefault": "同商品",
+        "active": "启用",
+        "stock": "库存",
+        "adjust": "调整",
+        "save": "保存",
+        "saveFirst": "请先保存此行",
+        "add": "添加变体",
+        "empty": "暂无变体。",
+        "deleteConfirm": "删除变体 {{sku}}？若其有库存记录，则会改为停用。",
+        "deactivated": "{{sku}} 有库存记录，因此已停用而未删除。",
+        "errors": {
+          "sku": "SKU：2 至 40 个字符，仅限 A–Z、0–9 和连字符。",
+          "label": "名称：1 至 60 个字符。",
+          "length": "长度：50 至 250 之间的整数。",
+          "price": "价格：留空，或 0 至 1,000,000，最多两位小数。",
+          "text": "尺码和颜色：最多 40 个字符。"
+        }
+      },
+      "editor": {
+        "moveUp": "上移",
+        "moveDown": "下移",
+        "kvKey": "名称",
+        "kvValue": "值",
+        "techLength": "长度",
+        "techGirth": "周长",
+        "techWidth": "宽度（板头 / 腰 / 板尾）",
+        "techRadius": "半径",
+        "errors": {
+          "slug": "Slug：小写字母、数字和单个连字符，最多 80 个字符。",
+          "name": "名称：1 至 120 个字符。",
+          "price": "价格：0 至 1,000,000，最多两位小数。",
+          "position": "位置：0 至 100,000 之间的整数。",
+          "textLong": "有文本字段超过 2,000 个字符。",
+          "image": "图片：留空、/assets/… 路径或 https 地址。",
+          "cardImage": "卡片图片：留空、/assets/… 路径或 https 地址。",
+          "cardLong": "有卡片字段超过 500 个字符。",
+          "kvKey": "每个规格都需要名称。",
+          "tech": "技术表：长度、周长和三个宽度必须是整数。",
+          "strip": "Strip 必须是有效的 JSON（列表或对象），或留空。"
+        },
+        "editTitle": "编辑 {{name}}",
+        "newTitle": "新建商品",
+        "createdNotice": "已保存。现在可以在下方添加变体。",
+        "basics": "基本信息",
+        "name": "名称",
+        "slug": "Slug（网址）",
+        "family": "系列",
+        "group": "分组",
+        "status": "状态",
+        "price": "价格 CHF",
+        "position": "位置",
+        "tagline": "标语",
+        "lead": "导语",
+        "image": "图片",
+        "noImage": "无图片",
+        "imageUrl": "图片地址",
+        "uploading": "上传中…",
+        "upload": "上传图片",
+        "story": "描述与规格",
+        "body": "正文段落",
+        "addParagraph": "添加段落",
+        "specs": "规格",
+        "extra": "更多信息",
+        "addSpec": "添加一行",
+        "techTable": "技术表（每个长度一行）",
+        "addTechRow": "添加长度",
+        "details": "更多详情",
+        "surface": "表面",
+        "core": "板芯",
+        "binding": "固定器",
+        "pack": "套装",
+        "note": "备注",
+        "source": "来源",
+        "strip": "Strip（JSON，可选）",
+        "card": "商店卡片",
+        "cardName": "卡片名称",
+        "cardKicker": "小标题",
+        "cardTerrain": "雪道类型",
+        "cardTone": "色调",
+        "cardImage": "卡片图片地址",
+        "cardNew": "显示“新品”标记",
+        "archive": "归档商品",
+        "archiveConfirm": "归档 {{name}}？它将从主站和此列表中消失。",
+        "variants": "变体与库存",
+        "variantsAfterSave": "请先保存商品，然后在此添加变体。"
+      }
+    },
+    "mainSite": {
+      "show": "在主站显示",
+      "badge": "主站",
+      "story": {
+        "slug": "主站 slug（网址）",
+        "slugInvalid": "Slug：小写字母、数字和单个连字符，最多 80 个字符。",
+        "slugTaken": "另一篇故事已使用此 slug。",
+        "slugNeeded": "故事需要 slug 才能显示在主站上。",
+        "body": "主站正文",
+        "bodyHint": "段落之间用空行分隔。"
+      },
+      "events": {
+        "count": "{{count}} 个活动，{{shown}} 个显示在主站",
+        "new": "新建活动",
+        "loadFailed": "无法加载活动。",
+        "empty": "暂无活动。",
+        "hint": "这些活动保存在俱乐部数据库中，仅用于主站。俱乐部预订仍来自活动服务商。",
+        "editTitle": "编辑活动",
+        "newTitle": "新建活动",
+        "errors": {
+          "title": "必须填写标题。",
+          "date": "请选择有效的日期和时间。",
+          "max": "最大人数：0 或更大的整数。",
+          "image": "图片：https 地址或路径。"
+        },
+        "fields": {
+          "title": "标题",
+          "date": "日期和时间",
+          "location": "地点",
+          "tag": "类型",
+          "maxAttendees": "最大人数（0 = 不限）",
+          "description": "描述",
+          "image": "图片地址"
+        }
       }
     }
   },

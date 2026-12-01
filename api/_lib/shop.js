@@ -461,6 +461,31 @@ export async function getMainStory(db, slug) {
   return r.rows[0] ? mapStory(r.rows[0]) : null;
 }
 
+/**
+ * The main-site fields an admin may set on a club story: show_on_main (bool),
+ * slug (product slug rule; "" or null clears it) and body (list of paragraphs).
+ * Absent fields stay undefined so an update leaves them untouched.
+ */
+export function validateStoryMainFields(b) {
+  const o = b || {};
+  const value = {};
+  if (o.show_on_main !== undefined) {
+    if (typeof o.show_on_main !== 'boolean') return fail('show_on_main must be true or false');
+    value.showOnMain = o.show_on_main;
+  }
+  if (o.slug !== undefined) {
+    if (o.slug === null || o.slug === '') value.slug = null;
+    else if (!isStr(o.slug) || o.slug.trim().length > 80 || !SLUG_RE.test(o.slug.trim())) {
+      return fail('Slug must be lowercase letters, digits and single dashes, at most 80 characters');
+    } else value.slug = o.slug.trim();
+  }
+  if (o.body !== undefined) {
+    if (!isStringList(o.body)) return fail('Body must be a list of paragraphs');
+    value.body = o.body;
+  }
+  return { ok: true, value };
+}
+
 // ── Main-site cache refresh ───────────────────────────────────────────────
 
 /**

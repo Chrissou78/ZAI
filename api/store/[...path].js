@@ -10,6 +10,7 @@ import {
   findActivePromo, claimPromo, listPromos, createPromo, updatePromo, removePromo,
   listClaims, validatePromoInput,
 } from '../_lib/promos.js';
+import { validateStoryMainFields, notifyMain } from '../_lib/shop.js';
 
 // ══════════════════════════════════════════════════════════
 // TIERS — the table lives in api/points.js (single source of truth,
@@ -1632,7 +1633,8 @@ async function handleMedia(req, res, segments, method, decoded) {
   if (method === 'GET' && segments.length === 0) {
     const r = await getPool().query(
       `SELECT id, title, media_type, category, description, media_url,
-              thumbnail_url, duration, exclusive, published_at, featured
+              thumbnail_url, duration, exclusive, published_at, featured,
+              slug, show_on_main, body
        FROM media_stories
        WHERE active = true AND published_at <= NOW()
        ORDER BY featured DESC, published_at DESC`
@@ -1654,16 +1656,26 @@ async function handleMedia(req, res, segments, method, decoded) {
     await requireAdmin(decoded);
     const { title, media_type, category, description, media_url,
             thumbnail_url, duration, exclusive, published_at, featured } = req.body;
+    const main = validateStoryMainFields(req.body);
+    if (!main.ok) return res.status(400).json({ success: false, error: main.error });
     const id = randomUUID();
-    await getPool().query(
-      `INSERT INTO media_stories (id, title, media_type, category, description, media_url,
-                                  thumbnail_url, duration, exclusive, published_at, featured)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-      [id, title, media_type || 'article', category || 'editorial',
-       description || '', media_url || '', thumbnail_url || '',
-       duration || '', exclusive !== false, published_at || new Date().toISOString(),
-       featured === true]
-    );
+    try {
+      await getPool().query(
+        `INSERT INTO media_stories (id, title, media_type, category, description, media_url,
+                                    thumbnail_url, duration, exclusive, published_at, featured,
+                                    show_on_main, slug, body)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb)`,
+        [id, title, media_type || 'article', category || 'editorial',
+         description || '', media_url || '', thumbnail_url || '',
+         duration || '', exclusive !== false, published_at || new Date().toISOString(),
+         featured === true, main.value.showOnMain === true, main.value.slug ?? null,
+         JSON.stringify(main.value.body ?? [])]
+      );
+    } catch (e) {
+      if (e?.code === '23505') return res.status(409).json({ success: false, error: 'conflict' });
+      throw e;
+    }
+    notifyMain().catch(() => {});
     return res.json({ success: true, data: { id } });
   }
 
@@ -1672,6 +1684,10 @@ async function handleMedia(req, res, segments, method, decoded) {
     await requireAdmin(decoded);
     const { title, media_type, category, description, media_url,
             thumbnail_url, duration, exclusive, published_at, featured, active } = req.body;
+    const main = validateStoryMainFields(req.body);
+    if (!main.ok) return res.status(400).json({ success: false, error: main.error });
+    const m = main.value;
+    try {
     await getPool().query(
       `UPDATE media_stories SET
          title = COALESCE($2, title), media_type = COALESCE($3, media_type),
@@ -1679,11 +1695,21 @@ async function handleMedia(req, res, segments, method, decoded) {
          media_url = COALESCE($6, media_url), thumbnail_url = COALESCE($7, thumbnail_url),
          duration = COALESCE($8, duration), exclusive = COALESCE($9, exclusive),
          published_at = COALESCE($10, published_at), featured = COALESCE($11, featured),
-         active = COALESCE($12, active)
+         active = COALESCE($12, active),
+         show_on_main = COALESCE($13, show_on_main),
+         slug = CASE WHEN $14::boolean THEN $15 ELSE slug END,
+         body = COALESCE($16::jsonb, body)
        WHERE id = $1`,
       [segments[1], title, media_type, category, description, media_url,
-       thumbnail_url, duration, exclusive, published_at, featured, active]
+       thumbnail_url, duration, exclusive, published_at, featured, active,
+       m.showOnMain ?? null, m.slug !== undefined, m.slug ?? null,
+       m.body ? JSON.stringify(m.body) : null]
     );
+    } catch (e) {
+      if (e?.code === '23505') return res.status(409).json({ success: false, error: 'conflict' });
+      throw e;
+    }
+    notifyMain().catch(() => {});
     return res.json({ success: true });
   }
 
@@ -1691,6 +1717,7 @@ async function handleMedia(req, res, segments, method, decoded) {
   if (method === 'DELETE' && segments[0] === 'admin' && segments.length === 2) {
     await requireAdmin(decoded);
     await getPool().query('UPDATE media_stories SET active = false WHERE id = $1', [segments[1]]);
+    notifyMain().catch(() => {});
     return res.json({ success: true });
   }
 
