@@ -104,7 +104,7 @@ export default function Quiz({
             )}
             {result && (
               <div className="quizE__pane quizE__result">
-                <img className="quizE__result-img" src={result.img} alt={result.ski} />
+                <img loading="lazy" decoding="async" className="quizE__result-img" src={result.img} alt={result.ski} />
                 <span className="mono quizE__result-k">— your ski</span>
                 <h3 className="display quizE__result-ski">{result.ski}</h3>
                 <p className="editorial quizE__result-line">“{result.poeticLine}”</p>

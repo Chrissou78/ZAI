@@ -76,7 +76,7 @@ export default function Philosophy() {
     <div className="philo-wrap" ref={wrapRef}>
       <section className="section section--dark philo">
         {PILLARS.map((p, i) => (
-          <img key={p.n} src={p.img} alt="" aria-hidden="true" className={'philo__bg' + (i === idx ? ' is-active' : '')} />
+          <img loading="lazy" decoding="async" key={p.n} src={p.img} alt="" aria-hidden="true" className={'philo__bg' + (i === idx ? ' is-active' : '')} />
         ))}
         <div className="container philo__inner">
           <div className="philo__top">

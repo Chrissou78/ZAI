@@ -41,7 +41,7 @@ export default function Footer() {
               Crott 4, 7603 Vicosoprano · CH<br />
               <span className="mono" style={{ display: 'inline-block', marginTop: 8 }}>Bregaglia · Graubünden</span>
             </p>
-            <img className="footer__logo" src="/assets/zai-logo.svg" alt="zai" />
+            <img loading="lazy" decoding="async" className="footer__logo" src="/assets/zai-logo.svg" alt="zai" />
           </div>
           <div>
             <div className="eyebrow" style={{ marginBottom: 18 }}>Collection</div>

@@ -19,7 +19,7 @@ export default function PGCard({ p, index }: { p: Product; index: number }) {
             data-fit={isPng ? 'contain' : undefined}
             style={{ aspectRatio: '5/7' }}
           >
-            <img src={img} alt="" aria-hidden="true" className={`pg-card__img pg-card__img--soon${isPng ? ' pg-card__img--soon-obj' : ''}`} />
+            <img loading="lazy" decoding="async" src={img} alt="" aria-hidden="true" className={`pg-card__img pg-card__img--soon${isPng ? ' pg-card__img--soon-obj' : ''}`} />
             <span className="mono pg-card__soon-tag">coming soon</span>
           </div>
         ) : img ? (
@@ -28,7 +28,7 @@ export default function PGCard({ p, index }: { p: Product; index: number }) {
             data-fit={img.includes('/acc-') && isPng ? 'contain' : undefined}
             style={{ aspectRatio: '5/7' }}
           >
-            <img src={img} alt={name} className="pg-card__img" />
+            <img loading="lazy" decoding="async" src={img} alt={name} className="pg-card__img" />
           </div>
         ) : p.soon ? (
           <div className="pg-card__soon" style={{ aspectRatio: '5/7' }}><span className="mono">coming soon</span></div>

@@ -60,9 +60,9 @@ export default function Upcoming() {
           {ZAI_EVENTS.map((e, i) => (
             <article key={e.title} className="ev-card reveal" style={{ transitionDelay: `${i * 80}ms` }} onClick={() => setOpen(e)}>
               <div className="ev-card__visual">
-                <img src={e.img} alt="" aria-hidden="true" />
+                <img loading="lazy" decoding="async" src={e.img} alt="" aria-hidden="true" />
                 <div className="ev-card__date"><span className="ev-card__d">{e.d}</span><span className="ev-card__m">{e.m}</span></div>
-                <img className="ev-card__mark" src={LOGO} alt="zai" />
+                <img loading="lazy" decoding="async" className="ev-card__mark" src={LOGO} alt="zai" />
               </div>
               <div className="ev-card__body">
                 <span className="mono ev-card__cat">{e.cat}</span>
@@ -87,8 +87,8 @@ function EventModal({ e, onClose }: { e: ZaiEvent; onClose: () => void }) {
       <div className="ev-modal__box" onClick={(ev) => ev.stopPropagation()} role="dialog" aria-label={e.title}>
         <button className="ev-modal__x" onClick={onClose} aria-label="Close">×</button>
         <div className="ev-modal__visual">
-          <img src={e.img} alt="" aria-hidden="true" />
-          <img className="ev-modal__mark" src={LOGO} alt="zai" />
+          <img loading="lazy" decoding="async" src={e.img} alt="" aria-hidden="true" />
+          <img loading="lazy" decoding="async" className="ev-modal__mark" src={LOGO} alt="zai" />
           <div className="ev-modal__poster">
             <div className="ev-modal__poster-1">{e.title.replace(/^zai /, '')}</div>
             <div className="ev-modal__poster-2">{e.full}</div>

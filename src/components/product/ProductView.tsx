@@ -342,7 +342,7 @@ function RelatedSkis({ related }: { related: Product[] }) {
         <div className="pd-rel__grid">
           {related.map((o) => (
             <Link key={o.slug} className="pd-rel__card reveal" href={`/collection/${o.slug}`}>
-              <div className={`pd-rel__img${o.img.endsWith('.jpg') ? ' pd-rel__img--photo' : ''}`}><img src={o.img} alt={o.name} /></div>
+              <div className={`pd-rel__img${o.img.endsWith('.jpg') ? ' pd-rel__img--photo' : ''}`}><img loading="lazy" decoding="async" src={o.img} alt={o.name} /></div>
               <div className="pd-rel__row">
                 <h3 className="display pd-rel__name">{o.name}</h3>
                 <span className="mono">{price(o.price)}</span>

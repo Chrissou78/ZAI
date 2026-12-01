@@ -55,7 +55,7 @@ function Collections() {
           {COLLECTIONS.map((it, i) => (
             <Link key={it.label} className="col-card reveal" style={{ transitionDelay: `${i * 80}ms` }} href="/collection">
               <div className="col-card__img" style={{ aspectRatio: '3/3.6' }}>
-                <img src={it.src} alt={it.alt} style={it.filter ? { filter: it.filter } : undefined} />
+                <img loading="lazy" decoding="async" src={it.src} alt={it.alt} style={it.filter ? { filter: it.filter } : undefined} />
               </div>
               <div className="col-card__over">
                 <span className="mono">— {it.label}</span>
@@ -119,7 +119,7 @@ function Arrivals() {
           {ARRIVALS.map((a, i) => (
             <Link key={a.id} href={a.href} className="arrival reveal" style={{ transitionDelay: `${i * 80}ms` }}>
               <div className="arrival__visual" style={{ '--tint': a.tint } as CSSProperties}>
-                <img src={a.img} alt={a.title} className="arrival__ski" />
+                <img loading="lazy" decoding="async" src={a.img} alt={a.title} className="arrival__ski" />
               </div>
               <div className="arrival__meta">
                 <h3 className="display arrival__name">{a.title}</h3>
@@ -182,7 +182,7 @@ function Journal() {
           {STORIES.map((s, i) => (
             <Link key={i} className="j-card reveal" style={{ transitionDelay: `${i * 80}ms` }} href="/journal">
               <div className="j-card__img" style={{ aspectRatio: '4/3.1' }}>
-                <img src={s.src} alt={s.alt} />
+                <img loading="lazy" decoding="async" src={s.src} alt={s.alt} />
               </div>
               <div className="j-card__body">
                 <div className="mono j-card__meta"><span>{s.cat}</span><span>{s.date}</span></div>
@@ -200,7 +200,7 @@ function Journal() {
 function Experience() {
   return (
     <section className="section section--dark exp">
-      <img src="/assets/exp-carve.jpg" alt="" aria-hidden="true" className="exp__bg" />
+      <img loading="lazy" decoding="async" src="/assets/exp-carve.jpg" alt="" aria-hidden="true" className="exp__bg" />
       <div className="exp__veil" />
       <div className="container exp__grid">
         <div className="exp__left reveal">

@@ -95,7 +95,7 @@ function AboutSections() {
           <article key={s.id} className={`abrow abrow--${s.side}`} id={s.id}>
             <div className="abrow__media reveal">
               <div className="abrow__img">
-                <img src={s.img} alt={s.imgAlt} style={{ objectPosition: s.objectPosition }} />
+                <img loading="lazy" decoding="async" src={s.img} alt={s.imgAlt} style={{ objectPosition: s.objectPosition }} />
               </div>
             </div>
             <div className="abrow__text reveal" style={{ transitionDelay: '120ms' }}>
@@ -112,7 +112,7 @@ function AboutSections() {
 function Visit() {
   return (
     <section className="section section--dark exp">
-      <img src="/assets/exp-carve.jpg" alt="" aria-hidden="true" className="exp__bg" />
+      <img loading="lazy" decoding="async" src="/assets/exp-carve.jpg" alt="" aria-hidden="true" className="exp__bg" />
       <div className="exp__veil" />
       <div className="container exp__grid">
         <div className="exp__left reveal">
@@ -158,7 +158,7 @@ function Social() {
         <div className="social__grid">
           {SHOTS.map((s, i) => (
             <a key={i} className={'social__cell reveal' + (s.span === 'tall' ? ' social__cell--tall' : '')} style={{ transitionDelay: `${i * 50}ms` }} href="https://www.instagram.com/zai_ski/" target="_blank" rel="noreferrer">
-              <img src={s.src} alt={s.alt} loading="lazy" />
+              <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
             </a>
           ))}
         </div>

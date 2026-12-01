@@ -100,7 +100,7 @@ function Archive() {
               <div className="jp-card__img">
                 {s.img ? (
                   <div className="jp-card__photo" style={{ aspectRatio: '4/3' }}>
-                    <img src={s.img} alt={s.title} />
+                    <img loading="lazy" decoding="async" src={s.img} alt={s.title} />
                   </div>
                 ) : (
                   <Placeholder label={s.title} ratio="4/3" tone={s.tone} />
