@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import Link from 'next/link'
+import DragAdd from '@/components/bag/DragAdd'
 import Hero from '@/components/home/Hero'
 import Philosophy from '@/components/home/Philosophy'
 import Quiz from '@/components/quiz/Quiz'
@@ -8,6 +9,7 @@ import Magnetic from '@/components/site/Magnetic'
 import Reveal from '@/components/site/Reveal'
 import { quizProducts } from '@/components/quiz/quizData'
 import { allProducts, getStories, type Product } from '@/lib/catalog'
+import type { DropProduct } from '@/lib/drop'
 import type { Story } from '@/lib/content'
 import '@/styles/pages/home.css'
 
@@ -76,7 +78,7 @@ function Collections() {
  * catalogue; a product that is not live is left out) plus the Moncler collaboration teaser,
  * which is not a catalogue product.
  */
-type Arrival = { id: string; title: string; desc: string; img: string; href: string; tint: string }
+type Arrival = { id: string; title: string; desc: string; img: string; href: string; tint: string; product?: DropProduct }
 type ArrivalPick = { slug: string; desc: string; tint: string } | (Arrival & { slug?: undefined })
 
 const ARRIVALS: ArrivalPick[] = [
@@ -97,8 +99,16 @@ function arrivals(products: Product[]): Arrival[] {
   return ARRIVALS.flatMap((a) => {
     if (a.slug === undefined) return [a]
     const p = products.find((x) => x.slug === a.slug && !x.soon)
-    return p ? [{ id: p.slug, title: p.name, desc: a.desc, img: p.img, href: `/collection/${p.slug}`, tint: a.tint }] : []
+    return p ? [{ id: p.slug, title: p.name, desc: a.desc, img: p.img, href: `/collection/${p.slug}`, tint: a.tint, product: { slug: p.slug, name: p.name, img: p.img, variants: p.variants } }] : []
   })
+}
+
+function ArrivalLink({ a, style, children }: { a: Arrival; style: CSSProperties; children: React.ReactNode }) {
+  return a.product ? (
+    <DragAdd href={a.href} className="arrival reveal" style={style} product={a.product}>{children}</DragAdd>
+  ) : (
+    <Link href={a.href} className="arrival reveal" style={style}>{children}</Link>
+  )
 }
 
 function Arrivals({ items }: { items: Arrival[] }) {
@@ -113,7 +123,7 @@ function Arrivals({ items }: { items: Arrival[] }) {
         </div>
         <div className="arrivals__grid">
           {items.map((a, i) => (
-            <Link key={a.id} href={a.href} className="arrival reveal" style={{ transitionDelay: `${i * 80}ms` }}>
+            <ArrivalLink key={a.id} a={a} style={{ transitionDelay: `${i * 80}ms` }}>
               <div className="arrival__visual" style={{ '--tint': a.tint } as CSSProperties}>
                 <img loading="lazy" decoding="async" src={a.img} alt={a.title} className="arrival__ski" />
               </div>
@@ -122,7 +132,7 @@ function Arrivals({ items }: { items: Arrival[] }) {
                 <p className="arrival__desc">{a.desc}</p>
                 <span className="mono arrival__cta">Discover →</span>
               </div>
-            </Link>
+            </ArrivalLink>
           ))}
         </div>
       </div>

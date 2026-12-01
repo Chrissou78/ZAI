@@ -64,3 +64,28 @@
 .bag-line.is-unavailable .bag-line__img,
 .bag-line.is-unavailable .bag-line__price { opacity: 0.4; }
 .bag-line.is-unavailable .bag-line__price { text-decoration: line-through; }
+
+/* Drag and drop: the bag button and the open drawer highlight while a product is dragged over them. */
+.nav__icon.is-drag-ready { color: var(--btn-fill); }
+.nav__icon.is-drop { color: var(--btn-fill); outline: 1px solid var(--btn-fill); outline-offset: 6px; }
+.bag-drawer__panel.is-drop { box-shadow: inset 0 0 0 2px var(--btn-fill); }
+
+/* Quick chooser for a product dropped on the bag (pills follow the product page's pills). */
+.bag-choose { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.bag-choose__head { display: flex; gap: 16px; align-items: center; }
+.bag-choose__img { width: 64px; height: 64px; object-fit: contain; background: var(--bg-2); padding: 6px; }
+.bag-choose__name { font-size: var(--step-1); font-weight: 300; line-height: 1.1; letter-spacing: -0.02em; text-transform: lowercase; }
+.bag-choose__hint, .bag-choose__out { font-size: 0.68rem; margin-top: 6px; color: var(--fg-2); }
+.bag-choose__out { color: var(--btn-fill); }
+.bag-choose__pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.bag-choose__pill {
+  font: inherit; font-size: 0.98rem; font-weight: 300; letter-spacing: 0.01em; padding: 10px 16px; min-width: 56px;
+  background: transparent; color: var(--fg); border: 1px solid var(--line); cursor: pointer;
+  transition: border-color 220ms, background 220ms, color 220ms;
+}
+.bag-choose__pill:hover:not(:disabled) { border-color: var(--btn-fill); }
+.bag-choose__pill.is-on { background: var(--btn-fill); border-color: var(--btn-fill); color: #f5f1e8; }
+.bag-choose__pill:disabled { color: var(--fg-2); border-style: dashed; cursor: not-allowed; opacity: 0.6; }
+.bag-choose__pill-out { display: block; font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 3px; }
+.bag-choose__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+.bag-choose__price { font-size: 0.78rem; }

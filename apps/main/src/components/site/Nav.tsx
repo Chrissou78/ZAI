@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useBagDrop } from '@/components/bag/BagDropTarget'
 import { useBag } from '@/components/bag/BagProvider'
 import AccountButton from '@/components/account/AccountButton'
 
@@ -34,6 +35,7 @@ function currentFor(pathname: string): NavId | null {
 export default function Nav() {
   const pathname = usePathname()
   const bag = useBag()
+  const drop = useBagDrop()
   const current = currentFor(pathname)
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -72,7 +74,7 @@ export default function Nav() {
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><circle cx="7" cy="7" r="5" /><path d="M11 11l4 4" /></svg>
           </button>
           <AccountButton />
-          <button className="nav__icon" aria-label={bag.ready ? `Bag, ${bag.count} ${bag.count === 1 ? 'item' : 'items'}` : 'Bag'} aria-haspopup="dialog" onClick={bag.open}>
+          <button className={`nav__icon${drop.over ? ' is-drop' : ''}${bag.dragging ? ' is-drag-ready' : ''}`} {...drop.props} aria-label={bag.ready ? `Bag, ${bag.count} ${bag.count === 1 ? 'item' : 'items'}` : 'Bag'} aria-haspopup="dialog" onClick={bag.open}>
             <span className="mono">{bag.ready ? `Bag (${bag.count})` : 'Bag'}</span>
           </button>
           <button className="nav__hamb" onClick={() => setOpen(!open)} aria-label="Menu">

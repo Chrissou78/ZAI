@@ -2,7 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { addLine, bagCount, BAG_KEY, loadBag, removeLine, setQty as setLineQty, type Bag, type BagLine, type Fresh } from '@/lib/bag'
+import { decideDrop, type DropProduct } from '@/lib/drop'
 import BagDrawer from './BagDrawer'
+
+/** What the drawer shows after a drop that needs the visitor's attention. */
+export interface PendingDrop {
+  kind: 'choose' | 'soldout'
+  product: DropProduct
+}
 
 interface BagContextValue {
   lines: Bag
@@ -21,6 +28,14 @@ interface BagContextValue {
   fresh: Fresh
   /** Re-reads the details of these variants (see useRefreshLines). */
   refresh: (ids: string[]) => void
+  /** A product card is being dragged (drop targets may show they are ready). */
+  dragging: boolean
+  startDrag: (p: DropProduct) => void
+  endDrag: () => void
+  /** A product card was dropped on the bag: adds it, or asks the drawer to choose / say sold out. */
+  drop: (slug: string) => void
+  pending: PendingDrop | null
+  clearPending: () => void
 }
 
 const BagContext = createContext<BagContextValue | null>(null)
@@ -69,6 +84,9 @@ export default function BagProvider({ children }: { children: React.ReactNode })
   const [isOpen, setIsOpen] = useState(false)
   const [fresh, setFresh] = useState<Fresh>({})
   const pending = useRef('')
+  const [dragging, setDragging] = useState(false)
+  const [pendingDrop, setPending] = useState<PendingDrop | null>(null)
+  const dragged = useRef<DropProduct | null>(null)
 
   // Load after mount so the server render and the first client render match.
   useEffect(() => {
@@ -103,11 +121,35 @@ export default function BagProvider({ children }: { children: React.ReactNode })
   const setQty = useCallback((variantId: string, qty: number) => setLines((b) => setLineQty(b, variantId, qty)), [])
   const remove = useCallback((variantId: string) => setLines((b) => removeLine(b, variantId)), [])
   const open = useCallback(() => setIsOpen(true), [])
-  const close = useCallback(() => setIsOpen(false), [])
+  const close = useCallback(() => {
+    setIsOpen(false)
+    setPending(null)
+  }, [])
+  const startDrag = useCallback((p: DropProduct) => {
+    dragged.current = p
+    setDragging(true)
+  }, [])
+  const endDrag = useCallback(() => setDragging(false), [])
+  const clearPending = useCallback(() => setPending(null), [])
+  const drop = useCallback((slug: string) => {
+    const p = dragged.current
+    dragged.current = null
+    setDragging(false)
+    if (!p || p.slug !== slug) return
+    const what = decideDrop(p)
+    if (what === 'add') {
+      const v = p.variants.find((x) => x.inStock)!
+      setLines((b) => addLine(b, { variantId: v.id, slug: p.slug, qty: 1, snapshot: { name: p.name, label: v.label, img: p.img, price: v.price } }))
+      setPending(null)
+    } else {
+      setPending({ kind: what, product: p })
+    }
+    setIsOpen(true)
+  }, [])
 
   const value = useMemo<BagContextValue>(
-    () => ({ lines, count: bagCount(lines), add, setQty, remove, open, close, isOpen, ready, fresh, refresh }),
-    [lines, add, setQty, remove, open, close, isOpen, ready, fresh, refresh],
+    () => ({ lines, count: bagCount(lines), add, setQty, remove, open, close, isOpen, ready, fresh, refresh, dragging, startDrag, endDrag, drop, pending: pendingDrop, clearPending }),
+    [lines, add, setQty, remove, open, close, isOpen, ready, fresh, refresh, dragging, startDrag, endDrag, drop, pendingDrop, clearPending],
   )
 
   return (

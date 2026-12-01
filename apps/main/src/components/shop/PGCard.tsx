@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import DragAdd from '@/components/bag/DragAdd'
 import type { Product } from '@/lib/product'
 import Placeholder from '@/components/site/Placeholder'
 
@@ -62,6 +62,6 @@ export default function PGCard({ p, index }: { p: Product; index: number }) {
   return p.soon ? (
     <a className={cls} style={style}>{inner}</a>
   ) : (
-    <Link href={`/collection/${p.slug}`} className={cls} style={style}>{inner}</Link>
+    <DragAdd href={`/collection/${p.slug}`} className={cls} style={style} product={{ slug: p.slug, name: p.name, img: p.img, variants: p.variants }}>{inner}</DragAdd>
   )
 }

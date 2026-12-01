@@ -4,11 +4,14 @@ import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { useDialogFocus } from '@/lib/useDialogFocus'
 import { BagCheckout, BagEmpty, BagList } from './BagLines'
+import { useBagDrop } from './BagDropTarget'
 import { useBag, useRefreshLines } from './BagProvider'
+import QuickChooser from './QuickChooser'
 import './bag.css'
 
 export default function BagDrawer() {
-  const { lines, count, isOpen, close } = useBag()
+  const { lines, count, isOpen, close, pending } = useBag()
+  const target = useBagDrop()
   const panel = useRef<HTMLElement>(null)
   useDialogFocus(isOpen, panel)
   useRefreshLines(isOpen)
@@ -30,14 +33,17 @@ export default function BagDrawer() {
   return (
     <div className={`bag-drawer ${isOpen ? 'is-open' : ''}`}>
       <div className="bag-drawer__scrim" onClick={close} />
-      <aside ref={panel} className="bag-drawer__panel" role="dialog" aria-modal="true" aria-label="Your bag" inert={!isOpen}>
+      <aside ref={panel} className={`bag-drawer__panel${target.over ? ' is-drop' : ''}`} {...target.props} role="dialog" aria-modal="true" aria-label="Your bag" inert={!isOpen}>
         <header className="bag-drawer__head">
           <span className="mono">Bag ({count})</span>
           <button type="button" className="bag-drawer__close mono" onClick={close} aria-label="Close bag">
             Close
           </button>
         </header>
-        <div className="bag-drawer__body">{lines.length ? <BagList onNavigate={close} /> : <BagEmpty onNavigate={close} />}</div>
+        <div className="bag-drawer__body">
+          {pending && <QuickChooser key={pending.product.slug} product={pending.product} soldOut={pending.kind === 'soldout'} />}
+          {lines.length ? <BagList onNavigate={close} /> : <BagEmpty onNavigate={close} />}
+        </div>
         {lines.length > 0 && (
           <footer className="bag-drawer__foot">
             <BagCheckout>
