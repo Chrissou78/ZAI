@@ -39,9 +39,6 @@ describe.skipIf(!url)('promo routes', () => {
     ({ default: handler } = await import('../../api/store/[...path].js'));
     ({ getPool } = await import('../../api/db.js'));
     await call('GET', '/api/store/promos/active', { token: member() });   // runs initDB()
-    // isAdmin() (api/db.js) queries user_roles.wallet, which initDB never creates, so every
-    // admin check would fail closed. Add the column to this disposable test database only.
-    await getPool().query('ALTER TABLE user_roles ADD COLUMN IF NOT EXISTS wallet TEXT');
   }, 60_000);
   beforeEach(async () => {
     // Disposable test database: start from empty promo and ledger tables.

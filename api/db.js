@@ -211,6 +211,9 @@ export async function initDB() {
         role TEXT NOT NULL DEFAULT 'member',
         updated_at TIMESTAMPTZ DEFAULT NOW()
       );
+      -- isAdmin()/getUserRole() also match by wallet. Older databases got this
+      -- column outside initDB; create it here so a fresh database works too.
+      ALTER TABLE user_roles ADD COLUMN IF NOT EXISTS wallet TEXT;
 
       CREATE TABLE IF NOT EXISTS admin_emails (
         email TEXT PRIMARY KEY,
