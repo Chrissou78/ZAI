@@ -1717,5 +1717,25 @@
       "retry": "Réessayer",
       "alreadyRedeemed": "Vous avez déjà échangé cette récompense."
     }
+  },
+  "promo": {
+    "window": "Du {{start}} au {{end}}",
+    "previewPrefix": "Aperçu",
+    "pointsUnit": "points",
+    "giftHint": "Appuyez sur le bouton ci-dessous pour recevoir vos points",
+    "accept": "Accepter le cadeau",
+    "accepting": "Ajout de vos points…",
+    "close": "Fermer",
+    "doneTitle": "Les points sont à vous",
+    "doneText": "Nous les avons ajoutés à votre solde. Vous pouvez les utiliser pour tout ce qui figure dans le catalogue de récompenses.",
+    "balanceLabel": "Votre solde de points",
+    "back": "Retour au club",
+    "previewDoneTitle": "Voici ce qui se passe ensuite",
+    "previewDoneText": "Dans la vraie fenêtre, le solde du membre augmente aussitôt et le cadeau apparaît dans son activité.",
+    "previewBalanceLabel": "Ajoutés au solde du membre",
+    "errors": {
+      "gone": "Ce cadeau n’est plus disponible.",
+      "failed": "Vos points n’ont pas pu être ajoutés. Veuillez réessayer."
+    }
   }
 }

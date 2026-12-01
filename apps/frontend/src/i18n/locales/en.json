@@ -1717,5 +1717,25 @@
       "retry": "Try again",
       "alreadyRedeemed": "You have already redeemed this reward."
     }
+  },
+  "promo": {
+    "window": "{{start}} to {{end}}",
+    "previewPrefix": "Preview",
+    "pointsUnit": "points",
+    "giftHint": "Press the button below to claim your points",
+    "accept": "Accept the gift",
+    "accepting": "Adding your points…",
+    "close": "Close",
+    "doneTitle": "Points are yours",
+    "doneText": "We have added them to your balance. They are ready to spend on anything in the reward catalogue.",
+    "balanceLabel": "Your points balance",
+    "back": "Back to the club",
+    "previewDoneTitle": "This is where it lands",
+    "previewDoneText": "In the live popup the member's balance goes up straight away and the gift appears in their activity.",
+    "previewBalanceLabel": "Added to the member's balance",
+    "errors": {
+      "gone": "This gift is no longer available.",
+      "failed": "Your points could not be added. Please try again."
+    }
   }
 }

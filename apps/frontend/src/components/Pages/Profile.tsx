@@ -5,6 +5,7 @@ import { getDisplayName } from '../../lib/displayName';
 import { cardImageForTier } from '../../lib/tierCard';
 import { COUNTRIES } from '../../lib/countries';
 import { apiService } from '../../services/api';
+import { usePointsVersion } from '../../hooks/usePointsVersion';
 import UserAvatar from '../Common/UserAvatar';
 import ProductImageFallback from '../Common/ProductImageFallback';
 
@@ -657,6 +658,7 @@ const Profile: React.FC = () => {
   const tierName = (name: string) => t(`profile.tiers.${name.toLowerCase()}`, name);
   const countryLabel = (name: string) => t(`profile.countries.${name}`, name);
   const { user, setUser } = useAppContext();
+  const pointsVersion = usePointsVersion();
 
   /* ── Mobile width tracking (mirrors MainLayout's own breakpoint hook) ── */
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -778,7 +780,7 @@ const Profile: React.FC = () => {
       } catch {} finally { if (!cancelled) setLoadingPoints(false); }
     })();
     return () => { cancelled = true; };
-  }, [user?.id]);
+  }, [user?.id, pointsVersion]);
 
   /* ── Sync user into form + fetch fresh profile ── */
   useEffect(() => {

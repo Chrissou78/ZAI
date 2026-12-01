@@ -1717,5 +1717,25 @@
       "retry": "Erneut versuchen",
       "alreadyRedeemed": "Sie haben diese Belohnung bereits eingelöst."
     }
+  },
+  "promo": {
+    "window": "{{start}} bis {{end}}",
+    "previewPrefix": "Vorschau",
+    "pointsUnit": "Punkte",
+    "giftHint": "Klicken Sie auf die Schaltfläche unten, um Ihre Punkte zu erhalten",
+    "accept": "Geschenk annehmen",
+    "accepting": "Punkte werden gutgeschrieben…",
+    "close": "Schliessen",
+    "doneTitle": "Die Punkte gehören Ihnen",
+    "doneText": "Wir haben sie Ihrem Guthaben gutgeschrieben. Sie können sie für alles im Prämienkatalog einlösen.",
+    "balanceLabel": "Ihr Punktestand",
+    "back": "Zurück zum Club",
+    "previewDoneTitle": "So sieht es danach aus",
+    "previewDoneText": "Im echten Popup steigt der Punktestand des Mitglieds sofort, und das Geschenk erscheint in seinen Aktivitäten.",
+    "previewBalanceLabel": "Dem Guthaben des Mitglieds gutgeschrieben",
+    "errors": {
+      "gone": "Dieses Geschenk ist nicht mehr verfügbar.",
+      "failed": "Ihre Punkte konnten nicht gutgeschrieben werden. Bitte versuchen Sie es erneut."
+    }
   }
 }

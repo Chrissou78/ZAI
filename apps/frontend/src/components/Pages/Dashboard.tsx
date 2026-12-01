@@ -8,6 +8,7 @@ import { CameraIcon, UploadIcon, SmartphoneIcon } from '../Icons/ClaimIcons';
 import UserAvatar from '../Common/UserAvatar';
 import { getDisplayName } from '../../lib/displayName';
 import { cardImageForTier } from '../../lib/tierCard';
+import { usePointsVersion } from '../../hooks/usePointsVersion';
 
 interface DashboardStats {
   // null when WalletTwo's lookup failed: the count is unknown, not zero.
@@ -19,7 +20,7 @@ interface DashboardStats {
 
 interface Activity {
   id: string;
-  type: 'product' | 'event' | 'membership' | 'referral' | 'purchase' | 'collectible';
+  type: 'product' | 'event' | 'membership' | 'referral' | 'purchase' | 'collectible' | 'promo';
   title: string;
   date: string;
   icon: string;
@@ -247,6 +248,7 @@ const Dashboard: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user, isLoading } = useAppContext();
+  const pointsVersion = usePointsVersion();
   const [copiedWallet, setCopiedWallet] = useState(false);
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
   useEffect(() => {
@@ -299,7 +301,7 @@ const Dashboard: React.FC = () => {
     if (user?.id) {
       fetchDashboardData();
     }
-  }, [user?.id]);
+  }, [user?.id, pointsVersion]);
 
   // ── Auto-grant the Experience Club Card ──
   // Membership is no longer gated, so every registered member is entitled to
@@ -386,7 +388,7 @@ const Dashboard: React.FC = () => {
       // ── Recent activity: driven by the points ledger (always carries a point value) ──
       const recentActivity: Activity[] = ledger.slice(0, 5).map((h: any) => ({
         id: h.id,
-        type: (h.type === 'referral' ? 'referral' : h.type === 'collectible' ? 'collectible' : h.type === 'purchase' || h.type === 'deal_redeem' ? 'purchase' : 'product') as Activity['type'],
+        type: (h.type === 'promo_gift' ? 'promo' : h.type === 'referral' ? 'referral' : h.type === 'collectible' ? 'collectible' : h.type === 'purchase' || h.type === 'deal_redeem' ? 'purchase' : 'product') as Activity['type'],
         title: h.description || t('dashboard.activity.pointsActivity'),
         date: h.created_at,
         icon: h.type,
@@ -472,6 +474,7 @@ const Dashboard: React.FC = () => {
     if (type === 'product') return '#7A222E';
     if (type === 'event') return '#2563eb';
     if (type === 'referral') return '#4caf7d';
+    if (type === 'promo') return '#b8975a';
     return '#6a6a6a';
   };
 

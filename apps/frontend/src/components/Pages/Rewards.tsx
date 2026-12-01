@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppContext  } from '../../context/AppContext';
 import { apiService } from '../../services/api';
+import { usePointsVersion } from '../../hooks/usePointsVersion';
 
 // ── Design tokens — restricted to the brand's actual color scheme: Ochsen Blut
 // burgundy (RGB 122/34/46), white, black, 40% grey, 70% grey. No blue, no gold. ──
@@ -66,6 +67,7 @@ function tierIndex(name: string | null | undefined) {
 
 export default function Rewards() {
   const { t, i18n } = useTranslation();
+  const pointsVersion = usePointsVersion();
   const { user } = useAppContext();
   const navigate = useNavigate();
   const [data, setData] = useState<BalanceData | null>(null);
@@ -130,7 +132,7 @@ export default function Rewards() {
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [t]);
+  }, [t, pointsVersion]);
 
   // Translated tier names — the numeric/color meta above stays static and is
   // merged with the localized name for rendering.

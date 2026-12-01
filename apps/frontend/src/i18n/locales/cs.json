@@ -1748,5 +1748,25 @@
       "alreadyRedeemed": "Tuto odměnu jste již uplatnili.",
       "notEnoughPoints_few": "Nedostatek bodů — chybí vám {{count, number}} body."
     }
+  },
+  "promo": {
+    "window": "{{start}} – {{end}}",
+    "previewPrefix": "Náhled",
+    "pointsUnit": "bodů",
+    "giftHint": "Body získáte stisknutím tlačítka níže",
+    "accept": "Přijmout dárek",
+    "accepting": "Připisujeme body…",
+    "close": "Zavřít",
+    "doneTitle": "Body jsou vaše",
+    "doneText": "Připsali jsme je k vašemu zůstatku. Můžete je použít na cokoli v katalogu odměn.",
+    "balanceLabel": "Váš zůstatek bodů",
+    "back": "Zpět do klubu",
+    "previewDoneTitle": "Takhle to dopadne",
+    "previewDoneText": "Ve skutečném okně se členovi zůstatek hned zvýší a dárek se objeví v jeho aktivitě.",
+    "previewBalanceLabel": "Připsáno k zůstatku člena",
+    "errors": {
+      "gone": "Tento dárek už není k dispozici.",
+      "failed": "Body se nepodařilo připsat. Zkuste to prosím znovu."
+    }
   }
 }

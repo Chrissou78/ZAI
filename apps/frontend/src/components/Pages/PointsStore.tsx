@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiService } from '../../services/api';
+import { usePointsVersion } from '../../hooks/usePointsVersion';
 import ProductImageFallback from '../Common/ProductImageFallback';
 import { PRODUCT_IMAGE_RATIO, PRODUCT_IMAGE_MAX_HEIGHT, PRODUCT_GRID_COLUMNS, PRODUCT_CARD_MAX_WIDTH } from '../Common/productCard';
 
@@ -358,6 +359,7 @@ function RewardCard({
  */
 export default function PointsStore({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useTranslation();
+  const pointsVersion = usePointsVersion();
   const [deals, setDeals] = useState<PointsDeal[]>([]);
   const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -400,6 +402,10 @@ export default function PointsStore({ embedded = false }: { embedded?: boolean }
     })();
     return () => { cancelled = true; };
   }, [fetchDeals, fetchBalance]);
+
+  useEffect(() => {
+    if (pointsVersion) fetchBalance().catch(() => {});
+  }, [pointsVersion, fetchBalance]);
 
   const retry = () => {
     setLoading(true);

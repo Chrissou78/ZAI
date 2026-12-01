@@ -6,6 +6,7 @@ import { stripeFor } from '../../lib/stripe';
 import ProductImageFallback from '../Common/ProductImageFallback';
 import { PRODUCT_IMAGE_RATIO, PRODUCT_IMAGE_MAX_HEIGHT, PRODUCT_GRID_COLUMNS, PRODUCT_CARD_MAX_WIDTH } from '../Common/productCard';
 import PointsStore from './PointsStore';
+import { usePointsVersion } from '../../hooks/usePointsVersion';
 
 const C = {
   black: '#0a0a0a', white: '#f5f4f0', red: '#7A222E',
@@ -199,6 +200,7 @@ function DealModal({ deal, onClose, onSuccess }: {
   onSuccess: () => void;
 }) {
   const { t } = useTranslation();
+  const pointsVersion = usePointsVersion();
   const [balance, setBalance] = useState(0);
   const [points, setPoints] = useState(0);
   // points -> shipping -> pay. Shipping sits between confirming the price and
@@ -217,7 +219,7 @@ function DealModal({ deal, onClose, onSuccess }: {
   useEffect(() => {
     fetch('/api/store/rewards/balance', { headers: authHeaders() })
       .then(r => r.json()).then(d => { if (d.success) setBalance(d.data.balance); });
-  }, []);
+  }, [pointsVersion]);
 
   // Prefilled from the profile, then editable: most members ship to their own
   // address, but a gift or a second home should not force a profile edit.

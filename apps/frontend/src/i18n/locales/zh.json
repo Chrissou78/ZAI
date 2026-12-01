@@ -1710,5 +1710,25 @@
       "retry": "重试",
       "alreadyRedeemed": "您已兑换过此礼遇。"
     }
+  },
+  "promo": {
+    "window": "{{start}} 至 {{end}}",
+    "previewPrefix": "预览",
+    "pointsUnit": "积分",
+    "giftHint": "点击下方按钮领取您的积分",
+    "accept": "领取礼物",
+    "accepting": "正在添加积分…",
+    "close": "关闭",
+    "doneTitle": "积分已到账",
+    "doneText": "我们已将积分添加到您的余额中，可用于兑换奖励目录中的任何商品。",
+    "balanceLabel": "您的积分余额",
+    "back": "返回俱乐部",
+    "previewDoneTitle": "领取后的效果",
+    "previewDoneText": "在正式弹窗中，会员的余额会立即增加，礼物也会显示在其动态中。",
+    "previewBalanceLabel": "添加到会员余额",
+    "errors": {
+      "gone": "此礼物已不可领取。",
+      "failed": "积分添加失败，请重试。"
+    }
   }
 }

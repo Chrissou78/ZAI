@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Sidebar from './Sidebar';
 import OnboardingWidget from '../Onboarding/OnboardingWidget';
+import PromoPopup from '../Promo/PromoPopup';
 import { ZaiWordmark } from '../Icons/LogoIcons';
 import { usePendingOrders } from '../../hooks/usePendingOrders';
 
@@ -129,6 +130,8 @@ const MainLayout: React.FC = () => {
 
       {/* Onboarding Widget */}
       <OnboardingWidget />
+      {/* Promo gift popup (z-index 12500, above the onboarding widget) */}
+      <PromoPopup />
     </div>
   );
 };

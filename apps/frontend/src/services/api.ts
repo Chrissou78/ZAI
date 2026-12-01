@@ -34,6 +34,7 @@ const NO_CACHE_PATTERNS = [
   '/store/rewards',  // balance and history change on every claim; the Points & Tiers
                      // page reads these uncached, so caching here made the dashboard
                      // visibly disagree with it
+  '/store/promos',   // the live promo disappears the moment it is claimed
 ];
 
 interface CacheEntry {
