@@ -1,3 +1,5 @@
+import { randomUUID } from 'crypto';
+
 /*
  * Promo campaigns: an admin-set gift of points that a member claims once from
  * a popup in the club.
@@ -65,4 +67,88 @@ export function validatePromoInput(body) {
     return { ok: false, error: 'The banner must be an https URL' };
   }
   return { ok: true, value: { title, message, startsOn, endsOn, points, bannerUrl } };
+}
+
+/** Select list for promo_campaigns aliased as `c`. Days come back as YYYY-MM-DD strings:
+ *  pg would otherwise turn DATE into a JS Date at local midnight. */
+export const PROMO_COLUMNS = `c.id, c.title, c.message,
+  to_char(c.starts_on, 'YYYY-MM-DD') AS "startsOn",
+  to_char(c.ends_on, 'YYYY-MM-DD') AS "endsOn",
+  c.points, COALESCE(c.banner_url, '') AS "bannerUrl"`;
+
+/**
+ * The live campaign this member has not claimed yet, or null. Earliest start
+ * first, then oldest; one at a time, so a second live campaign shows on a
+ * later visit once the first is claimed.
+ */
+export async function findActivePromo(db, userId, today = zurichToday()) {
+  const r = await db.query(`
+    SELECT ${PROMO_COLUMNS}
+      FROM promo_campaigns c
+     WHERE c.active
+       AND c.starts_on <= $2::date AND c.ends_on >= $2::date
+       AND NOT EXISTS (
+         SELECT 1 FROM points_ledger l
+          WHERE l.user_id = $1 AND l.type = 'promo_gift' AND l.related_id = c.id
+       )
+     ORDER BY c.starts_on ASC, c.created_at ASC
+     LIMIT 1
+  `, [userId, today]);
+  return r.rows[0] || null;
+}
+
+/**
+ * Credit a campaign's gift to a member, once.
+ * claimed: false means it was already claimed; the balance is still current.
+ */
+export async function claimPromo(pool, userId, promoId, today = zurichToday()) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const found = await client.query(
+      `SELECT ${PROMO_COLUMNS}, c.active FROM promo_campaigns c WHERE c.id = $1`,
+      [promoId]
+    );
+    const c = found.rows[0];
+    if (!c || !c.active) {
+      await client.query('ROLLBACK');
+      return { status: 'not_found' };
+    }
+    if (promoStatus(c, today) !== 'live') {
+      await client.query('ROLLBACK');
+      return { status: 'not_live' };
+    }
+
+    // Serialise claims by this member for this campaign, so the existence
+    // check below holds even if idx_points_promo_once could not be created.
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`promo:${userId}:${c.id}`]);
+    const existing = await client.query(
+      `SELECT 1 FROM points_ledger
+        WHERE user_id = $1 AND type = 'promo_gift' AND related_id = $2 LIMIT 1`,
+      [userId, c.id]
+    );
+    let claimed = false;
+    if (!existing.rowCount) {
+      const ins = await client.query(
+        `INSERT INTO points_ledger (id, user_id, amount, type, description, related_id)
+         VALUES ($1, $2, $3, 'promo_gift', $4, $5)
+         ON CONFLICT DO NOTHING
+         RETURNING id`,
+        [randomUUID(), userId, c.points, `Promo gift: ${c.title}`, c.id]
+      );
+      claimed = ins.rowCount === 1;
+    }
+    await client.query('COMMIT');
+
+    const bal = await pool.query(
+      'SELECT COALESCE(SUM(amount), 0)::int AS balance FROM points_ledger WHERE user_id = $1',
+      [userId]
+    );
+    return { status: 'ok', claimed, points: c.points, balance: bal.rows[0].balance };
+  } catch (e) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
 }

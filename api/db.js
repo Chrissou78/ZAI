@@ -617,6 +617,44 @@ export async function initDB() {
       );
     }
 
+    // ── Promo campaigns ──
+    // An admin-set points gift shown to members as a popup while the campaign
+    // is live. Claims are not stored here: a claim is its points_ledger row
+    // (type 'promo_gift', related_id = campaign id). Days are Zurich calendar
+    // days, both ends inclusive. Removing a campaign sets active = false so the
+    // gifts already given keep their campaign.
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS promo_campaigns (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        message TEXT NOT NULL DEFAULT '',
+        starts_on DATE NOT NULL,
+        ends_on DATE NOT NULL,
+        points INT NOT NULL,
+        banner_url TEXT DEFAULT '',
+        active BOOLEAN DEFAULT TRUE,
+        created_by TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+
+    // One gift per member per campaign. The claim also checks for an existing
+    // row under an advisory lock, so a missing index cannot double-pay; the
+    // index is the database-level guarantee.
+    try {
+      await pool.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_points_promo_once
+          ON points_ledger(user_id, related_id)
+          WHERE type = 'promo_gift'
+      `);
+    } catch (idxErr) {
+      console.error(
+        '[DB] Could not create idx_points_promo_once — promo claims rely on the ' +
+        'advisory-lock check only. Detail:', idxErr.message
+      );
+    }
+
     // ── Seed owner role from env var (no hardcoded ID) ──
     const OWNER_USER_ID = process.env.ZAI_OWNER_USER_ID;
     if (OWNER_USER_ID) {
