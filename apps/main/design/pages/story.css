@@ -1,0 +1,128 @@
+/* Journal index page */
+
+.jp-hero { padding: 110px 0 70px; }
+.jp-hero__meta { display: flex; justify-content: space-between; color: #8a95ad; margin-bottom: 40px; }
+.jp-hero__title { font-size: clamp(50px, 7.5vw, 110px); line-height: 0.92; margin: 16px 0 0; }
+
+/* FEATURED STORY */
+.jp-featured { background: var(--paper); padding: clamp(36px, 4.5vw, 72px) 0 28px; }
+.jp-featured__head { margin-bottom: 28px; }
+.jp-featured__tag { letter-spacing: 0.18em; color: rgba(10,22,40,0.5); }
+.jp-featured__card { display: block; color: var(--ink); position: relative; }
+.jp-featured__img {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  overflow: hidden; background: #1a1a1a;
+}
+.jp-featured__img img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  transition: transform 1200ms var(--ease-out);
+}
+.jp-featured__card:hover .jp-featured__img img { transform: scale(1.04); }
+.jp-featured__body {
+  padding: clamp(32px, 4vw, 56px) 0 0;
+}
+.jp-featured__meta {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  font-size: 0.7rem; color: rgba(10,22,40,0.55);
+  margin-bottom: 22px;
+  letter-spacing: 0.12em;
+}
+.jp-featured__title {
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.04;
+  margin: 0 0 24px;
+  font-weight: 300;
+}
+.jp-featured__dek {
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.65;
+  color: rgba(10,22,40,0.72);
+  margin: 0 0 32px;
+}
+.jp-featured__foot {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
+}
+.jp-featured__author { font-size: 1.02rem; color: var(--ink); }
+.jp-featured__cta {
+  font-size: 0.78rem; letter-spacing: 0.12em;
+  color: var(--ink);
+  transition: color 220ms, transform 220ms;
+}
+.jp-featured__card:hover .jp-featured__cta { color: #7D1E2C; transform: translateX(6px); }
+
+/* ARCHIVE GRID */
+.jp-archive { background: var(--paper); padding: 32px 0 clamp(36px, 4.5vw, 72px); }
+.jp-archive__head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: clamp(28px, 3vw, 40px);
+  flex-wrap: wrap; gap: 20px;
+}
+.jp-archive__tag { letter-spacing: 0.18em; color: rgba(10,22,40,0.5); }
+.jp-archive__title {
+  font-size: clamp(28px, 3.4vw, 44px);
+  margin: 0; color: var(--ink); font-weight: 300;
+}
+.jp-archive__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px 24px;
+}
+@media (max-width: 1100px) { .jp-archive__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px)  { .jp-archive__grid { grid-template-columns: 1fr; } }
+
+.jp-card {
+  display: flex; flex-direction: column;
+  color: var(--ink);
+  height: 100%;
+}
+.jp-card__img {
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.jp-card__img .ph {
+  transition: transform 800ms var(--ease-out);
+}
+.jp-card__photo {
+  position: relative; width: 100%; overflow: hidden; background: #1a1a1a;
+}
+.jp-card__photo img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block;
+  transition: transform 800ms var(--ease-out);
+}
+.jp-card:hover .jp-card__img .ph,
+.jp-card:hover .jp-card__photo img { transform: scale(1.04); }
+.jp-card__body { display: flex; flex-direction: column; flex: 1; gap: 10px; }
+.jp-card__meta {
+  display: flex; justify-content: space-between;
+  font-size: 0.66rem; letter-spacing: 0.14em;
+  color: rgba(10,22,40,0.55);
+}
+.jp-card__title {
+  font-size: 1.15rem;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--ink);
+  font-style: italic;
+}
+.jp-card__excerpt {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: rgba(10,22,40,0.65);
+}
+.jp-card__cta {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
+  font-size: 0.66rem; letter-spacing: 0.14em;
+  color: rgba(10,22,40,0.55);
+  transition: color 220ms, transform 220ms;
+  align-self: flex-start;
+}
+.jp-card:hover .jp-card__cta { color: #7D1E2C; transform: translateX(4px); }
