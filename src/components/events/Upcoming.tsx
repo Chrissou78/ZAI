@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useDialogFocus } from '@/lib/useDialogFocus'
 
 export type ZaiEvent = {
   d: string
@@ -82,9 +83,18 @@ export default function Upcoming() {
 }
 
 function EventModal({ e, onClose }: { e: ZaiEvent; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  useDialogFocus(true, box)
+  useEffect(() => {
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [])
   return (
     <div className="ev-modal" onClick={onClose}>
-      <div className="ev-modal__box" onClick={(ev) => ev.stopPropagation()} role="dialog" aria-label={e.title}>
+      <div ref={box} className="ev-modal__box" aria-modal="true" onClick={(ev) => ev.stopPropagation()} role="dialog" aria-label={e.title}>
         <button className="ev-modal__x" onClick={onClose} aria-label="Close">×</button>
         <div className="ev-modal__visual">
           <img loading="lazy" decoding="async" src={e.img} alt="" aria-hidden="true" />

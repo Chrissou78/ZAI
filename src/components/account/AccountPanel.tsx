@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { AccountState, Member } from './AccountProvider'
+import { useDialogFocus } from '@/lib/useDialogFocus'
 import './account.css'
 
 const clubUrl = process.env.NEXT_PUBLIC_CLUB_URL || 'https://zai.onchainlabs.ch'
@@ -61,6 +62,8 @@ type Props = {
 
 export default function AccountPanel({ isOpen, close, state, member, onSignedIn, onSignedOut }: Props) {
   const frame = useRef<HTMLIFrameElement>(null)
+  const panel = useRef<HTMLElement>(null)
+  useDialogFocus(isOpen, panel)
   const inFlight = useRef(false)
   const blocked = useRef(false)
   const autoRetries = useRef(0)
@@ -177,7 +180,7 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
   return createPortal(
     <div className={`account-panel ${isOpen ? 'is-open' : ''}`}>
       <div className="account-panel__scrim" onClick={close} />
-      <aside className="account-panel__box" role="dialog" aria-modal="true" aria-label="Your account" inert={!isOpen}>
+      <aside ref={panel} className="account-panel__box" role="dialog" aria-modal="true" aria-label="Your account" inert={!isOpen}>
         <header className="account-panel__head">
           <span className="mono">Account</span>
           <button type="button" className="account-panel__close mono" onClick={close} aria-label="Close account">

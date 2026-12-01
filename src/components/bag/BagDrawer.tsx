@@ -1,13 +1,16 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useDialogFocus } from '@/lib/useDialogFocus'
 import { BagCheckout, BagEmpty, BagList } from './BagLines'
 import { useBag } from './BagProvider'
 import './bag.css'
 
 export default function BagDrawer() {
   const { lines, count, isOpen, close } = useBag()
+  const panel = useRef<HTMLElement>(null)
+  useDialogFocus(isOpen, panel)
 
   useEffect(() => {
     if (!isOpen) return
@@ -26,7 +29,7 @@ export default function BagDrawer() {
   return (
     <div className={`bag-drawer ${isOpen ? 'is-open' : ''}`}>
       <div className="bag-drawer__scrim" onClick={close} />
-      <aside className="bag-drawer__panel" role="dialog" aria-modal="true" aria-label="Your bag" inert={!isOpen}>
+      <aside ref={panel} className="bag-drawer__panel" role="dialog" aria-modal="true" aria-label="Your bag" inert={!isOpen}>
         <header className="bag-drawer__head">
           <span className="mono">Bag ({count})</span>
           <button type="button" className="bag-drawer__close mono" onClick={close} aria-label="Close bag">
