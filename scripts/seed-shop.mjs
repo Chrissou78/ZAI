@@ -7,8 +7,8 @@
  * Safe to run repeatedly:
  *  - a product is upserted by slug, but never touched again once someone
  *    edited it (updated_at more than 1 s after created_at);
- *  - variants are only ever inserted (existing SKUs and variant keys are left
- *    alone, so stock, labels and admin deletions-by-edit survive); stock is 0;
+ *  - variants are inserted only for a new product or one with no variants, so
+ *    stock, labels and variants removed in the admin survive; stock is 0;
  *  - events are added only when no event has the same title, stories only
  *    when no story has the same slug, both with show_on_main = true.
  * Everything runs in one transaction; invalid data aborts it.
@@ -83,7 +83,14 @@ async function seedProduct(client, raw, counts) {
     i.binding, i.pack, i.note, i.source, i.priceChf, i.imageUrl, JSON.stringify(i.card),
   ]);
   if (!res.rows[0]) { counts.productsSkipped++; return; }
-  counts[res.rows[0].inserted ? 'productsAdded' : 'productsUpdated']++;
+  const inserted = res.rows[0].inserted;
+  counts[inserted ? 'productsAdded' : 'productsUpdated']++;
+  // Only a new product, or one with no variants at all, gets variants: a variant
+  // removed in the admin must not come back on the next run.
+  if (!inserted) {
+    const has = await client.query('SELECT 1 FROM shop_variants WHERE product_id = $1 LIMIT 1', [res.rows[0].id]);
+    if (has.rowCount) return;
+  }
   for (const v of variantsFor(raw)) {
     const vr = await client.query(`
       INSERT INTO shop_variants (id, product_id, sku, length_cm, size, colour, label, price_chf, position, active)
@@ -134,15 +141,17 @@ export async function seedShop(pool, data = loadCatalogData()) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { getPool, initDB } = await import('../api/db.js');
+  let pool;
   try {
+    const { getPool, initDB } = await import('../api/db.js');
+    pool = getPool();
     await initDB();
-    const counts = await seedShop(getPool());
+    const counts = await seedShop(pool);
     console.log('[seed:shop]', JSON.stringify(counts));
-    await getPool().end();
   } catch (e) {
     console.error('[seed:shop] failed:', e.message);
     process.exitCode = 1;
-    await getPool().end().catch(() => {});
+  } finally {
+    if (pool) await pool.end().catch(() => {});
   }
 }

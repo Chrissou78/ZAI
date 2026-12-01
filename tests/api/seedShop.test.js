@@ -128,6 +128,17 @@ describe.skipIf(!url)('seedShop (database)', () => {
     expect(e).toEqual([{ show_on_main: false, description: 'mine' }]);
   });
 
+  it('does not bring back a variant removed in the admin', async () => {
+    await seedShop(getPool(), data);
+    const db = getPool();
+    await db.query("DELETE FROM shop_variants WHERE sku = 'TITAN-170'");
+    const counts = await seedShop(db, data);
+    expect(counts.variantsAdded).toBe(0);
+    const n = await db.query(
+      "SELECT COUNT(*)::int AS n FROM shop_variants v JOIN shop_products p ON p.id = v.product_id WHERE p.slug = 'titan'");
+    expect(n.rows[0].n).toBe(3);
+  });
+
   it('rolls back everything when the data is invalid', async () => {
     const bad = { ...data, products: [...data.products.slice(0, 3), { ...data.products[3], slug: 'Bad Slug' }] };
     await expect(seedShop(getPool(), bad)).rejects.toThrow(/Slug/);
