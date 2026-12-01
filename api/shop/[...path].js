@@ -165,14 +165,13 @@ export default async function handler(req, res) {
 
   try { await initDB(); } catch (e) {
     console.error('[shop] DB init failed:', e.message);
-    return res.status(500).json({ success: false, error: 'DB init failed', detail: e.message });
+    return fail(res, 500, 'internal_error');
   }
 
+  const method = req.method;
   const [pathPart, queryPart = ''] = req.url.split('?');
   const fullPath = pathPart.replace(/^\/api\/shop\/?/, '').replace(/\/$/, '');
-  const segments = fullPath.split('/').filter(Boolean).map(decodeURIComponent);
   const query = new URLSearchParams(queryPart);
-  const method = req.method;
 
   if (!req.body && method !== 'GET') {
     try {
@@ -184,6 +183,9 @@ export default async function handler(req, res) {
   }
 
   try {
+    let segments;
+    try { segments = fullPath.split('/').filter(Boolean).map(decodeURIComponent); }
+    catch { return fail(res, 400, 'invalid_path'); }
     if (segments[0] !== 'admin') return await handlePublic(req, res, segments, method, query);
 
     let decoded;

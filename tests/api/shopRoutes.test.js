@@ -102,6 +102,12 @@ describe.skipIf(!url)('shop routes', () => {
     expect((await call('GET', '/api/shop/journal/no-such-story')).status).toBe(404);
   });
 
+  it('400s a malformed percent escape in the path', async () => {
+    const r = await call('GET', '/api/shop/products/%E0%A4%A');
+    expect(r.status).toBe(400);
+    expect(r.body).toEqual({ success: false, error: 'invalid_path' });
+  });
+
   it('404s an unknown route', async () => {
     expect((await call('GET', '/api/shop/nothing')).status).toBe(404);
   });
