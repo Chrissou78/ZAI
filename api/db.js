@@ -666,6 +666,59 @@ export async function initDB() {
       console.error('[DB] Could not add user_roles.wallet — admin checks by wallet may fail on a fresh database. Detail:', err.message);
     }
 
+    // ── Shop (main site): products, variants, stock audit; main-site flags on events/stories ──
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS shop_products (
+        id TEXT PRIMARY KEY,
+        slug TEXT UNIQUE NOT NULL,
+        grp TEXT NOT NULL CHECK (grp IN ('ski','apparel','acc')),
+        family TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','live','soon','archived')),
+        position INT NOT NULL DEFAULT 0,
+        name TEXT NOT NULL,
+        tagline TEXT DEFAULT '', surface TEXT DEFAULT '', core TEXT DEFAULT '', lead TEXT DEFAULT '',
+        body JSONB NOT NULL DEFAULT '[]', specs JSONB NOT NULL DEFAULT '[]', strip JSONB,
+        extra JSONB NOT NULL DEFAULT '[]', tech_table JSONB,
+        binding TEXT DEFAULT '', pack TEXT DEFAULT '', note TEXT DEFAULT '', source TEXT DEFAULT '',
+        price_chf NUMERIC(10,2) NOT NULL DEFAULT 0,
+        image_url TEXT DEFAULT '',
+        card JSONB NOT NULL DEFAULT '{}',
+        created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+      CREATE TABLE IF NOT EXISTS shop_variants (
+        id TEXT PRIMARY KEY,
+        product_id TEXT NOT NULL REFERENCES shop_products(id) ON DELETE CASCADE,
+        sku TEXT UNIQUE NOT NULL,
+        length_cm INT, size TEXT, colour TEXT,
+        label TEXT NOT NULL,
+        price_chf NUMERIC(10,2),
+        stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
+        position INT NOT NULL DEFAULT 0,
+        active BOOLEAN NOT NULL DEFAULT true
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_shop_variant_key
+        ON shop_variants(product_id, COALESCE(length_cm, -1), COALESCE(size, ''), COALESCE(colour, ''));
+      CREATE TABLE IF NOT EXISTS shop_stock_moves (
+        id TEXT PRIMARY KEY,
+        variant_id TEXT NOT NULL REFERENCES shop_variants(id) ON DELETE CASCADE,
+        delta INT NOT NULL, reason TEXT NOT NULL, admin_id TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_shop_moves_variant ON shop_stock_moves(variant_id, created_at DESC);
+      ALTER TABLE events ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false;
+      ALTER TABLE media_stories ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false;
+      ALTER TABLE media_stories ADD COLUMN IF NOT EXISTS slug TEXT;
+      ALTER TABLE media_stories ADD COLUMN IF NOT EXISTS body JSONB NOT NULL DEFAULT '[]';
+    `);
+    try {
+      await pool.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_media_stories_slug
+          ON media_stories(slug) WHERE slug IS NOT NULL
+      `);
+    } catch (idxErr) {
+      console.error('[DB] Could not create idx_media_stories_slug — story slugs are not enforced unique. Detail:', idxErr.message);
+    }
+
     // ── Seed owner role from env var (no hardcoded ID) ──
     const OWNER_USER_ID = process.env.ZAI_OWNER_USER_ID;
     if (OWNER_USER_ID) {
