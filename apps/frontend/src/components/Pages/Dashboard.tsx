@@ -301,7 +301,12 @@ const Dashboard: React.FC = () => {
     if (user?.id) {
       fetchDashboardData();
     }
-  }, [user?.id, pointsVersion]);
+  }, [user?.id]);
+
+  // A promo claim changed the balance and activity: refresh quietly, without the skeleton.
+  useEffect(() => {
+    if (pointsVersion && user?.id) fetchDashboardData(true);
+  }, [pointsVersion]);
 
   // ── Auto-grant the Experience Club Card ──
   // Membership is no longer gated, so every registered member is entitled to
@@ -337,9 +342,9 @@ const Dashboard: React.FC = () => {
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = async (silent = false) => {
     try {
-      setDashboardLoading(true);
+      if (!silent) setDashboardLoading(true);
       setError(null);
 
       const [productsResponse, eventsResponse, balanceResponse, historyResponse] = await Promise.all([
