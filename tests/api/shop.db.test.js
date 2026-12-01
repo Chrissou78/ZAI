@@ -5,7 +5,7 @@ import {
   adjustStock, adminListProducts, archiveProduct, createProduct, createVariant,
   deleteOrDeactivateVariant, getMainStory, getProductBySlug, listMainEvents, listMainStories,
   listProducts, listStockMoves, reorderProducts, updateProduct, updateVariant,
-  validateProductInput, validateVariantInput,
+  validateProductInput, validateStockAdjustment, validateVariantInput,
 } from '../../api/_lib/shop.js';
 
 const url = testDatabaseUrl();
@@ -46,7 +46,9 @@ describe('validation', () => {
     [{ body: 'text' }], [{ body: [1] }], [{ specs: [{ k: 'a' }] }], [{ extra: {} }],
     [{ techTable: [{ l: 1, w: [1, 2], r: ['a', 'b', 'c'], g: 1 }] }],
     [{ techTable: {} }], [{ card: [] }], [{ card: { name: 5 } }], [{ card: { isNew: 'yes' } }],
-    [{ imageUrl: 'http://x.ch/a.png' }], [{ imageUrl: 'javascript:alert(1)' }],
+    [{ card: { img: 'http://x.ch/a.png' } }], [{ card: { img: 'javascript:x' } }],
+    [{ name: 5 }], [{ name: { a: 1 } }], [{ slug: 5 }], [{ tagline: 5 }], [{ lead: {} }],
+    [{ imageUrl: 5 }], [{ imageUrl: 'http://x.ch/a.png' }], [{ imageUrl: 'javascript:alert(1)' }],
   ])('rejects %j', (over) => {
     expect(validateProductInput(base(over)).ok).toBe(false);
   });
@@ -59,6 +61,22 @@ describe('validation', () => {
     }));
     expect(r.ok).toBe(true);
     expect(validateProductInput(base({ imageUrl: '/assets/a.png', techTable: null })).ok).toBe(true);
+  });
+  it('validates stock adjustments', () => {
+    expect(validateStockAdjustment({ delta: 10_000, reason: 'r' }).ok).toBe(true);
+    expect(validateStockAdjustment({ delta: -10_000, reason: 'r'.repeat(200) }).ok).toBe(true);
+    for (const bad of [
+      { delta: 0, reason: 'r' }, { delta: 1.5, reason: 'r' }, { delta: '3', reason: 'r' },
+      { delta: 10_001, reason: 'r' }, { delta: -10_001, reason: 'r' },
+      { delta: 1, reason: '' }, { delta: 1, reason: '   ' }, { delta: 1, reason: 'r'.repeat(201) },
+      { delta: 1, reason: 5 }, { delta: 1 },
+    ]) expect(validateStockAdjustment(bad).ok, JSON.stringify(bad)).toBe(false);
+  });
+  it('rejects non-string variant text', () => {
+    for (const bad of [
+      { sku: 5, label: 'L' }, { sku: 'ZAI-1', label: 5 }, { sku: 'ZAI-1', label: {} },
+      { sku: 'ZAI-1', label: 'L', size: 5 }, { sku: 'ZAI-1', label: 'L', colour: {} },
+    ]) expect(validateVariantInput(bad).ok, JSON.stringify(bad)).toBe(false);
   });
   it('validates variants', () => {
     expect(validateVariantInput({ sku: 'ZAI-170', label: 'L', lengthCm: 170 }).ok).toBe(true);
@@ -116,6 +134,15 @@ describe.skipIf(!url)('shop data layer (database)', () => {
     }
   });
 
+  it('flags low at exactly stock 1 and 2, not at 3 or 0', async () => {
+    await product({ slug: 'lowtest' }, [
+      { lengthCm: 160, stock: 0 }, { lengthCm: 170, stock: 1 }, { lengthCm: 180, stock: 2 }, { lengthCm: 190, stock: 3 },
+    ]);
+    const [got] = await listProducts(getPool());
+    expect(got.variants.map(v => [v.inStock, v.low]))
+      .toEqual([[false, false], [true, true], [true, true], [true, false]]);
+  });
+
   it('looks up by slug honouring statuses', async () => {
     await product({ slug: 'live-one' }, [{ lengthCm: 170, stock: 1 }]);
     await product({ slug: 'soon-one', status: 'soon' });
@@ -146,6 +173,17 @@ describe.skipIf(!url)('shop data layer (database)', () => {
     expect(await archiveProduct(getPool(), p.id)).toBe(true);
     expect((await listProducts(getPool())).map(x => x.slug)).toEqual(['c3', 'c2']);
     expect((await adminListProducts(getPool())).map(x => x.slug)).not.toContain('c1');
+  });
+
+  it('reorderProducts changes nothing for duplicate ids or non-array input', async () => {
+    const a = await product({ slug: 'r1', position: 1 });
+    const b = await product({ slug: 'r2', position: 2 });
+    expect(await reorderProducts(getPool(), 'ski', [a.p.id, a.p.id])).toBe(false);
+    expect(await reorderProducts(getPool(), 'ski', 'nope')).toBe(false);
+    expect(await reorderProducts(getPool(), 'ski', [1, 2])).toBe(false);
+    expect((await listProducts(getPool())).map(x => x.slug)).toEqual(['r1', 'r2']);
+    expect(await reorderProducts(getPool(), 'ski', [b.p.id, a.p.id])).toBe(true);
+    expect((await listProducts(getPool())).map(x => x.slug)).toEqual(['r2', 'r1']);
   });
 
   it('enforces unique slug and variant key', async () => {
@@ -208,6 +246,14 @@ describe.skipIf(!url)('shop data layer (database)', () => {
     expect(left.rows).toEqual([{ active: false }]);
   });
 
+  it('deactivates, not deletes, a stock-0 variant with move history', async () => {
+    const { vs } = await product({ slug: 'hist' }, [{ lengthCm: 170, stock: 1 }]);
+    await adjustStock(getPool(), vs[0].id, -1, 'sale', null);
+    expect(await deleteOrDeactivateVariant(getPool(), vs[0].id)).toBe('deactivated');
+    expect(await listStockMoves(getPool(), vs[0].id)).toHaveLength(1);
+    expect(await deleteOrDeactivateVariant(getPool(), 'missing')).toBeNull();
+  });
+
   it('lists main-site events: upcoming and the last 12 months of past', async () => {
     const now = new Date('2026-12-01T12:00:00Z');
     const ins = (id, date, show = true) => getPool().query(
@@ -239,6 +285,7 @@ describe.skipIf(!url)('shop data layer (database)', () => {
     await ins('new', 'new-story');
     await ins('off', 'off-story', { show: false });
     await ins('inactive', 'inactive-story', { active: false });
+    await ins('noslug', null);
     const list = await listMainStories(getPool());
     expect(list.map(s => s.slug)).toEqual(['new-story', 'old-story']);
     expect(list[0]).toMatchObject({ title: 'S new', thumbnailUrl: '/t.png', category: 'editorial' });

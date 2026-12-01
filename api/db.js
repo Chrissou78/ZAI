@@ -705,11 +705,27 @@ export async function initDB() {
         created_at TIMESTAMPTZ DEFAULT NOW()
       );
       CREATE INDEX IF NOT EXISTS idx_shop_moves_variant ON shop_stock_moves(variant_id, created_at DESC);
-      ALTER TABLE events ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false;
-      ALTER TABLE media_stories ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false;
-      ALTER TABLE media_stories ADD COLUMN IF NOT EXISTS slug TEXT;
-      ALTER TABLE media_stories ADD COLUMN IF NOT EXISTS body JSONB NOT NULL DEFAULT '[]';
     `);
+    // Guarded apart from the batch: Postgres checks table ownership before
+    // IF NOT EXISTS, so a database where these tables have another owner would
+    // otherwise roll back the shop tables too.
+    try {
+      await pool.query(`
+        ALTER TABLE events ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false
+      `);
+    } catch (err) {
+      console.error('[DB] Could not add main-site columns to events/media_stories — the main site will not show events/stories. Detail:', err.message);
+    }
+    try {
+      await pool.query(`
+        ALTER TABLE media_stories
+          ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false,
+          ADD COLUMN IF NOT EXISTS slug TEXT,
+          ADD COLUMN IF NOT EXISTS body JSONB NOT NULL DEFAULT '[]'
+      `);
+    } catch (err) {
+      console.error('[DB] Could not add main-site columns to events/media_stories — the main site will not show events/stories. Detail:', err.message);
+    }
     try {
       await pool.query(`
         CREATE UNIQUE INDEX IF NOT EXISTS idx_media_stories_slug

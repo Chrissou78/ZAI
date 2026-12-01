@@ -50,14 +50,16 @@ function isCard(c) {
   for (const k of CARD_STRINGS) {
     if (c[k] !== undefined && (!isStr(c[k]) || c[k].length > 500)) return false;
   }
+  if (c.img !== undefined && !isImageUrl(c.img)) return false;
   return c.isNew === undefined || typeof c.isNew === 'boolean';
 }
 
 /** Check an admin's product body; returns the cleaned value or an error. */
 export function validateProductInput(body) {
   const b = body || {};
-  const slug = String(b.slug ?? '').trim();
-  const name = String(b.name ?? '').trim();
+  if (!isStr(b.slug) || !isStr(b.name)) return fail('Slug and name must be text');
+  const slug = b.slug.trim();
+  const name = b.name.trim();
   if (!slug || slug.length > 80 || !SLUG_RE.test(slug)) {
     return fail('Slug must be lowercase letters, digits and single dashes, at most 80 characters');
   }
@@ -94,8 +96,11 @@ export function validateProductInput(body) {
     return fail('Tech table rows need l, g (whole numbers), w (3 whole numbers) and r (3 texts)');
   }
   const card = b.card ?? {};
-  if (!isCard(card)) return fail('Card must be an object with text fields and an optional isNew flag');
-  const imageUrl = String(b.imageUrl ?? '').trim();
+  if (!isCard(card)) return fail('Card must be an object with text fields (img: empty, /assets/... or https) and an optional isNew flag');
+  if (b.imageUrl !== undefined && b.imageUrl !== null && !isStr(b.imageUrl)) {
+    return fail('Image must be empty, /assets/... or an https URL');
+  }
+  const imageUrl = (b.imageUrl ?? '').trim();
   if (!isImageUrl(imageUrl)) return fail('Image must be empty, /assets/... or an https URL');
 
   return {
@@ -110,9 +115,10 @@ export function validateProductInput(body) {
 /** Check a variant body (create or update); returns the cleaned value or an error. */
 export function validateVariantInput(body) {
   const b = body || {};
-  const sku = String(b.sku ?? '');
-  if (!SKU_RE.test(sku)) return fail('SKU must be 2 to 40 characters: A-Z, 0-9 and dashes');
-  const label = String(b.label ?? '').trim();
+  const sku = b.sku;
+  if (!isStr(sku) || !SKU_RE.test(sku)) return fail('SKU must be 2 to 40 characters: A-Z, 0-9 and dashes');
+  if (!isStr(b.label)) return fail('Label must be text');
+  const label = b.label.trim();
   if (!label || label.length > 60) return fail('Label must be 1 to 60 characters');
   const lengthCm = b.lengthCm ?? null;
   if (lengthCm !== null && (!Number.isInteger(lengthCm) || lengthCm < 50 || lengthCm > 250)) {
@@ -141,7 +147,8 @@ export function validateVariantInput(body) {
 export function validateStockAdjustment(body) {
   const b = body || {};
   const { delta } = b;
-  const reason = String(b.reason ?? '').trim();
+  if (!isStr(b.reason)) return fail('Reason must be text');
+  const reason = b.reason.trim();
   if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 10_000) {
     return fail('Change must be a non-zero whole number within 10,000');
   }
@@ -303,11 +310,15 @@ export async function archiveProduct(db, id) {
 
 /** Positions 1..n in the order given, within one group, in a single statement. */
 export async function reorderProducts(db, grp, ids) {
+  // Invalid input changes nothing and returns false: a non-array, a non-string
+  // id, or a duplicate id (which would give one product two positions).
+  if (!Array.isArray(ids) || !ids.every(isStr) || new Set(ids).size !== ids.length) return false;
   await db.query(`
     UPDATE shop_products p SET position = t.ord::int, updated_at = NOW()
       FROM unnest($2::text[]) WITH ORDINALITY AS t(id, ord)
      WHERE p.id = t.id AND p.grp = $1
   `, [grp, ids]);
+  return true;
 }
 
 // ── Variants ──────────────────────────────────────────────────────────────
@@ -349,17 +360,27 @@ export async function updateVariant(db, id, input) {
  * Returns null when the variant does not exist.
  */
 export async function deleteOrDeactivateVariant(db, id) {
-  const r = await db.query(`
-    SELECT v.stock, EXISTS (SELECT 1 FROM shop_stock_moves m WHERE m.variant_id = v.id) AS moved
-      FROM shop_variants v WHERE v.id = $1
-  `, [id]);
-  if (!r.rows[0]) return null;
-  if (r.rows[0].stock > 0 || r.rows[0].moved) {
-    await db.query('UPDATE shop_variants SET active = FALSE WHERE id = $1', [id]);
-    return 'deactivated';
-  }
-  await db.query('DELETE FROM shop_variants WHERE id = $1', [id]);
-  return 'deleted';
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    // The lock serialises against adjustStock, so stock and history cannot change under us.
+    const r = await client.query(`
+      SELECT v.stock, EXISTS (SELECT 1 FROM shop_stock_moves m WHERE m.variant_id = v.id) AS moved
+        FROM shop_variants v WHERE v.id = $1 FOR UPDATE OF v
+    `, [id]);
+    if (!r.rows[0]) { await client.query('ROLLBACK'); return null; }
+    let result;
+    if (r.rows[0].stock === 0 && !r.rows[0].moved) {
+      await client.query('DELETE FROM shop_variants WHERE id = $1', [id]);
+      result = 'deleted';
+    } else {
+      await client.query('UPDATE shop_variants SET active = FALSE WHERE id = $1', [id]);
+      result = 'deactivated';
+    }
+    await client.query('COMMIT');
+    return result;
+  } catch (e) { await client.query('ROLLBACK').catch(() => {}); throw e; }
+  finally { client.release(); }
 }
 
 // ── Stock ─────────────────────────────────────────────────────────────────
@@ -427,7 +448,7 @@ const mapStory = (row) => ({ ...row, publishedAt: iso(row.publishedAt) });
 export async function listMainStories(db) {
   const r = await db.query(`
     SELECT ${STORY_COLUMNS} FROM media_stories
-     WHERE show_on_main AND active ORDER BY published_at DESC, id
+     WHERE show_on_main AND active AND slug IS NOT NULL ORDER BY published_at DESC, id
   `);
   return r.rows.map(mapStory);
 }
