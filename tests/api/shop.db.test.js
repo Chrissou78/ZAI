@@ -49,6 +49,8 @@ describe('validation', () => {
     [{ card: { img: 'http://x.ch/a.png' } }], [{ card: { img: 'javascript:x' } }],
     [{ name: 5 }], [{ name: { a: 1 } }], [{ slug: 5 }], [{ tagline: 5 }], [{ lead: {} }],
     [{ imageUrl: 5 }], [{ imageUrl: 'http://x.ch/a.png' }], [{ imageUrl: 'javascript:alert(1)' }],
+    [{ strip: {} }], [{ strip: { a: 'b' } }], [{ strip: 'Waist' }], [{ strip: [1] }], [{ strip: [''] }],
+    [{ strip: ['x'.repeat(201)] }], [{ strip: Array(101).fill('Waist') }],
   ])('rejects %j', (over) => {
     expect(validateProductInput(base(over)).ok).toBe(false);
   });
@@ -61,6 +63,9 @@ describe('validation', () => {
     }));
     expect(r.ok).toBe(true);
     expect(validateProductInput(base({ imageUrl: '/assets/a.png', techTable: null })).ok).toBe(true);
+    const s = validateProductInput(base({ strip: ['Waist', 'x'.repeat(200)] }));
+    expect(s.ok).toBe(true);
+    expect(s.value.strip).toEqual(['Waist', 'x'.repeat(200)]);
   });
   it('validates stock adjustments', () => {
     expect(validateStockAdjustment({ delta: 10_000, reason: 'r' }).ok).toBe(true);

@@ -1798,7 +1798,7 @@
           "cardLong": "Un champ de carte dépasse 500 caractères.",
           "kvKey": "Chaque caractéristique a besoin d’un libellé.",
           "tech": "Tableau technique : longueur, tour et les trois largeurs doivent être des nombres entiers.",
-          "strip": "Strip doit être du JSON valide (liste ou objet), ou vide."
+          "strip": "Strip doit être une liste JSON de noms de caractéristiques, p. ex. [\"Waist\", \"Radius\"] (1 à 200 caractères chacun), ou vide."
         },
         "editTitle": "Modifier {{name}}",
         "newTitle": "Nouveau produit",

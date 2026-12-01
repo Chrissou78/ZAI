@@ -39,6 +39,9 @@ function isImageUrl(u) {
 
 const isStringList = (v) => Array.isArray(v) && v.length <= LIST_MAX
   && v.every(s => isStr(s) && s.length <= 5000);
+/** The spec keys shown in the product hero strip: 1 to 200 characters each. */
+const isStripList = (v) => Array.isArray(v) && v.length <= LIST_MAX
+  && v.every(s => isStr(s) && s.length >= 1 && s.length <= 200);
 const isKvList = (v) => Array.isArray(v) && v.length <= LIST_MAX
   && v.every(o => isObject(o) && isStr(o.k) && isStr(o.v) && o.k.length <= 200 && o.v.length <= 1000);
 const isTechTable = (v) => Array.isArray(v) && v.length <= LIST_MAX && v.every(o =>
@@ -91,7 +94,9 @@ export function validateProductInput(body) {
   const extra = b.extra ?? [];
   if (!isKvList(extra)) return fail('Extra must be a list of {k, v} pairs');
   const strip = b.strip ?? null;
-  if (strip !== null && !Array.isArray(strip) && !isObject(strip)) return fail('Strip must be a list or object');
+  if (strip !== null && !isStripList(strip)) {
+    return fail(`Strip must be empty or a list of at most ${LIST_MAX} spec names (1 to 200 characters each)`);
+  }
   const techTable = b.techTable ?? null;
   if (techTable !== null && !isTechTable(techTable)) {
     return fail('Tech table rows need l, g (whole numbers), w (3 whole numbers) and r (3 texts)');

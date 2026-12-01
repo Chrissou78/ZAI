@@ -80,6 +80,14 @@ describe('API product → Product', () => {
     const p = toProduct({ slug: 'x', name: 'X', grp: 'acc', priceChf: 10, status: 'live' } as never)
     expect(p).toMatchObject({ slug: 'x', name: 'X', group: 'acc', price: 10, body: [], variants: [], source: '', img: '' })
   })
+
+  it('keeps a strip only when it is a list of spec names', () => {
+    const base = { slug: 'x', name: 'X', grp: 'ski', priceChf: 10, status: 'live' }
+    expect(toProduct({ ...base, strip: ['Waist', 'Radius'] } as never).strip).toEqual(['Waist', 'Radius'])
+    expect(toProduct({ ...base, strip: { Waist: '90' } } as never).strip).toBeNull()
+    expect(toProduct({ ...base, strip: 'Waist' } as never).strip).toBeNull()
+    expect(toProduct({ ...base } as never).strip).toBeNull()
+  })
 })
 
 describe('catalogue (from the API)', () => {

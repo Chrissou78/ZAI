@@ -1824,7 +1824,7 @@
           "cardLong": "Některé pole karty má více než 500 znaků.",
           "kvKey": "Každý parametr potřebuje název.",
           "tech": "Technická tabulka: délka, obvod a tři šířky musí být celá čísla.",
-          "strip": "Strip musí být platný JSON (seznam nebo objekt), nebo prázdný."
+          "strip": "Strip musí být JSON seznam názvů parametrů, např. [\"Waist\", \"Radius\"] (každý 1 až 200 znaků), nebo prázdný."
         },
         "editTitle": "Upravit {{name}}",
         "newTitle": "Nový produkt",

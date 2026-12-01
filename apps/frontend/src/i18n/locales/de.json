@@ -1798,7 +1798,7 @@
           "cardLong": "Ein Kartenfeld ist länger als 500 Zeichen.",
           "kvKey": "Jede Angabe braucht eine Bezeichnung.",
           "tech": "Technische Tabelle: Länge, Umfang und die drei Breiten müssen ganze Zahlen sein.",
-          "strip": "Strip muss gültiges JSON sein (Liste oder Objekt) oder leer."
+          "strip": "Strip muss eine JSON-Liste von Spezifikationsnamen sein, z. B. [\"Waist\", \"Radius\"] (je 1 bis 200 Zeichen), oder leer."
         },
         "editTitle": "{{name}} bearbeiten",
         "newTitle": "Neues Produkt",

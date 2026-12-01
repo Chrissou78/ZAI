@@ -1791,7 +1791,7 @@
           "cardLong": "有卡片字段超过 500 个字符。",
           "kvKey": "每个规格都需要名称。",
           "tech": "技术表：长度、周长和三个宽度必须是整数。",
-          "strip": "Strip 必须是有效的 JSON（列表或对象），或留空。"
+          "strip": "Strip 必须是规格名称的 JSON 列表，例如 [\"Waist\", \"Radius\"]（每项 1 到 200 个字符），或留空。"
         },
         "editTitle": "编辑 {{name}}",
         "newTitle": "新建商品",

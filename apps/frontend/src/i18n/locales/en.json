@@ -1798,7 +1798,7 @@
           "cardLong": "A card field is longer than 500 characters.",
           "kvKey": "Every spec needs a label.",
           "tech": "Tech table: length, girth and the three widths must be whole numbers.",
-          "strip": "Strip must be valid JSON (a list or an object), or empty."
+          "strip": "Strip must be a JSON list of spec names, e.g. [\"Waist\", \"Radius\"] (each 1 to 200 characters), or empty."
         },
         "editTitle": "Edit {{name}}",
         "newTitle": "New product",

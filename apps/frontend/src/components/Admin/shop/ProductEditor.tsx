@@ -106,7 +106,9 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
     let stripValue: unknown = null;
     if (strip.trim()) {
       try { stripValue = JSON.parse(strip); } catch { return e('strip'); }
-      if (stripValue !== null && typeof stripValue !== 'object') return e('strip');
+      // A list of spec names, as the server requires (null clears it).
+      if (stripValue !== null && !(Array.isArray(stripValue) && stripValue.length <= 100
+        && stripValue.every(k => typeof k === 'string' && k.length >= 1 && k.length <= 200))) return e('strip');
     }
     return {
       slug: s, name: name.trim(), grp, status, family: family.trim(), priceChf, position: pos,

@@ -121,7 +121,8 @@ export function toProduct(a: ApiProduct): Product {
     binding: optText(a.binding),
     note: optText(a.note),
     specs: optList(a.specs),
-    strip: a.strip ?? null,
+    // A list of spec names; anything else (an older row holding an object) means no strip.
+    strip: Array.isArray(a.strip) ? a.strip.filter((k): k is string => typeof k === 'string') : null,
     sizes: optList(distinct(variants.map((v) => v.size))),
     colours: optList(distinct(variants.map((v) => v.colour))),
     pack: optText(a.pack),
