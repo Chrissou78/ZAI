@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Montserrat } from 'next/font/google'
+import BagProvider from '@/components/bag/BagProvider'
 import './globals.css'
 
 const montserrat = Montserrat({
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="light" data-type="default" className={montserrat.variable}>
-      <body>{children}</body>
+      <body>
+        <BagProvider>{children}</BagProvider>
+      </body>
     </html>
   )
 }

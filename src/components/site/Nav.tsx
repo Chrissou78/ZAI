@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useBag } from '@/components/bag/BagProvider'
 
 type NavId = 'home' | 'ski' | 'events' | 'about' | 'story' | 'experience'
 
@@ -31,6 +32,7 @@ function currentFor(pathname: string): NavId | null {
 
 export default function Nav() {
   const pathname = usePathname()
+  const bag = useBag()
   const current = currentFor(pathname)
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -70,9 +72,8 @@ export default function Nav() {
           </button>
           {/* Task 7 fills the account button here */}
           <span data-slot="account" />
-          {/* Task 3 replaces the count and wires the drawer */}
-          <button className="nav__icon" aria-label="Cart">
-            <span className="mono">Bag (0)</span>
+          <button className="nav__icon" aria-label={`Bag, ${bag.count} items`} aria-haspopup="dialog" onClick={bag.open}>
+            <span className="mono">Bag ({bag.count})</span>
           </button>
           <button className="nav__hamb" onClick={() => setOpen(!open)} aria-label="Menu">
             <span /><span />
