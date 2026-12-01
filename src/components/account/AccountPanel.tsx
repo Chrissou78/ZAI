@@ -206,7 +206,7 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
                 Open the Experience Club
               </a>
               {signingOut ? (
-                <p className="account-panel__note" role="status">Signing you out…</p>
+                <p className="account-panel__note" role="status">Signing you outâ€¦</p>
               ) : (
                 <button type="button" className="account-panel__signout mono" onClick={signOut}>
                   Sign out
