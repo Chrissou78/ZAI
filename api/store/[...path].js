@@ -6,6 +6,10 @@ import { notifyOrder, notifyMember, mailStatus, SALES_COPY_TO } from '../_lib/ma
 import { envReport } from '../_lib/envcheck.js';
 import { stripeAccountStatus } from '../_lib/stripecheck.js';
 import { getStripe, chargeContext, applyChargeRouting, onPaymentAccount, DIRECT_CHARGES } from '../_lib/stripe.js';
+import {
+  findActivePromo, claimPromo, listPromos, createPromo, updatePromo, removePromo,
+  listClaims, validatePromoInput,
+} from '../_lib/promos.js';
 
 // ══════════════════════════════════════════════════════════
 // TIERS — the table lives in api/points.js (single source of truth,
@@ -480,6 +484,10 @@ const MAX_GRANT = 1_000_000;
 
 async function handleStoreAdmin(req, res, segments, method, decoded) {
   await requireAdmin(decoded);
+
+  if (segments[0] === 'promos') {
+    return handlePromoAdmin(req, res, segments.slice(1), method, decoded);
+  }
 
   // GET /api/store/admin/members — the picker's options, with live balances so
   // an admin can see what someone already holds before topping them up.
@@ -1830,6 +1838,60 @@ async function handleStripe(req, res, segments) {
   return res.status(404).json({ error: 'Not found' });
 }
 
+// ── PROMOS (member) ─────────────────────────────────────
+async function handlePromos(req, res, segments, method, userId) {
+  // GET /api/store/promos/active — the live gift this member has not claimed, or null
+  if (method === 'GET' && segments[0] === 'active' && segments.length === 1) {
+    return res.json({ success: true, data: await findActivePromo(getPool(), userId) });
+  }
+
+  // POST /api/store/promos/:id/claim
+  if (method === 'POST' && segments.length === 2 && segments[1] === 'claim') {
+    const r = await claimPromo(getPool(), userId, segments[0]);
+    if (r.status === 'not_found') return res.status(404).json({ success: false, error: 'not_found' });
+    if (r.status === 'not_live') return res.status(409).json({ success: false, error: 'not_live' });
+    return res.json({ success: true, data: { claimed: r.claimed, points: r.points, balance: r.balance } });
+  }
+
+  return res.status(404).json({ error: 'Not found' });
+}
+
+// ── PROMOS (admin) — reached through handleStoreAdmin, so requireAdmin has run ──
+async function handlePromoAdmin(req, res, segs, method, decoded) {
+  const db = getPool();
+
+  if (method === 'GET' && segs.length === 0) {
+    return res.json({ success: true, data: await listPromos(db) });
+  }
+
+  if (method === 'POST' && segs.length === 0) {
+    const v = validatePromoInput(req.body);
+    if (!v.ok) return res.status(400).json({ success: false, error: v.error });
+    const promo = await createPromo(db, v.value, decoded.userId || decoded.sub);
+    console.log(`[promos] ${decoded.userId || decoded.sub} created ${promo.id}`);
+    return res.json({ success: true, data: promo });
+  }
+
+  if (method === 'PUT' && segs.length === 1) {
+    const v = validatePromoInput(req.body);
+    if (!v.ok) return res.status(400).json({ success: false, error: v.error });
+    const promo = await updatePromo(db, segs[0], v.value);
+    if (!promo) return res.status(404).json({ success: false, error: 'not_found' });
+    return res.json({ success: true, data: promo });
+  }
+
+  if (method === 'DELETE' && segs.length === 1) {
+    if (!(await removePromo(db, segs[0]))) return res.status(404).json({ success: false, error: 'not_found' });
+    return res.json({ success: true });
+  }
+
+  if (method === 'GET' && segs.length === 2 && segs[1] === 'claims') {
+    return res.json({ success: true, data: await listClaims(db, segs[0]) });
+  }
+
+  return res.status(404).json({ error: 'Not found' });
+}
+
 // ══════════════════════════════════════════════════════════
 // MAIN ROUTER
 // ══════════════════════════════════════════════════════════
@@ -1889,10 +1951,13 @@ export default async function handler(req, res) {
       case 'media':        return await handleMedia(req, res, segments, method, decoded);
       case 'referrals':    return await handleReferrals(req, res, segments, method, userId, decoded);
       case 'vouchers':     return await handleVouchers(req, res, segments, method, userId);
+      case 'promos':       return await handlePromos(req, res, segments, method, userId);
       case 'admin':        return await handleStoreAdmin(req, res, segments, method, decoded);
       default:             return res.status(404).json({ error: 'Not found', path: fullPath });
     }
   } catch (err) {
+    // requireAdmin throws FORBIDDEN; that is a refusal, not a server fault.
+    if (err?.message === 'FORBIDDEN') return res.status(403).json({ error: 'Forbidden' });
     console.error(`[store] ${domain} error:`, err);
     return res.status(500).json({ error: err.message || 'Internal error' });
   }

@@ -154,3 +154,77 @@ export async function claimPromo(pool, userId, promoId, today = zurichToday()) {
     client.release();
   }
 }
+
+const STATUS_ORDER = { live: 0, scheduled: 1, ended: 2 };
+
+/** Every campaign that has not been removed, with claim totals, for the admin list. */
+export async function listPromos(db, today = zurichToday()) {
+  const [rows, members] = await Promise.all([
+    db.query(`
+      SELECT ${PROMO_COLUMNS},
+             COALESCE(s.claim_count, 0)::int AS "claimCount",
+             COALESCE(s.points_given, 0)::int AS "pointsGiven"
+        FROM promo_campaigns c
+        LEFT JOIN (
+          SELECT related_id, COUNT(*) AS claim_count, SUM(amount) AS points_given
+            FROM points_ledger WHERE type = 'promo_gift' GROUP BY related_id
+        ) s ON s.related_id = c.id
+       WHERE c.active
+    `),
+    db.query('SELECT COUNT(*)::int AS n FROM user_profiles'),
+  ]);
+  const promos = rows.rows
+    .map(p => ({ ...p, status: promoStatus(p, today) }))
+    .sort((a, b) =>
+      STATUS_ORDER[a.status] - STATUS_ORDER[b.status]
+      || (a.startsOn < b.startsOn ? 1 : a.startsOn > b.startsOn ? -1 : 0));
+  return { promos, memberCount: members.rows[0].n };
+}
+
+export async function createPromo(db, v, adminId) {
+  const r = await db.query(`
+    INSERT INTO promo_campaigns AS c
+      (id, title, message, starts_on, ends_on, points, banner_url, created_by)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    RETURNING ${PROMO_COLUMNS}
+  `, [randomUUID(), v.title, v.message, v.startsOn, v.endsOn, v.points, v.bannerUrl, adminId || null]);
+  return r.rows[0];
+}
+
+/** Gifts already given keep their amount: they live in points_ledger. */
+export async function updatePromo(db, id, v) {
+  const r = await db.query(`
+    UPDATE promo_campaigns AS c
+       SET title = $2, message = $3, starts_on = $4, ends_on = $5,
+           points = $6, banner_url = $7, updated_at = NOW()
+     WHERE c.id = $1 AND c.active
+    RETURNING ${PROMO_COLUMNS}
+  `, [id, v.title, v.message, v.startsOn, v.endsOn, v.points, v.bannerUrl]);
+  return r.rows[0] || null;
+}
+
+/** Soft delete: members stop seeing it; points already given stay. */
+export async function removePromo(db, id) {
+  const r = await db.query(
+    'UPDATE promo_campaigns SET active = FALSE, updated_at = NOW() WHERE id = $1 AND active',
+    [id]
+  );
+  return r.rowCount === 1;
+}
+
+/** Who claimed a campaign, newest first. */
+export async function listClaims(db, id) {
+  const r = await db.query(`
+    SELECT COALESCE(NULLIF(TRIM(p.name), ''),
+                    NULLIF(TRIM(CONCAT_WS(' ', p.given_name, p.family_name)), ''),
+                    NULLIF(p.email, ''), l.user_id) AS name,
+           COALESCE(p.email, '') AS email,
+           l.created_at AS "claimedAt",
+           l.amount AS points
+      FROM points_ledger l
+      LEFT JOIN user_profiles p ON p.user_id = l.user_id
+     WHERE l.type = 'promo_gift' AND l.related_id = $1
+     ORDER BY l.created_at DESC
+  `, [id]);
+  return r.rows;
+}

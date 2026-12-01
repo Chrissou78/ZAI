@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getPool, initDB } from '../../api/db.js';
-import { claimPromo, findActivePromo } from '../../api/_lib/promos.js';
+import {
+  claimPromo, findActivePromo, createPromo, listClaims, listPromos, removePromo, updatePromo,
+} from '../../api/_lib/promos.js';
 
 // getPool() reads DATABASE_URL on first use, so pointing it at the test
 // database here (after the imports, before any query) is enough.
@@ -30,6 +32,8 @@ const ledger = async (userId) => (await getPool().query(
     WHERE user_id = $1 ORDER BY created_at, id`, [userId]
 )).rows;
 
+afterAll(async () => { if (url) await getPool().end(); });
+
 describe.skipIf(!url)('promo offer and claim (database)', () => {
   // initDB() runs the whole schema; on a slow machine it takes ~10s, at the default hook limit.
   beforeAll(async () => { await initDB(); }, 60_000);
@@ -38,8 +42,6 @@ describe.skipIf(!url)('promo offer and claim (database)', () => {
     await getPool().query('DELETE FROM points_ledger');
     await getPool().query('DELETE FROM promo_campaigns');
   });
-  afterAll(async () => { await getPool().end(); });
-
   it('offers the live campaign that started first, and nothing outside a window', async () => {
     await addCampaign({ title: 'Later start', startsOn: '2026-12-05' });
     const first = await addCampaign({ title: 'Earlier start', startsOn: '2026-12-01' });
@@ -130,4 +132,69 @@ describe.skipIf(!url)('promo offer and claim (database)', () => {
     );
     expect(gifts.rows[0].n).toBe(8);
   }, 30_000);
+});
+
+describe.skipIf(!url)('promo admin (database)', () => {
+  const value = {
+    title: 'Christmas in the Alps', message: 'A gift', startsOn: '2026-12-01',
+    endsOn: '2026-12-24', points: 500, bannerUrl: '',
+  };
+
+  beforeAll(async () => { await initDB(); }, 60_000);
+  beforeEach(async () => {
+    await getPool().query('DELETE FROM points_ledger');
+    await getPool().query('DELETE FROM promo_campaigns');
+    await getPool().query(`DELETE FROM user_profiles WHERE user_id LIKE 'test-%'`);
+    await getPool().query(
+      `INSERT INTO user_profiles (user_id, name, email) VALUES
+         ('test-anna', 'Anna Muster', 'anna@example.com'),
+         ('test-ben', '', 'ben@example.com')`
+    );
+  });
+
+  it('creates, updates and removes a campaign', async () => {
+    const created = await createPromo(getPool(), value, 'test-admin');
+    expect(created).toEqual({ id: expect.any(String), ...value });
+
+    const updated = await updatePromo(getPool(), created.id, { ...value, title: 'New title', points: 750 });
+    expect(updated).toEqual({ id: created.id, ...value, title: 'New title', points: 750 });
+
+    expect(await removePromo(getPool(), created.id)).toBe(true);
+    expect(await removePromo(getPool(), created.id)).toBe(false);
+    expect(await updatePromo(getPool(), created.id, value)).toBeNull();
+    expect(await updatePromo(getPool(), 'no-such-promo', value)).toBeNull();
+    expect((await listPromos(getPool(), TODAY)).promos.find(p => p.id === created.id)).toBeUndefined();
+  });
+
+  it('lists live, then scheduled, then ended, with claim totals', async () => {
+    const ended = await createPromo(getPool(), { ...value, title: 'Ended', startsOn: '2026-11-01', endsOn: '2026-11-30' }, 'test-admin');
+    const scheduled = await createPromo(getPool(), { ...value, title: 'Scheduled', startsOn: '2026-12-20' }, 'test-admin');
+    const live = await createPromo(getPool(), value, 'test-admin');
+    await claimPromo(getPool(), 'test-anna', live.id, TODAY);
+    await claimPromo(getPool(), 'test-ben', live.id, TODAY);
+
+    const { promos, memberCount } = await listPromos(getPool(), TODAY);
+    const mine = promos.filter(p => [ended.id, scheduled.id, live.id].includes(p.id));
+    expect(mine.map(p => [p.title, p.status, p.claimCount, p.pointsGiven])).toEqual([
+      ['Christmas in the Alps', 'live', 2, 1000],
+      ['Scheduled', 'scheduled', 0, 0],
+      ['Ended', 'ended', 0, 0],
+    ]);
+    const profiles = (await getPool().query('SELECT COUNT(*)::int AS n FROM user_profiles')).rows[0].n;
+    expect(memberCount).toBe(profiles);
+  });
+
+  it('keeps the amount already given when the points change later', async () => {
+    const c = await createPromo(getPool(), value, 'test-admin');
+    await claimPromo(getPool(), 'test-anna', c.id, TODAY);
+    await updatePromo(getPool(), c.id, { ...value, points: 900 });
+    await claimPromo(getPool(), 'test-ben', c.id, TODAY);
+
+    const claims = await listClaims(getPool(), c.id);
+    expect(claims.map(x => [x.name, x.email, x.points])).toEqual([
+      ['ben@example.com', 'ben@example.com', 900],
+      ['Anna Muster', 'anna@example.com', 500],
+    ]);
+    expect(claims[0].claimedAt).toBeInstanceOf(Date);
+  });
 });
