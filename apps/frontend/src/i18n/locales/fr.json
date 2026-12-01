@@ -1674,7 +1674,8 @@
           "titleRequired": "Donnez d’abord un titre à la promo.",
           "endBeforeStart": "La date de fin est antérieure à la date de début.",
           "points": "Les points doivent être un nombre entier de 1 à 100 000.",
-          "saveFailed": "La promo n’a pas pu être enregistrée."
+          "saveFailed": "La promo n’a pas pu être enregistrée.",
+          "datesRequired": "Choisissez une date de début et une date de fin."
         }
       },
       "claims": {

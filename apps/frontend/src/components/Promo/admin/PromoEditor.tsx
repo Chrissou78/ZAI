@@ -40,6 +40,7 @@ export default function PromoEditor({ promo, onClose, onSaved }: Props) {
   /** Same checks as the server, so the admin sees them before saving. */
   const check = (): string | null => {
     if (!title.trim()) return t('adminStore.promos.form.errors.titleRequired');
+    if (!startsOn || !endsOn) return t('adminStore.promos.form.errors.datesRequired');
     if (endsOn < startsOn) return t('adminStore.promos.form.errors.endBeforeStart');
     if (!Number.isInteger(pointsNumber) || pointsNumber < 1 || pointsNumber > MAX_POINTS) {
       return t('adminStore.promos.form.errors.points');
@@ -145,7 +146,7 @@ export default function PromoEditor({ promo, onClose, onSaved }: Props) {
                 {t('adminStore.promos.form.points')} <span>{t('adminStore.promos.form.pointsHint')}</span>
               </label>
               <div className="pm-pts-row">
-                <input id="pm-points" type="number" className="pm-in" min={1} max={MAX_POINTS} step={50}
+                <input id="pm-points" type="number" className="pm-in" min={1} max={MAX_POINTS} step={1}
                   value={points} onChange={e => setPoints(e.target.value)} />
                 <div className="pm-quick">
                   {QUICK_POINTS.map(v => (

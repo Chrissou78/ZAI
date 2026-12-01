@@ -174,3 +174,4 @@
 .pm-form-error { margin-top: 1rem; font-size: 12px; color: var(--burgundy); }
 .pm-sub { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--black); }
 .pm-ov.open { display: flex; }
+.pc-top-t { white-space: pre-line; }

@@ -1674,7 +1674,8 @@
           "titleRequired": "Give the promo a title first.",
           "endBeforeStart": "The end date is before the start date.",
           "points": "Points must be a whole number from 1 to 100,000.",
-          "saveFailed": "The promo could not be saved."
+          "saveFailed": "The promo could not be saved.",
+          "datesRequired": "Choose a start and an end date."
         }
       },
       "claims": {

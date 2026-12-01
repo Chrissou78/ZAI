@@ -1667,7 +1667,8 @@
           "titleRequired": "请先填写促销标题。",
           "endBeforeStart": "结束日期早于开始日期。",
           "points": "积分必须是 1 到 100,000 之间的整数。",
-          "saveFailed": "无法保存促销。"
+          "saveFailed": "无法保存促销。",
+          "datesRequired": "请选择开始和结束日期。"
         }
       },
       "claims": {

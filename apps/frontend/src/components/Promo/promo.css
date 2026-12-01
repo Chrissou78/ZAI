@@ -91,3 +91,4 @@
 .pr-error { margin-top: 1rem; font-size: 12.5px; line-height: 1.6; color: var(--burgundy); }
 .pr-accept:disabled { opacity: .6; cursor: wait; }
 .pr-gift-v em { font-style: normal; }
+.pr-text { white-space: pre-line; }

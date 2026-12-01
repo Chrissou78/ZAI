@@ -1700,7 +1700,8 @@
           "titleRequired": "Nejprve zadejte název promo akce.",
           "endBeforeStart": "Datum konce je před datem začátku.",
           "points": "Body musí být celé číslo od 1 do 100 000.",
-          "saveFailed": "Promo akci se nepodařilo uložit."
+          "saveFailed": "Promo akci se nepodařilo uložit.",
+          "datesRequired": "Zvolte datum začátku a konce."
         }
       },
       "claims": {
