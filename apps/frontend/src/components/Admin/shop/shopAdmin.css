@@ -26,7 +26,7 @@
 .sa-handle:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
 .sa-push { margin-left: auto; }
 
-.sa-notice { background: var(--surface); border-left: 3px solid var(--burgundy); padding: 10px 14px; font-size: 12px; margin-bottom: 14px; }
+.sa-notice { background: var(--surface); border: 1px solid var(--border); padding: 10px 14px; font-size: 12px; margin-bottom: 14px; }
 .sa-error { color: var(--burgundy); font-size: 12px; margin: 10px 0; line-height: 1.5; }
 .sa-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 12px; }
 .sa-empty-sm { padding: 12px; text-align: left; }
