@@ -117,4 +117,17 @@ describe.skipIf(!url)('promo offer and claim (database)', () => {
     const c = await addCampaign();
     expect((await claimPromo(getPool(), 'test-anna', c.id, '2026-12-24')).status).toBe('ok');
   });
+
+  it('handles more simultaneous claims than the pool has connections', async () => {
+    const c = await addCampaign();
+    const members = Array.from({ length: 8 }, (_, i) => `test-crowd-${i + 1}`);
+    const results = await Promise.all(members.map(m => claimPromo(getPool(), m, c.id, TODAY)));
+    for (const r of results) {
+      expect(r).toEqual({ status: 'ok', claimed: true, points: 500, balance: 500 });
+    }
+    const gifts = await getPool().query(
+      `SELECT COUNT(*)::int AS n FROM points_ledger WHERE type = 'promo_gift' AND related_id = $1`, [c.id]
+    );
+    expect(gifts.rows[0].n).toBe(8);
+  }, 30_000);
 });

@@ -140,7 +140,9 @@ export async function claimPromo(pool, userId, promoId, today = zurichToday()) {
     }
     await client.query('COMMIT');
 
-    const bal = await pool.query(
+    // Read on this client, not pool: holding it while asking the pool for
+    // another connection can deadlock once more claims run than the pool has.
+    const bal = await client.query(
       'SELECT COALESCE(SUM(amount), 0)::int AS balance FROM points_ledger WHERE user_id = $1',
       [userId]
     );
