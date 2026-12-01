@@ -12,9 +12,10 @@ function jwt(payload: object) {
 }
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
-const post = (body: unknown) =>
+const post = (body: unknown, headers: Record<string, string> = {}) =>
   new NextRequest('http://localhost/api/member/session', {
     method: 'POST',
+    headers: { 'content-type': 'application/json', ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body),
   })
 const meReq = (cookie?: string) =>
@@ -100,10 +101,44 @@ describe('POST /api/member/session', () => {
     expect(await res.json()).toEqual({ error: 'club_unavailable' })
   })
   it('returns 400 for an invalid body without calling upstream', async () => {
-    for (const b of ['not json', {}, { token: 't' }, { token: 1, userId: 'u' }]) {
+    for (const b of ['not json', {}, { userId: 'u' }, { token: '' }, { token: 1, userId: 'u' }]) {
       expect((await POST(post(b))).status).toBe(400)
     }
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+  it('forwards without userId and still succeeds', async () => {
+    fetchMock.mockResolvedValue(json({ success: true, jwtToken: jwt({}), user: { email: 'a@b.ch' } }))
+    const res = await POST(post({ token: 't', userId: '', wallet: 5 }))
+    expect(res.status).toBe(200)
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ token: 't' })
+  })
+  it('treats an upstream 500 with a JSON error as login_failed (401)', async () => {
+    fetchMock.mockResolvedValue(json({ error: 'token rejected' }, 500))
+    const res = await POST(post({ token: 't' }))
+    expect(res.status).toBe(401)
+    expect(await res.json()).toEqual({ error: 'login_failed' })
+  })
+  it('treats a non-JSON upstream 5xx as club_unavailable (502)', async () => {
+    fetchMock.mockResolvedValue(new Response('<html>bad gateway</html>', { status: 502 }))
+    expect((await POST(post({ token: 't' }))).status).toBe(502)
+  })
+  it('maps upstream 429 to too_many_attempts', async () => {
+    fetchMock.mockResolvedValue(json({ error: 'slow down' }, 429))
+    const res = await POST(post({ token: 't' }))
+    expect(res.status).toBe(429)
+    expect(await res.json()).toEqual({ error: 'too_many_attempts' })
+  })
+  it('rejects a non-JSON content type with 415', async () => {
+    const res = await POST(post({ token: 't' }, { 'content-type': 'text/plain' }))
+    expect(res.status).toBe(415)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+  it('rejects a foreign Origin with 403, allows a matching one, prefers x-forwarded-host', async () => {
+    fetchMock.mockImplementation(async () => json({ success: true, jwtToken: jwt({}), user: {} }))
+    expect((await POST(post({ token: 't' }, { origin: 'https://evil.example', host: 'zai.ch' }))).status).toBe(403)
+    expect((await POST(post({ token: 't' }, { origin: 'https://zai.ch', host: 'zai.ch' }))).status).toBe(200)
+    expect((await POST(post({ token: 't' }, { origin: 'https://zai.ch', host: 'internal:3000', 'x-forwarded-host': 'zai.ch' }))).status).toBe(200)
+    expect((await POST(post({ token: 't' }, { origin: 'https://zai.ch', host: 'zai.ch', 'x-forwarded-host': 'other.ch' }))).status).toBe(403)
   })
   it('only forwards the known fields', async () => {
     fetchMock.mockResolvedValue(json({ success: true, jwtToken: jwt({}), user: {} }))
@@ -147,6 +182,23 @@ describe('GET /api/member/me', () => {
       url.endsWith('/api/users/me') ? json({ success: true, data: { name: 'Bo', email: 'b@x.ch' } }) : json({ success: true, data: { balance: 0, tier: null } }),
     )
     expect(await (await GET(meReq('tok'))).json()).toEqual({ name: 'Bo', email: 'b@x.ch', points: 0, tier: null })
+  })
+  it('returns null points and tier when the balance call fails', async () => {
+    const profileBody = { success: true, data: { name: 'Bo', email: 'b@x.ch' } }
+    for (const bad of [() => json({ error: 'x' }, 500), () => new Response('oops', { status: 200 }), () => json({ success: true })]) {
+      fetchMock.mockImplementation(async (url: string) => (url.endsWith('/api/users/me') ? json(profileBody) : bad()))
+      const res = await GET(meReq('tok'))
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ name: 'Bo', email: 'b@x.ch', points: null, tier: null })
+    }
+  })
+  it('clears the cookie when only the balance call returns 401', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.endsWith('/api/users/me') ? json({ success: true, data: { name: 'Bo' } }) : json({ error: 'expired' }, 401),
+    )
+    const res = await GET(meReq('tok'))
+    expect(res.status).toBe(401)
+    expect(res.cookies.get('zai_member')!.maxAge).toBe(0)
   })
   it('clears the cookie on a 401 from upstream', async () => {
     fetchMock.mockResolvedValue(json({ error: 'expired' }, 401))

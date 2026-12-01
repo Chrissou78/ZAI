@@ -17,7 +17,7 @@ async function call(path: string, init: RequestInit) {
   return { status: res.status, data }
 }
 
-export function clubLogin(body: { token: string; userId: string; wallet?: string }) {
+export function clubLogin(body: { token: string; userId?: string; wallet?: string }) {
   return call('/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

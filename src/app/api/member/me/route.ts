@@ -23,11 +23,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'club_unavailable' }, { status: 502 })
   }
   const u = profile.data.data
-  const b = rewards.data?.data
+  const b = rewards.status < 500 ? rewards.data?.data : null
   return NextResponse.json({
     name: displayName(u),
     email: String(u.email ?? ''),
-    points: typeof b?.balance === 'number' ? b.balance : 0,
-    tier: typeof b?.tier === 'string' ? b.tier : null,
+    points: b && typeof b.balance === 'number' ? b.balance : null,
+    tier: b && typeof b.tier === 'string' ? b.tier : null,
   })
 }

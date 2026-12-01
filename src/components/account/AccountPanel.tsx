@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import type { AccountState } from './AccountButton'
 import './account.css'
 
-export type Member = { name: string; email: string; points: number; tier: string | null }
+export type Member = { name: string; email: string; points: number | null; tier: string | null }
 
 const clubUrl = process.env.NEXT_PUBLIC_CLUB_URL || 'https://zai.onchainlabs.ch'
 const companyId = process.env.NEXT_PUBLIC_WALLETTWO_COMPANY_ID || 'p7IH5cVirHbWy1a0hPxeKro5j9bRSJtt'
@@ -34,6 +34,8 @@ type Props = {
 
 export default function AccountPanel({ isOpen, close, state, member, onSignedIn, onSignedOut }: Props) {
   const frame = useRef<HTMLIFrameElement>(null)
+  const inFlight = useRef(false)
+  const [frameKey, setFrameKey] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [mounted, setMounted] = useState(false)
@@ -61,28 +63,37 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
       const token = d.token || d.code || d.accessToken || d.access_token
       const wallet = d.wallet || d.address || d.walletAddress
       const userId = d.user || d.userId || d.user_id || d.id || wallet
-      if (!token || !userId) return
-      window.removeEventListener('message', onMessage)
+      if (typeof token !== 'string' || !token || inFlight.current) return
+      inFlight.current = true
       setBusy(true)
       setError('')
+      const payload: Record<string, string> = { token }
+      if (typeof userId === 'string' && userId) payload.userId = userId
+      if (typeof wallet === 'string' && wallet) payload.wallet = wallet
+      let failed = true
       try {
         const res = await fetch('/api/member/session', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(wallet ? { token, userId, wallet } : { token, userId }),
+          body: JSON.stringify(payload),
         })
         if (res.ok) {
           const { user } = await res.json()
-          onSignedIn({ name: user.name, email: user.email, points: 0, tier: null })
+          failed = false
+          onSignedIn({ name: user.name, email: user.email, points: null, tier: null })
         } else if (res.status === 502) {
           setError(UNREACHABLE)
+        } else if (res.status === 429) {
+          setError('Too many attempts — try again in a minute.')
         } else {
           setError('Sign-in did not go through. Please try again.')
         }
       } catch {
         setError(UNREACHABLE)
       } finally {
+        inFlight.current = false
         setBusy(false)
+        if (failed) setFrameKey((k) => k + 1)
       }
     }
     window.addEventListener('message', onMessage)
@@ -118,7 +129,7 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
               <dl className="account-panel__stats">
                 <div>
                   <dt className="mono">Points</dt>
-                  <dd>{member.points.toLocaleString('de-CH')}</dd>
+                  <dd>{member.points == null ? '—' : member.points.toLocaleString('de-CH')}</dd>
                 </div>
                 <div>
                   <dt className="mono">Tier</dt>
@@ -143,7 +154,7 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
               )}
               {busy && <p className="account-panel__note">Signing you in…</p>}
               {isOpen && (
-                <iframe ref={frame} className="account-panel__frame" title="Experience Club sign-in" src={iframeSrc} allow="clipboard-write" />
+                <iframe key={frameKey} ref={frame} className="account-panel__frame" title="Experience Club sign-in" src={iframeSrc} allow="clipboard-write" />
               )}
             </>
           )}

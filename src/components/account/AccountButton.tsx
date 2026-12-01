@@ -31,6 +31,20 @@ export default function AccountButton() {
     refresh()
   }, [refresh])
 
+  const onSignedIn = useCallback(
+    (m: Member) => {
+      setMember(m)
+      setState('in')
+      refresh()
+    },
+    [refresh],
+  )
+  const onSignedOut = useCallback(() => {
+    setMember(null)
+    setState('out')
+  }, [])
+  const close = useCallback(() => setOpen(false), [])
+
   const toggle = () => {
     if (!open) refresh()
     setOpen(!open)
@@ -47,18 +61,11 @@ export default function AccountButton() {
       </button>
       <AccountPanel
         isOpen={open}
-        close={() => setOpen(false)}
+        close={close}
         state={state}
         member={member}
-        onSignedIn={(m) => {
-          setMember(m)
-          setState('in')
-          refresh()
-        }}
-        onSignedOut={() => {
-          setMember(null)
-          setState('out')
-        }}
+        onSignedIn={onSignedIn}
+        onSignedOut={onSignedOut}
       />
     </>
   )
