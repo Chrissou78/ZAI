@@ -89,7 +89,7 @@ export default function PromoManager() {
               </div>
             </div>
             <div className="pm-aclaims"><b>{formatPoints(p.claimCount, lang)}</b><span>{t('adminStore.promos.claimed')}</span></div>
-            <div className="pm-aactions" onClick={e => e.stopPropagation()}>
+            <div className="pm-aactions" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
               <button type="button" className="pm-btn" onClick={() => { setNotice(null); setEditing(p); }}>{t('adminStore.promos.edit')}</button>
               <button type="button" className="pm-btn danger" onClick={() => remove(p)}>{t('adminStore.promos.remove')}</button>
             </div>
