@@ -43,6 +43,14 @@ const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 const clampQty = (q: number) => (Number.isFinite(q) ? Math.min(MAX_QTY, Math.max(1, Math.floor(q))) : 1)
 
+/** One unit of a variant as a bag line, with the display snapshot taken now. */
+export function lineFor(
+  p: { slug: string; name: string; img: string },
+  v: { id: string; label: string; price: number },
+): BagLine {
+  return { variantId: v.id, slug: p.slug, qty: 1, snapshot: { name: p.name, label: v.label, img: p.img, price: v.price } }
+}
+
 export function addLine(bag: Bag, line: BagLine): Bag {
   const qty = clampQty(line.qty)
   if (bag.some((l) => l.variantId === line.variantId)) {

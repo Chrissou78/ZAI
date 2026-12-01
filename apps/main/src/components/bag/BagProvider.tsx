@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { addLine, bagCount, BAG_KEY, loadBag, removeLine, setQty as setLineQty, type Bag, type BagLine, type Fresh } from '@/lib/bag'
+import { addLine, bagCount, lineFor, BAG_KEY, loadBag, removeLine, setQty as setLineQty, type Bag, type BagLine, type Fresh } from '@/lib/bag'
 import { decideDrop, type DropProduct } from '@/lib/drop'
 import BagDrawer from './BagDrawer'
 
@@ -129,7 +129,10 @@ export default function BagProvider({ children }: { children: React.ReactNode })
     dragged.current = p
     setDragging(true)
   }, [])
-  const endDrag = useCallback(() => setDragging(false), [])
+  const endDrag = useCallback(() => {
+    dragged.current = null
+    setDragging(false)
+  }, [])
   const clearPending = useCallback(() => setPending(null), [])
   const drop = useCallback((slug: string) => {
     const p = dragged.current
@@ -139,7 +142,7 @@ export default function BagProvider({ children }: { children: React.ReactNode })
     const what = decideDrop(p)
     if (what === 'add') {
       const v = p.variants.find((x) => x.inStock)!
-      setLines((b) => addLine(b, { variantId: v.id, slug: p.slug, qty: 1, snapshot: { name: p.name, label: v.label, img: p.img, price: v.price } }))
+      setLines((b) => addLine(b, lineFor(p, v)))
       setPending(null)
     } else {
       setPending({ kind: what, product: p })

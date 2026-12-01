@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { DropProduct } from '@/lib/drop'
-import { formatChf, variantLabel } from '@/lib/bag'
+import { formatChf, lineFor, variantLabel } from '@/lib/bag'
 import { useBag } from './BagProvider'
 
 /** Compact variant choice for a product dropped on the bag; or "Sold out" when nothing is in stock. */
@@ -19,7 +19,7 @@ export default function QuickChooser({ product, soldOut }: { product: DropProduc
   const chosen = product.variants.find((v) => v.id === picked)
   const onAdd = () => {
     if (!chosen || !chosen.inStock) return
-    add({ variantId: chosen.id, slug: product.slug, qty: 1, snapshot: { name: product.name, label: chosen.label, img: product.img, price: chosen.price } })
+    add(lineFor(product, chosen))
     clearPending()
   }
 
@@ -41,14 +41,13 @@ export default function QuickChooser({ product, soldOut }: { product: DropProduc
   return (
     <div className="bag-choose">
       {head('Choose an option', 'bag-choose__hint')}
-      <div className="bag-choose__pills" role="radiogroup" aria-label={`Options for ${product.name}`}>
+      <div className="bag-choose__pills">
         {product.variants.map((v, i) => (
           <button
             key={v.id}
             ref={i === firstOpen ? first : undefined}
             type="button"
-            role="radio"
-            aria-checked={picked === v.id}
+            aria-pressed={picked === v.id}
             className={`bag-choose__pill${picked === v.id ? ' is-on' : ''}`}
             disabled={!v.inStock}
             onClick={() => setPicked(v.id)}

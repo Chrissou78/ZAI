@@ -4,14 +4,16 @@ import { useState, type DragEvent } from 'react'
 import { DRAG_TYPE } from '@/lib/drop'
 import { useBag } from './BagProvider'
 
-const isProduct = (e: DragEvent) => Array.from(e.dataTransfer.types).includes(DRAG_TYPE)
+const isZaiDrag = (e: DragEvent) => Array.from(e.dataTransfer.types).includes(DRAG_TYPE)
 
 /**
  * Makes an element a drop target for dragged product cards. Spread `props` on it and add
  * `is-drop` to its class while `over` is true.
  */
 export function useBagDrop() {
-  const { drop } = useBag()
+  const { drop, dragging } = useBag()
+  // Only a drag that started on one of our cards counts (not one from another window).
+  const isProduct = (e: DragEvent) => dragging && isZaiDrag(e)
   const [over, setOver] = useState(false)
 
   const props = {

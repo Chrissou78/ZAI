@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useBag } from '@/components/bag/BagProvider'
 import Magnetic from '@/components/site/Magnetic'
+import { lineFor } from '@/lib/bag'
 import { addableVariant, choose, findVariant, pillSoldOut, soldOut, variantDims, variantLengths, type Choice, type Product, type Variant } from '@/lib/product'
 
 const GLOSS = {
@@ -61,7 +62,7 @@ export default function ProductView({ p, related }: { p: Product; related: Produ
       document.querySelector('.ph2__actions')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
-    add({ variantId: v.id, slug: p.slug, qty: 1, snapshot: { name: p.name, label: v.label, img: p.img, price: v.price } })
+    add(lineFor(p, v))
     open()
   }
 
