@@ -6,6 +6,7 @@ const url = testDatabaseUrl();
 const SECRET = 'test-only-secret-for-shop-route-tests-0123456789abcdef0123456789abcd';
 let handler;
 let getPool;
+let setSchemaFlagsForTests;
 
 const member = () => jwt.sign({ userId: 'test-shop-member' }, SECRET);
 const admin = () => jwt.sign({ userId: 'test-shop-admin' }, SECRET);
@@ -39,7 +40,7 @@ describe.skipIf(!url)('shop routes', () => {
     process.env.DATABASE_URL = url;
     process.env.JWT_SECRET = SECRET;
     ({ default: handler } = await import('../../api/shop/[...path].js'));
-    ({ getPool } = await import('../../api/db.js'));
+    ({ getPool, setSchemaFlagsForTests } = await import('../../api/db.js'));
     await call('GET', '/api/shop/products');   // runs initDB()
   }, 60_000);
   beforeEach(async () => {
@@ -110,6 +111,30 @@ describe.skipIf(!url)('shop routes', () => {
 
   it('404s an unknown route', async () => {
     expect((await call('GET', '/api/shop/nothing')).status).toBe(404);
+  });
+
+  it('answers 503 shop_unavailable when initDB could not create the shop tables', async () => {
+    setSchemaFlagsForTests({ shop: false });
+    try {
+      const r = await call('GET', '/api/shop/products');
+      expect(r.status).toBe(503);
+      expect(r.body).toEqual({ success: false, error: 'shop_unavailable' });
+      expect((await call('GET', '/api/shop/admin/products', A())).status).toBe(503);
+    } finally {
+      setSchemaFlagsForTests({ shop: true });
+    }
+    expect((await call('GET', '/api/shop/products')).status).toBe(200);
+  });
+
+  it('serves empty events and journal when the main-site columns are missing', async () => {
+    setSchemaFlagsForTests({ media: false, events: false });
+    try {
+      expect((await call('GET', '/api/shop/events')).body.data).toEqual({ upcoming: [], past: [] });
+      expect((await call('GET', '/api/shop/journal')).body.data).toEqual([]);
+      expect((await call('GET', '/api/shop/journal/any-story')).status).toBe(404);
+    } finally {
+      setSchemaFlagsForTests({ media: true, events: true });
+    }
   });
 
   it('refuses admin routes without a token (401) or as a non-admin (403)', async () => {

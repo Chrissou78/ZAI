@@ -11,6 +11,7 @@ let dbReady = false;
 // that is not there.
 let mediaMainCols = false;
 let eventsMainCol = false;
+let shopTables = false;
 
 /** True when media_stories has show_on_main, slug and body. */
 export function mediaMainColumns() { return mediaMainCols; }
@@ -18,10 +19,31 @@ export function mediaMainColumns() { return mediaMainCols; }
 /** True when events has show_on_main. */
 export function eventsMainColumn() { return eventsMainCol; }
 
-/** Tests only: simulate a database where the main-site columns could not be added. */
-export function setSchemaFlagsForTests({ media, events } = {}) {
+/** True once initDB created (or found) the shop tables. */
+export function shopTablesReady() { return shopTables; }
+
+/** Tests only: simulate a database where the main-site columns or shop tables could not be added. */
+export function setSchemaFlagsForTests({ media, events, shop } = {}) {
+  if (shop !== undefined) shopTables = shop;
   if (media !== undefined) mediaMainCols = media;
   if (events !== undefined) eventsMainCol = events;
+}
+
+/**
+ * ALTER on a busy club table: give up after 3 s instead of queueing behind a
+ * long transaction (and making every later query on the table queue behind
+ * us). Rolls back and rethrows on any error.
+ */
+async function alterWithLockTimeout(client, sql) {
+  await client.query('BEGIN');
+  try {
+    await client.query("SET LOCAL lock_timeout = '3s'");
+    await client.query(sql);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  }
 }
 
 async function columnsExist(db, table, columns) {
@@ -698,52 +720,60 @@ export async function initDB() {
     }
 
     // ── Shop (main site): products, variants, stock audit; main-site flags on events/stories ──
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS shop_products (
-        id TEXT PRIMARY KEY,
-        slug TEXT UNIQUE NOT NULL,
-        grp TEXT NOT NULL CHECK (grp IN ('ski','apparel','acc')),
-        family TEXT NOT NULL DEFAULT '',
-        status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','live','soon','archived')),
-        position INT NOT NULL DEFAULT 0,
-        name TEXT NOT NULL,
-        tagline TEXT DEFAULT '', surface TEXT DEFAULT '', core TEXT DEFAULT '', lead TEXT DEFAULT '',
-        body JSONB NOT NULL DEFAULT '[]', specs JSONB NOT NULL DEFAULT '[]', strip JSONB,
-        extra JSONB NOT NULL DEFAULT '[]', tech_table JSONB,
-        binding TEXT DEFAULT '', pack TEXT DEFAULT '', note TEXT DEFAULT '', source TEXT DEFAULT '',
-        price_chf NUMERIC(10,2) NOT NULL DEFAULT 0,
-        image_url TEXT DEFAULT '',
-        card JSONB NOT NULL DEFAULT '{}',
-        created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
-      );
-      CREATE TABLE IF NOT EXISTS shop_variants (
-        id TEXT PRIMARY KEY,
-        product_id TEXT NOT NULL REFERENCES shop_products(id) ON DELETE CASCADE,
-        sku TEXT UNIQUE NOT NULL,
-        length_cm INT, size TEXT, colour TEXT,
-        label TEXT NOT NULL,
-        price_chf NUMERIC(10,2),
-        stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
-        position INT NOT NULL DEFAULT 0,
-        active BOOLEAN NOT NULL DEFAULT true
-      );
-      CREATE UNIQUE INDEX IF NOT EXISTS idx_shop_variant_key
-        ON shop_variants(product_id, COALESCE(length_cm, -1), COALESCE(size, ''), COALESCE(colour, ''));
-      CREATE TABLE IF NOT EXISTS shop_stock_moves (
-        id TEXT PRIMARY KEY,
-        variant_id TEXT NOT NULL REFERENCES shop_variants(id) ON DELETE CASCADE,
-        delta INT NOT NULL, reason TEXT NOT NULL, admin_id TEXT,
-        created_at TIMESTAMPTZ DEFAULT NOW()
-      );
-      CREATE INDEX IF NOT EXISTS idx_shop_moves_variant ON shop_stock_moves(variant_id, created_at DESC);
-    `);
+    // Guarded: a failure here must not stop the club from starting. The shop
+    // routes answer 503 shop_unavailable while shopTablesReady() is false.
+    try {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS shop_products (
+          id TEXT PRIMARY KEY,
+          slug TEXT UNIQUE NOT NULL,
+          grp TEXT NOT NULL CHECK (grp IN ('ski','apparel','acc')),
+          family TEXT NOT NULL DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','live','soon','archived')),
+          position INT NOT NULL DEFAULT 0,
+          name TEXT NOT NULL,
+          tagline TEXT DEFAULT '', surface TEXT DEFAULT '', core TEXT DEFAULT '', lead TEXT DEFAULT '',
+          body JSONB NOT NULL DEFAULT '[]', specs JSONB NOT NULL DEFAULT '[]', strip JSONB,
+          extra JSONB NOT NULL DEFAULT '[]', tech_table JSONB,
+          binding TEXT DEFAULT '', pack TEXT DEFAULT '', note TEXT DEFAULT '', source TEXT DEFAULT '',
+          price_chf NUMERIC(10,2) NOT NULL DEFAULT 0,
+          image_url TEXT DEFAULT '',
+          card JSONB NOT NULL DEFAULT '{}',
+          created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        CREATE TABLE IF NOT EXISTS shop_variants (
+          id TEXT PRIMARY KEY,
+          product_id TEXT NOT NULL REFERENCES shop_products(id) ON DELETE CASCADE,
+          sku TEXT UNIQUE NOT NULL,
+          length_cm INT, size TEXT, colour TEXT,
+          label TEXT NOT NULL,
+          price_chf NUMERIC(10,2),
+          stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
+          position INT NOT NULL DEFAULT 0,
+          active BOOLEAN NOT NULL DEFAULT true
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_shop_variant_key
+          ON shop_variants(product_id, COALESCE(length_cm, -1), COALESCE(size, ''), COALESCE(colour, ''));
+        CREATE TABLE IF NOT EXISTS shop_stock_moves (
+          id TEXT PRIMARY KEY,
+          variant_id TEXT NOT NULL REFERENCES shop_variants(id) ON DELETE CASCADE,
+          delta INT NOT NULL, reason TEXT NOT NULL, admin_id TEXT,
+          created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS idx_shop_moves_variant ON shop_stock_moves(variant_id, created_at DESC);
+      `);
+      shopTables = true;
+    } catch (err) {
+      shopTables = false;
+      console.error('[DB] Could not create the shop tables — the main-site shop API will fail; the club is unaffected. Detail:', err.message);
+    }
     // Guarded apart from the batch: Postgres checks table ownership before
     // IF NOT EXISTS, so a database where these tables have another owner would
     // otherwise roll back the shop tables too.
     // The club's routes read mediaMainColumns()/eventsMainColumn() and leave
     // these columns out of their SQL while the flags are false.
     try {
-      await pool.query(`
+      await alterWithLockTimeout(client, `
         ALTER TABLE events ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false
       `);
       eventsMainCol = true;
@@ -752,7 +782,7 @@ export async function initDB() {
       console.error('[DB] Could not add main-site columns to events/media_stories — the main site will not show events/stories. Detail:', err.message);
     }
     try {
-      await pool.query(`
+      await alterWithLockTimeout(client, `
         ALTER TABLE media_stories
           ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false,
           ADD COLUMN IF NOT EXISTS slug TEXT,

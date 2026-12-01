@@ -1,4 +1,4 @@
-import { getPool, initDB, requireAdmin } from '../db.js';
+import { getPool, initDB, requireAdmin, shopTablesReady } from '../db.js';
 import { applyCors, authenticate } from '../middleware.js';
 import {
   listProducts, getProductBySlug, adminListProducts, createProduct, updateProduct,
@@ -170,6 +170,8 @@ export default async function handler(req, res) {
     console.error('[shop] DB init failed:', e.message);
     return fail(res, 500, 'internal_error');
   }
+  // initDB could not create the shop tables (logged there); the club keeps running.
+  if (!shopTablesReady()) return fail(res, 503, 'shop_unavailable');
 
   const method = req.method;
   const [pathPart, queryPart = ''] = req.url.split('?');
