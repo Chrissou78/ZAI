@@ -35,6 +35,9 @@ type Props = {
 export default function AccountPanel({ isOpen, close, state, member, onSignedIn, onSignedOut }: Props) {
   const frame = useRef<HTMLIFrameElement>(null)
   const inFlight = useRef(false)
+  const blocked = useRef(false)
+  const autoRetries = useRef(0)
+  const [canRetry, setCanRetry] = useState(false)
   const [frameKey, setFrameKey] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -50,6 +53,21 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
     return () => window.removeEventListener('keydown', onKey)
   }, [isOpen, close])
 
+  useEffect(() => {
+    if (isOpen) return
+    blocked.current = false
+    autoRetries.current = 0
+    setCanRetry(false)
+    setError('')
+  }, [isOpen])
+
+  const retry = () => {
+    blocked.current = false
+    setCanRetry(false)
+    setError('')
+    setFrameKey((k) => k + 1)
+  }
+
   const showFrame = isOpen && state === 'out'
   useEffect(() => {
     if (!showFrame) return
@@ -63,7 +81,7 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
       const token = d.token || d.code || d.accessToken || d.access_token
       const wallet = d.wallet || d.address || d.walletAddress
       const userId = d.user || d.userId || d.user_id || d.id || wallet
-      if (typeof token !== 'string' || !token || inFlight.current) return
+      if (typeof token !== 'string' || !token || inFlight.current || blocked.current) return
       inFlight.current = true
       setBusy(true)
       setError('')
@@ -71,6 +89,7 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
       if (typeof userId === 'string' && userId) payload.userId = userId
       if (typeof wallet === 'string' && wallet) payload.wallet = wallet
       let failed = true
+      let stop = false
       try {
         const res = await fetch('/api/member/session', {
           method: 'POST',
@@ -85,6 +104,7 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
           setError(UNREACHABLE)
         } else if (res.status === 429) {
           setError('Too many attempts — try again in a minute.')
+          stop = true
         } else {
           setError('Sign-in did not go through. Please try again.')
         }
@@ -93,7 +113,17 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
       } finally {
         inFlight.current = false
         setBusy(false)
-        if (failed) setFrameKey((k) => k + 1)
+        if (failed) {
+          if (stop) {
+            blocked.current = true
+          } else if (autoRetries.current < 1) {
+            autoRetries.current += 1
+            setFrameKey((k) => k + 1)
+          } else {
+            blocked.current = true
+            setCanRetry(true)
+          }
+        }
       }
     }
     window.addEventListener('message', onMessage)
@@ -151,6 +181,11 @@ export default function AccountPanel({ isOpen, close, state, member, onSignedIn,
                 <p className="account-panel__error" role="alert">
                   {error}
                 </p>
+              )}
+              {canRetry && (
+                <button type="button" className="account-panel__retry mono" onClick={retry}>
+                  Try again
+                </button>
               )}
               {busy && <p className="account-panel__note">Signing you in…</p>}
               {isOpen && (

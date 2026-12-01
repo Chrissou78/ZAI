@@ -13,6 +13,8 @@
 .account-panel.is-open .account-panel__box { transform: none; }
 .account-panel__head { display: flex; justify-content: space-between; align-items: center; padding: 20px var(--gutter); border-bottom: 1px solid var(--line); }
 .account-panel__close, .account-panel__signout { background: none; border: 0; color: inherit; padding: 4px 0; font-size: 0.72rem; }
+.account-panel__retry { background: none; border: 0; color: inherit; padding: 4px 0; font-size: 0.72rem; text-decoration: underline; }
+.account-panel__retry:hover,
 .account-panel__close:hover, .account-panel__signout:hover { color: var(--btn-fill); }
 .account-panel__body { flex: 1; overflow-y: auto; padding: 28px var(--gutter); display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
 .account-panel__line, .account-panel__name { margin: 0; font-size: var(--step-1); font-weight: 300; letter-spacing: -0.02em; line-height: 1.15; }
