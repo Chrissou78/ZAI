@@ -17,6 +17,8 @@ it back on the member's next visit, until they accept or the campaign ends.
   surrounding UI (button, date window, confirmation, admin screens) is translated in the 5 locales
   (en, de, fr, cs, zh).
 - **Web club only.** The Expo app (`apps/mobile`) is out of scope.
+- **Gift points are ordinary points.** They count toward tiers and the tier vouchers like any other
+  points (a 500-point gift takes a new member to White). No warning in the editor (owner, 2026-12-01).
 
 ## Data
 
@@ -35,8 +37,9 @@ it back on the member's next visit, until they accept or the campaign ends.
 | created_by | TEXT | admin user id |
 | created_at / updated_at | TIMESTAMPTZ DEFAULT NOW() | |
 
-Dates are calendar days in **Europe/Zurich**. "Today" is
-`(NOW() AT TIME ZONE 'Europe/Zurich')::date`. Status: `scheduled` before `starts_on`, `live` from
+Dates are calendar days in **Europe/Zurich**. "Today" is computed in Node with
+`Intl.DateTimeFormat` in that time zone (`zurichToday()` in `api/_lib/promos.js`) and passed to the
+queries, so the offer and the claim use the same day. Status: `scheduled` before `starts_on`, `live` from
 `starts_on` to `ends_on`, `ended` after `ends_on`.
 
 ### Claims live in `points_ledger`
