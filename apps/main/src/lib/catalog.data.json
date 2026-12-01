@@ -1,0 +1,2494 @@
+{
+  "products": [
+    {
+      "slug": "onza-black",
+      "name": "zai Onza Black",
+      "grp": "ski",
+      "status": "live",
+      "position": 1,
+      "family": "onza",
+      "priceChf": 9800,
+      "tagline": "Gneiss over zaiíra®",
+      "imageUrl": "/assets/ski-onza.png",
+      "surface": "Rofna porphyry gneiss",
+      "core": "zaiíra® carbon composite",
+      "lead": "Alpine gneiss bonded to zaiíra®, the carbon composite zai developed in-house.",
+      "body": [
+        "Rofna porphyry gneiss is quarried in the Alps and brought to the surface of the ski, where its grain makes every pair unmistakably its own.",
+        "Underneath sits zaiíra®, zai's own carbon composite."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "zai by Tyrolia binding system.",
+      "pack": "",
+      "note": "The Onza does not appear in the zai 2025/26 collection booklet — lengths, widths, radius and weight are not published here. Ask us for the current data sheet.",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Onza Black",
+        "kicker": "Rofna porphyry gneiss over zaiíra®",
+        "terrain": "all-mountain",
+        "tone": "dark",
+        "isNew": true
+      }
+    },
+    {
+      "slug": "onza-white",
+      "name": "zai Onza White",
+      "grp": "ski",
+      "status": "live",
+      "position": 2,
+      "family": "onza",
+      "priceChf": 9800,
+      "tagline": "Gneiss over zaiíra®",
+      "imageUrl": "/assets/ski-onza.png",
+      "surface": "Rofna porphyry gneiss",
+      "core": "zaiíra® carbon composite",
+      "lead": "The Onza in white. Alpine gneiss bonded to zaiíra®, the carbon composite zai developed in-house.",
+      "body": [
+        "Rofna porphyry gneiss is quarried in the Alps and brought to the surface of the ski, where its grain makes every pair unmistakably its own.",
+        "Underneath sits zaiíra®, zai's own carbon composite."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "zai by Tyrolia binding system.",
+      "pack": "",
+      "note": "The Onza does not appear in the zai 2025/26 collection booklet — lengths, widths, radius and weight are not published here. Ask us for the current data sheet.",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Onza White",
+        "kicker": "Rofna porphyry gneiss over zaiíra®",
+        "terrain": "all-mountain",
+        "tone": "ivory",
+        "isNew": true
+      }
+    },
+    {
+      "slug": "blade",
+      "name": "zai Blade",
+      "grp": "ski",
+      "status": "live",
+      "position": 3,
+      "family": "blade",
+      "priceChf": 7900,
+      "tagline": "Razor sharp",
+      "imageUrl": "/assets/ski-blade.png",
+      "surface": "Paper (cellulose) & titanal",
+      "core": "Cellulose damping layer",
+      "lead": "Your line. A vector in the ice — crystal clear, straight, razor sharp.",
+      "body": [
+        "The conical tip is directed consistently into the fall line. The sweeping sidecut shows no-frills elegance and holds incomparably stable thanks to its geometry.",
+        "With the Blade, zai set out to replace what had been an unsurpassed carbon construction. Extra-soft paper, in the form of cellulose, takes over the damping and is complemented by the strength of titanal — a symbiosis that manages to be softer and stronger at the same time. CNC-milled, with its own production technology and a new type of construction."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [
+        {
+          "k": "terrain",
+          "v": "Piste"
+        },
+        {
+          "k": "character",
+          "v": "Stable, razor sharp"
+        }
+      ],
+      "techTable": [
+        {
+          "l": 172,
+          "w": [
+            120,
+            69,
+            105
+          ],
+          "r": [
+            "14.5",
+            "14.5",
+            "14.5"
+          ],
+          "g": 2115
+        }
+      ],
+      "binding": "zai by Tyrolia binding system.",
+      "pack": "The full zai package: bindings, zai carbon poles, zai Ski-Fix, a zai ski bag cut to the length of the model, and a two-year warranty and insurance — activated via a specialist retailer or directly with the zai Experience Card.",
+      "note": "Built in one length only: 172 cm, radius 14.5 m.",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Blade",
+        "kicker": "paper & titanal — a vector in the ice",
+        "terrain": "piste / carve",
+        "tone": "ivory",
+        "isNew": true
+      }
+    },
+    {
+      "slug": "stone-slate",
+      "name": "zai Stone Slate",
+      "grp": "ski",
+      "status": "live",
+      "position": 4,
+      "family": "stone",
+      "priceChf": 5900,
+      "tagline": "The mountain in the ski",
+      "imageUrl": "/assets/ski-stone-slate.png",
+      "surface": "Green slate",
+      "core": "Stone upper chord",
+      "lead": "zai has been building skis out of stone since 2007 — the only ski in the world with an upper chord made of stone.",
+      "body": [
+        "Stone Slate carries a surface of green slate. The green-greyish stone is pressure-resistant, cushioning and flexible: a ski that is easy to turn, with incomparable smoothness and grip.",
+        "Every ski is one of a kind — no two slabs of slate run the same way. Performance, robustness and simple aesthetics characterise it, and its true greatness comes into its own on hard slopes."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [
+        {
+          "k": "terrain",
+          "v": "Piste · hard slopes"
+        },
+        {
+          "k": "character",
+          "v": "Easy to turn, smooth, grippy"
+        }
+      ],
+      "techTable": [
+        {
+          "l": 155,
+          "w": [
+            119,
+            72,
+            98
+          ],
+          "r": [
+            "7/9",
+            "16",
+            "14"
+          ],
+          "g": 1850
+        },
+        {
+          "l": 166,
+          "w": [
+            123,
+            74,
+            100
+          ],
+          "r": [
+            "8/9",
+            "16/17.5",
+            "15.3"
+          ],
+          "g": 1950
+        },
+        {
+          "l": 174,
+          "w": [
+            125,
+            75,
+            105
+          ],
+          "r": [
+            "8/9",
+            "16/19",
+            "15"
+          ],
+          "g": 2050
+        }
+      ],
+      "binding": "zai by Tyrolia binding system.",
+      "pack": "The full zai package: bindings, zai carbon poles, zai Ski-Fix, a zai ski bag cut to the length of the model, and a two-year warranty and insurance — activated via a specialist retailer or directly with the zai Experience Card.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Stone Slate",
+        "kicker": "green slate — the mountain in the ski",
+        "terrain": "hard piste",
+        "tone": "dark"
+      }
+    },
+    {
+      "slug": "stone-black-marble",
+      "name": "zai Stone Black Marble",
+      "grp": "ski",
+      "status": "live",
+      "position": 5,
+      "family": "stone",
+      "priceChf": 5900,
+      "tagline": "Nature and technology, as one",
+      "imageUrl": "/assets/ski-stone-black-marble.png",
+      "surface": "Black natural stone",
+      "core": "Stone upper chord",
+      "lead": "zai has always sought the extraordinary in the elementary. With black marble it shows how nature and technology can become one.",
+      "body": [
+        "An upper chord of dark natural stone gives this ski its unmistakable aesthetic and its particular performance: cushioning, flexibility and pressure stability together. Vibrations are noticeably reduced — what remains is a smooth, supple ride with direct contact to the snow, even at high speeds.",
+        "Agility and precise grip are retained, especially on hard slopes. The individual grain of the stone makes every ski unique."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [
+        {
+          "k": "terrain",
+          "v": "Piste · hard slopes"
+        },
+        {
+          "k": "character",
+          "v": "Smooth and supple, damped"
+        }
+      ],
+      "techTable": [
+        {
+          "l": 155,
+          "w": [
+            119,
+            72,
+            98
+          ],
+          "r": [
+            "7/9",
+            "16",
+            "14"
+          ],
+          "g": 1850
+        },
+        {
+          "l": 166,
+          "w": [
+            123,
+            74,
+            100
+          ],
+          "r": [
+            "8/9",
+            "16/17.5",
+            "15.3"
+          ],
+          "g": 1950
+        },
+        {
+          "l": 174,
+          "w": [
+            125,
+            75,
+            105
+          ],
+          "r": [
+            "8/9",
+            "16/19",
+            "15"
+          ],
+          "g": 2050
+        }
+      ],
+      "binding": "zai by Tyrolia binding system.",
+      "pack": "The full zai package: bindings, zai carbon poles, zai Ski-Fix, a zai ski bag cut to the length of the model, and a two-year warranty and insurance — activated via a specialist retailer or directly with the zai Experience Card.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Stone Black Marble",
+        "kicker": "dark natural stone, smooth ride",
+        "terrain": "hard piste",
+        "tone": "dark"
+      }
+    },
+    {
+      "slug": "stone-white-marble",
+      "name": "zai Stone White Marble",
+      "grp": "ski",
+      "status": "live",
+      "position": 6,
+      "family": "stone",
+      "priceChf": 5900,
+      "tagline": "Precious performance",
+      "imageUrl": "/assets/ski-stone-marble.png",
+      "surface": "White marble",
+      "core": "Stone upper chord",
+      "lead": "With Stone Marble, zai captured the properties of a precious stone.",
+      "body": [
+        "Marble is a soft stone, valued here for its cushioning and flexibility. Those properties reduce vibration significantly and lead to a feeling of absolute connection with the snow — especially at high speed. The turn-friendly ski has incomparable suppleness and outstanding grip.",
+        "Unlike earlier processes, the base material can be sanded off without leaving any residue, so only the natural stone remains. The surface is unique to each ski."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [
+        {
+          "k": "terrain",
+          "v": "Hard slopes at speed"
+        },
+        {
+          "k": "character",
+          "v": "Supple, outstanding grip"
+        }
+      ],
+      "techTable": [
+        {
+          "l": 155,
+          "w": [
+            119,
+            72,
+            98
+          ],
+          "r": [
+            "7/9",
+            "16",
+            "14"
+          ],
+          "g": 1850
+        },
+        {
+          "l": 166,
+          "w": [
+            123,
+            74,
+            100
+          ],
+          "r": [
+            "8/9",
+            "16/17.5",
+            "15.3"
+          ],
+          "g": 1950
+        },
+        {
+          "l": 174,
+          "w": [
+            125,
+            75,
+            105
+          ],
+          "r": [
+            "8/9",
+            "16/19",
+            "15"
+          ],
+          "g": 2050
+        }
+      ],
+      "binding": "zai by Tyrolia binding system.",
+      "pack": "The full zai package: bindings, zai carbon poles, zai Ski-Fix, a zai ski bag cut to the length of the model, and a two-year warranty and insurance — activated via a specialist retailer or directly with the zai Experience Card.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Stone White Marble",
+        "kicker": "precious performance",
+        "terrain": "all-mountain",
+        "tone": "ivory"
+      }
+    },
+    {
+      "slug": "wood-smoked-oak",
+      "name": "zai Wood Smoked Oak",
+      "grp": "ski",
+      "status": "live",
+      "position": 7,
+      "family": "wood",
+      "priceChf": 3260,
+      "tagline": "Every ski unique",
+      "imageUrl": "/assets/ski-wood-smoked-oak.png",
+      "surface": "Smoked oak",
+      "core": "Pre-stressed wood, steel & titanal",
+      "lead": "The zai classic — an elegant wooden surface over a high-tech interior.",
+      "body": [
+        "The soft, unidirectional fibre structure of oak gives every ski its individual look. Behind the timeless design, a pre-stressed wood core combined with steel and titanal delivers effortless handling and maximum control across a wide range of snow conditions.",
+        "Both wood and steel can be refurbished and polished, for timeless beauty. Also available in light ash wood on request."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [
+        {
+          "k": "terrain",
+          "v": "A wide range of snow conditions"
+        },
+        {
+          "k": "character",
+          "v": "Effortless handling, full control"
+        },
+        {
+          "k": "also",
+          "v": "Light ash wood on request"
+        }
+      ],
+      "techTable": [
+        {
+          "l": 155,
+          "w": [
+            119,
+            72,
+            98
+          ],
+          "r": [
+            "7/9",
+            "16",
+            "14"
+          ],
+          "g": 1700
+        },
+        {
+          "l": 166,
+          "w": [
+            123,
+            74,
+            100
+          ],
+          "r": [
+            "8/9",
+            "17.5",
+            "15.3"
+          ],
+          "g": 1800
+        },
+        {
+          "l": 174,
+          "w": [
+            130,
+            80,
+            110
+          ],
+          "r": [
+            "8/9",
+            "16/19",
+            "15"
+          ],
+          "g": 1950
+        }
+      ],
+      "binding": "zai by Tyrolia binding system.",
+      "pack": "The full zai package: bindings, zai carbon poles, zai Ski-Fix, a zai ski bag cut to the length of the model, and a two-year warranty and insurance — activated via a specialist retailer or directly with the zai Experience Card.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Wood Smoked Oak",
+        "kicker": "every ski unique, also in ash",
+        "terrain": "all-mountain",
+        "tone": "ochre"
+      }
+    },
+    {
+      "slug": "titan",
+      "name": "zai Titan",
+      "grp": "ski",
+      "status": "live",
+      "position": 8,
+      "family": "titan",
+      "priceChf": 2960,
+      "tagline": "The glacier in the ski",
+      "imageUrl": "/assets/ski-titan.png",
+      "surface": "Titanal",
+      "core": "Paulownia & beech",
+      "lead": "Developed for agility and lightning-fast response.",
+      "body": [
+        "The Titan owes its name to Greek mythology, in which Titans ruled with unmatched strength — and to the element titanium itself: light, tough, temperature- and corrosion-resistant, with the perfect balance of strength and flexibility.",
+        "A sporty ski with an elegant design whose surface reflects the structure of glacier ice. The metallic-shimmering titanal top sheet provides stability, grip and noticeable hardness. Inside, a dynamic wood core of paulownia and beech does the work. Its energetic sidecut, short to medium turn radius and razor-sharp edge grip make it agile and responsive even on the steepest slopes."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [
+        {
+          "k": "terrain",
+          "v": "Piste · steepest slopes"
+        },
+        {
+          "k": "character",
+          "v": "Agile, lightning-fast response"
+        },
+        {
+          "k": "turn",
+          "v": "Short to medium radius"
+        }
+      ],
+      "techTable": [
+        {
+          "l": 155,
+          "w": [
+            122,
+            67,
+            103
+          ],
+          "r": [
+            "11",
+            "11",
+            "11"
+          ],
+          "g": 1860
+        },
+        {
+          "l": 160,
+          "w": [
+            123,
+            67,
+            104
+          ],
+          "r": [
+            "12",
+            "12",
+            "12"
+          ],
+          "g": 1910
+        },
+        {
+          "l": 165,
+          "w": [
+            123,
+            67,
+            104
+          ],
+          "r": [
+            "13.5",
+            "13.5",
+            "13.5"
+          ],
+          "g": 1970
+        },
+        {
+          "l": 170,
+          "w": [
+            123,
+            67,
+            104
+          ],
+          "r": [
+            "14",
+            "14",
+            "14"
+          ],
+          "g": 2020
+        }
+      ],
+      "binding": "zai by Tyrolia binding system. As a sporty option, the EVO raceplate with the ST14 Tyrolia binding is also available.",
+      "pack": "A two-year warranty and insurance are included — activated through a specialist retailer or directly with the zai Experience Card.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Titan",
+        "kicker": "the glacier in the ski",
+        "terrain": "piste / carve",
+        "tone": "dark",
+        "isNew": true
+      }
+    },
+    {
+      "slug": "summit",
+      "name": "zai Summit",
+      "grp": "ski",
+      "status": "live",
+      "position": 9,
+      "family": "summit",
+      "priceChf": 1960,
+      "tagline": "Beyond the piste",
+      "imageUrl": "/assets/ski-summit.png",
+      "surface": "Vulcanized rubber",
+      "core": "Rubber, paulownia/beech & titanal",
+      "lead": "You go beyond the piste — powder, firn, wet snow, hard snow. Narrow couloirs, steep and wide slopes are your terrain.",
+      "body": [
+        "Summit is the newest model in the Disruptor family and the outlier within it: an all-mountain ski for every kind of terrain and snow, exciting in all conditions on piste and especially off it.",
+        "The rubber surface gives stability, cushioning and composure at high speed. A clean set-up gives maximum float in powder and full control on the groomed piste, and a slight tip rocker keeps it easy to turn in any terrain. Available in black or orange."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [
+        {
+          "k": "terrain",
+          "v": "All-mountain · on and off-piste"
+        },
+        {
+          "k": "character",
+          "v": "Float in powder, control on piste"
+        },
+        {
+          "k": "rocker",
+          "v": "Slight tip rocker"
+        },
+        {
+          "k": "colours",
+          "v": "Black or orange"
+        }
+      ],
+      "techTable": [
+        {
+          "l": 166,
+          "w": [
+            131,
+            85,
+            112
+          ],
+          "r": [
+            "15.5",
+            "15.5",
+            "15.5"
+          ],
+          "g": 1625
+        },
+        {
+          "l": 172,
+          "w": [
+            131,
+            85,
+            112
+          ],
+          "r": [
+            "17",
+            "17",
+            "17"
+          ],
+          "g": 1780
+        },
+        {
+          "l": 178,
+          "w": [
+            131,
+            85,
+            112
+          ],
+          "r": [
+            "18",
+            "18",
+            "18"
+          ],
+          "g": 1845
+        },
+        {
+          "l": 184,
+          "w": [
+            131,
+            85,
+            112
+          ],
+          "r": [
+            "19.5",
+            "19.5",
+            "19.5"
+          ],
+          "g": 1980
+        }
+      ],
+      "binding": "zai by Tyrolia binding system.",
+      "pack": "A two-year warranty and insurance are included — activated through a specialist retailer or directly with the zai Experience Card.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Summit",
+        "kicker": "beyond the piste",
+        "terrain": "all-mountain / off-piste",
+        "tone": "glacier"
+      }
+    },
+    {
+      "slug": "disruptor-black",
+      "name": "zai Disruptor Black",
+      "grp": "ski",
+      "status": "live",
+      "position": 10,
+      "family": "disruptor",
+      "priceChf": 1950,
+      "tagline": "A dynamic entry",
+      "imageUrl": "/assets/ski-disruptor-black.png",
+      "surface": "Vulcanized rubber",
+      "core": "Rubber, paulownia/beech & titanal",
+      "lead": "You stand by your character. You go your own way — not differently because of others, but because it suits you.",
+      "body": [
+        "Then the Disruptor — aka zai Rubber — is your ski: the dynamic entry into the world of zai, with a rubber surface. Easy to turn, smooth and grippy. Robustness and simple elegance characterise it. All models are built on state-of-the-art sandwich technology from rubber, paulownia/beech wood and titanal.",
+        "The 145, 151 and 158 cm models have a supple core — agile and playful. The 164 and 170 cm lengths carry a medium-hardness core, agile and grippy. The 176 and 181 cm lengths are harder, and therefore race-oriented."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [
+        {
+          "k": "terrain",
+          "v": "Piste — the entry into zai"
+        },
+        {
+          "k": "character",
+          "v": "Easy to turn, smooth, grippy"
+        },
+        {
+          "k": "core",
+          "v": "145–158 supple · 164–170 medium · 176–181 hard"
+        },
+        {
+          "k": "colours",
+          "v": "Black or orange"
+        }
+      ],
+      "techTable": [
+        {
+          "l": 145,
+          "w": [
+            119,
+            71,
+            104
+          ],
+          "r": [
+            "9",
+            "9",
+            "9"
+          ],
+          "g": 1495
+        },
+        {
+          "l": 151,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "10",
+            "10",
+            "10"
+          ],
+          "g": 1580
+        },
+        {
+          "l": 158,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "11",
+            "11",
+            "11"
+          ],
+          "g": 1630
+        },
+        {
+          "l": 164,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "13",
+            "13",
+            "13"
+          ],
+          "g": 1680
+        },
+        {
+          "l": 170,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "14",
+            "14",
+            "14"
+          ],
+          "g": 1810
+        },
+        {
+          "l": 176,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "16",
+            "16",
+            "16"
+          ],
+          "g": 1860
+        },
+        {
+          "l": 181,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "17",
+            "17",
+            "17"
+          ],
+          "g": 1910
+        }
+      ],
+      "binding": "zai by Tyrolia binding system.",
+      "pack": "A two-year warranty and insurance are included — activated through a specialist retailer or directly with the zai Experience Card.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Disruptor Black",
+        "kicker": "a dynamic entry, built with Blossom",
+        "terrain": "piste",
+        "tone": "dark"
+      }
+    },
+    {
+      "slug": "disruptor-orange",
+      "name": "zai Disruptor Orange",
+      "grp": "ski",
+      "status": "live",
+      "position": 11,
+      "family": "disruptor",
+      "priceChf": 1950,
+      "tagline": "A dynamic entry",
+      "imageUrl": "/assets/ski-disruptor-orange.png",
+      "surface": "Vulcanized rubber",
+      "core": "Rubber, paulownia/beech & titanal",
+      "lead": "The Disruptor in orange. You stand by your character, and you go your own way.",
+      "body": [
+        "The Disruptor — aka zai Rubber — is the dynamic entry into the world of zai, with a rubber surface. Easy to turn, smooth and grippy, built on state-of-the-art sandwich technology from rubber, paulownia/beech wood and titanal.",
+        "The 145, 151 and 158 cm models have a supple core — agile and playful. The 164 and 170 cm lengths carry a medium-hardness core. The 176 and 181 cm lengths are harder, and therefore race-oriented."
+      ],
+      "specs": [],
+      "strip": null,
+      "extra": [
+        {
+          "k": "terrain",
+          "v": "Piste — the entry into zai"
+        },
+        {
+          "k": "character",
+          "v": "Easy to turn, smooth, grippy"
+        },
+        {
+          "k": "core",
+          "v": "145–158 supple · 164–170 medium · 176–181 hard"
+        },
+        {
+          "k": "colours",
+          "v": "Black or orange"
+        }
+      ],
+      "techTable": [
+        {
+          "l": 145,
+          "w": [
+            119,
+            71,
+            104
+          ],
+          "r": [
+            "9",
+            "9",
+            "9"
+          ],
+          "g": 1495
+        },
+        {
+          "l": 151,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "10",
+            "10",
+            "10"
+          ],
+          "g": 1580
+        },
+        {
+          "l": 158,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "11",
+            "11",
+            "11"
+          ],
+          "g": 1630
+        },
+        {
+          "l": 164,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "13",
+            "13",
+            "13"
+          ],
+          "g": 1680
+        },
+        {
+          "l": 170,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "14",
+            "14",
+            "14"
+          ],
+          "g": 1810
+        },
+        {
+          "l": 176,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "16",
+            "16",
+            "16"
+          ],
+          "g": 1860
+        },
+        {
+          "l": 181,
+          "w": [
+            121,
+            71,
+            106
+          ],
+          "r": [
+            "17",
+            "17",
+            "17"
+          ],
+          "g": 1910
+        }
+      ],
+      "binding": "zai by Tyrolia binding system.",
+      "pack": "A two-year warranty and insurance are included — activated through a specialist retailer or directly with the zai Experience Card.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "name": "Disruptor Orange",
+        "kicker": "the bright spark, built with Blossom",
+        "terrain": "piste",
+        "tone": "ochre"
+      }
+    },
+    {
+      "slug": "disruptor-white",
+      "name": "Disruptor White",
+      "grp": "ski",
+      "status": "soon",
+      "position": 12,
+      "family": "disruptor",
+      "priceChf": 0,
+      "tagline": "new for 2026/27",
+      "imageUrl": "/assets/ski-disruptor-black.png",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "new for 2026/27",
+        "terrain": "from mid October",
+        "tone": "ivory"
+      }
+    },
+    {
+      "slug": "summit-pro",
+      "name": "Summit PRO",
+      "grp": "ski",
+      "status": "soon",
+      "position": 13,
+      "family": "summit",
+      "priceChf": 0,
+      "tagline": "new for 2026/27",
+      "imageUrl": "/assets/ski-disruptor-black.png",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "new for 2026/27",
+        "terrain": "from mid October",
+        "tone": "glacier"
+      }
+    },
+    {
+      "slug": "blade-ii",
+      "name": "Blade II",
+      "grp": "ski",
+      "status": "soon",
+      "position": 14,
+      "family": "blade",
+      "priceChf": 0,
+      "tagline": "new for 2026/27",
+      "imageUrl": "/assets/ski-disruptor-black.png",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "new for 2026/27",
+        "terrain": "from mid October",
+        "tone": "dark"
+      }
+    },
+    {
+      "slug": "ski-suit-men",
+      "name": "zai Ski Suit Men",
+      "grp": "apparel",
+      "status": "live",
+      "position": 1,
+      "family": "outer",
+      "priceChf": 4900,
+      "tagline": "For all conditions",
+      "imageUrl": "/assets/apparel-ski-suit-men.jpg",
+      "surface": "90% wool, woven by Loro Piana",
+      "core": "Three-layer construction",
+      "lead": "There is no such thing as bad weather for skiing — it just depends on how you are dressed.",
+      "body": [
+        "zai has always relied on wool fabrics woven in Italy by Loro Piana for its outer layer. Wool has protected people from the cold for several thousand years; spun into yarn and woven, it remains the first choice for clothing meant to keep you warm.",
+        "The collection was developed with designer Michele Stinco of Polychromlab in Serfaus, Austria. The suit is built from several layers — outer fabric, membrane and microfibre lining — which together with a functionally designed hood form an ingenious symbiosis. Thanks to the fulling process the fabric is virtually airtight, highly water-repellent, durable and excellently insulating, while jacket and pants keep the freedom of movement uncompromising skiing needs."
+      ],
+      "specs": [
+        {
+          "k": "composition",
+          "v": "90% wool · 5% silk · 3% elastane · 2% rubber"
+        },
+        {
+          "k": "construction",
+          "v": "Outer fabric, membrane and microfibre lining"
+        },
+        {
+          "k": "colours",
+          "v": "Sand · black · brown-blue"
+        },
+        {
+          "k": "sizes",
+          "v": "XS / S / M / L / XL / XXL"
+        },
+        {
+          "k": "made with",
+          "v": "Loro Piana (IT) · Polychromlab, Serfaus (AT)"
+        }
+      ],
+      "strip": [
+        "composition",
+        "sizes",
+        "made with"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "Jacket and pants are sold separately. The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colours": [
+        "Sand",
+        "black",
+        "brown-blue"
+      ],
+      "card": {
+        "kicker": "Loro Piana fabric, produced in Italy.",
+        "terrain": "men · XS – XXL",
+        "tone": "ivory",
+        "isNew": true
+      }
+    },
+    {
+      "slug": "ski-suit-women",
+      "name": "zai Ski Suit Women",
+      "grp": "apparel",
+      "status": "live",
+      "position": 2,
+      "family": "outer",
+      "priceChf": 4900,
+      "tagline": "For all conditions",
+      "imageUrl": "/assets/apparel-ski-suit-women.jpg",
+      "surface": "90% wool, woven by Loro Piana",
+      "core": "Three-layer construction",
+      "lead": "There is no such thing as bad weather for skiing — it just depends on how you are dressed.",
+      "body": [
+        "zai has always relied on wool fabrics woven in Italy by Loro Piana for its outer layer. Wool has protected people from the cold for several thousand years; spun into yarn and woven, it remains the first choice for clothing meant to keep you warm.",
+        "The collection was developed with designer Michele Stinco of Polychromlab in Serfaus, Austria. The suit is built from several layers — outer fabric, membrane and microfibre lining — which together with a functionally designed hood form an ingenious symbiosis. Thanks to the fulling process the fabric is virtually airtight, highly water-repellent, durable and excellently insulating, while jacket and pants keep the freedom of movement uncompromising skiing needs."
+      ],
+      "specs": [
+        {
+          "k": "composition",
+          "v": "90% wool · 5% silk · 3% elastane · 2% rubber"
+        },
+        {
+          "k": "construction",
+          "v": "Outer fabric, membrane and microfibre lining"
+        },
+        {
+          "k": "colours",
+          "v": "Sand · black · brown-blue"
+        },
+        {
+          "k": "sizes",
+          "v": "XS / S / M / L / XL / XXL"
+        },
+        {
+          "k": "made with",
+          "v": "Loro Piana (IT) · Polychromlab, Serfaus (AT)"
+        }
+      ],
+      "strip": [
+        "composition",
+        "sizes",
+        "made with"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "Jacket and pants are sold separately. The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colours": [
+        "Sand",
+        "black",
+        "brown-blue"
+      ],
+      "card": {
+        "kicker": "Loro Piana fabric, produced in Italy.",
+        "terrain": "women · XS – XXL",
+        "tone": "dark",
+        "isNew": true
+      }
+    },
+    {
+      "slug": "midlayer",
+      "name": "zai Midlayer",
+      "grp": "apparel",
+      "status": "live",
+      "position": 3,
+      "family": "mid",
+      "priceChf": 960,
+      "tagline": "A strong core",
+      "imageUrl": "/assets/apparel-midlayer.jpg",
+      "surface": "90% wool, 10% cashmere",
+      "core": "Cashmere and merino from Loro Piana",
+      "lead": "Your body works. It achieves a lot. The way down is not just a descent — it is the challenge of the day.",
+      "body": [
+        "An insulation layer developed for special achievements on the mountain. Cashmere and merino from Loro Piana store body heat so you don't freeze, and when it turns warm the merino balances the temperature.",
+        "The cut is elegant but also anatomical, slightly longer at the back. The hood protects the cold-sensitive neck area and allows a new kind of movement, and the fitted cuffs keep your hands warm. Precision and craftsmanship show in the lightness and minimalism of the design."
+      ],
+      "specs": [
+        {
+          "k": "composition",
+          "v": "90% wool · 10% cashmere"
+        },
+        {
+          "k": "colours",
+          "v": "Anthracite · brown · black"
+        },
+        {
+          "k": "sizes",
+          "v": "XXS / XS / S / M / L / XL / XXL"
+        },
+        {
+          "k": "detail",
+          "v": "Hood, fitted cuffs, longer back"
+        },
+        {
+          "k": "made with",
+          "v": "Loro Piana (IT)"
+        }
+      ],
+      "strip": [
+        "composition",
+        "sizes",
+        "colours"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [
+        "XXS",
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colours": [
+        "Anthracite",
+        "brown",
+        "black"
+      ],
+      "card": {
+        "kicker": "Loro Piana cashmere wool — optimal heat retention.",
+        "terrain": "anthracite · brown · black",
+        "tone": "ochre"
+      }
+    },
+    {
+      "slug": "gilet",
+      "name": "zai Gilet",
+      "grp": "apparel",
+      "status": "live",
+      "position": 4,
+      "family": "mid",
+      "priceChf": 960,
+      "tagline": "Layering up",
+      "imageUrl": "/assets/apparel-gilet.jpg",
+      "surface": "Wool and cashmere",
+      "core": "Windproof, breathable layer",
+      "lead": "The ideal garment for cold days or alpine tours.",
+      "body": [
+        "Worn over the zai Ski Suit, the Gilet protects against cold and storms. Wool and cashmere keep the top layer breathable and create a pleasant body climate, while the combination does not let the wind through.",
+        "Style and function in one piece."
+      ],
+      "specs": [
+        {
+          "k": "composition",
+          "v": "Wool and cashmere"
+        },
+        {
+          "k": "colours",
+          "v": "Brown · black"
+        },
+        {
+          "k": "sizes",
+          "v": "XXS / XS / S / M / L / XL / XXL"
+        },
+        {
+          "k": "worn",
+          "v": "Over the zai Ski Suit"
+        }
+      ],
+      "strip": [
+        "composition",
+        "sizes",
+        "colours"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [
+        "XXS",
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "colours": [
+        "Brown",
+        "black"
+      ],
+      "card": {
+        "kicker": "Loro Piana cashmere wool — optimal heat retention.",
+        "terrain": "brown · black · XXS – XXL",
+        "tone": "dark"
+      }
+    },
+    {
+      "slug": "hoodie",
+      "name": "zai Hoodie",
+      "grp": "apparel",
+      "status": "live",
+      "position": 5,
+      "family": "casual",
+      "priceChf": 250,
+      "tagline": "For everyday life",
+      "imageUrl": "/assets/apparel-hoodie.jpg",
+      "surface": "100% premium cotton",
+      "core": "460 GSM heavy construction",
+      "lead": "The blend of style and functionality for your everyday needs.",
+      "body": [
+        "Crafted from 100% premium cotton with a heavy, solid construction for maximum durability: a yarn count of 28/1Ne, a gauge of 16 and a weight of 460 GSM.",
+        "An ideal choice for leisure and work, and for keeping you comfortable between seasons. Exclusively available in Switzerland."
+      ],
+      "specs": [
+        {
+          "k": "composition",
+          "v": "100% premium cotton"
+        },
+        {
+          "k": "weight",
+          "v": "460 GSM · yarn 28/1Ne · gauge 16"
+        },
+        {
+          "k": "colour",
+          "v": "Dark red"
+        },
+        {
+          "k": "sizes",
+          "v": "S / M / L / XL"
+        },
+        {
+          "k": "availability",
+          "v": "Switzerland exclusive"
+        }
+      ],
+      "strip": [
+        "composition",
+        "weight",
+        "sizes"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "colours": [
+        "Dark red"
+      ],
+      "card": {
+        "kicker": "100% premium cotton — style meets the everyday.",
+        "terrain": "Switzerland exclusive · S – XL",
+        "tone": "ochre"
+      }
+    },
+    {
+      "slug": "zimmerli-men-ss-round",
+      "name": "zai by Zimmerli — Men SS Round",
+      "grp": "apparel",
+      "status": "live",
+      "position": 6,
+      "family": "base",
+      "priceChf": 199,
+      "tagline": "Close to the body",
+      "imageUrl": "/assets/apparel-zimmerli-men-ss-round.jpg",
+      "surface": "70% merino wool, 30% silk",
+      "core": "Loose knitting pattern",
+      "lead": "For the bottom layer, zai uses wool and silk — a combination that creates the perfect climate for your body.",
+      "body": [
+        "Merino wool is characterised by excellent heat retention; silk ensures a pleasant temperature. The sophisticated yarn blend and loose knitting pattern make the baselayer extremely light.",
+        "The result of a collaboration between the traditional Swiss luxury brand Zimmerli and zai. Each piece is handmade and unique."
+      ],
+      "specs": [
+        {
+          "k": "composition",
+          "v": "70% merino wool · 30% silk"
+        },
+        {
+          "k": "cut",
+          "v": "Short sleeve, round neck · men"
+        },
+        {
+          "k": "made with",
+          "v": "Zimmerli of Switzerland"
+        },
+        {
+          "k": "finish",
+          "v": "Handmade, each piece unique"
+        }
+      ],
+      "strip": [
+        "composition",
+        "cut",
+        "made with"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "70% wool / 30% silk, single jersey. Merino warmth.",
+        "terrain": "short sleeve · men",
+        "tone": "ivory",
+        "isNew": true
+      }
+    },
+    {
+      "slug": "zimmerli-men-ls-round",
+      "name": "zai by Zimmerli — Men LS Round",
+      "grp": "apparel",
+      "status": "live",
+      "position": 7,
+      "family": "base",
+      "priceChf": 229,
+      "tagline": "Close to the body",
+      "imageUrl": "/assets/apparel-zimmerli-men-ls-round.jpg",
+      "surface": "70% merino wool, 30% silk",
+      "core": "Loose knitting pattern",
+      "lead": "For the bottom layer, zai uses wool and silk — a combination that creates the perfect climate for your body.",
+      "body": [
+        "Merino wool is characterised by excellent heat retention; silk ensures a pleasant temperature. The sophisticated yarn blend and loose knitting pattern make the baselayer extremely light.",
+        "The result of a collaboration between the traditional Swiss luxury brand Zimmerli and zai. Each piece is handmade and unique."
+      ],
+      "specs": [
+        {
+          "k": "composition",
+          "v": "70% merino wool · 30% silk"
+        },
+        {
+          "k": "cut",
+          "v": "Long sleeve, round neck · men"
+        },
+        {
+          "k": "made with",
+          "v": "Zimmerli of Switzerland"
+        },
+        {
+          "k": "finish",
+          "v": "Handmade, each piece unique"
+        }
+      ],
+      "strip": [
+        "composition",
+        "cut",
+        "made with"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "70% wool / 30% silk, single jersey. Merino warmth.",
+        "terrain": "long sleeve · men",
+        "tone": "ivory"
+      }
+    },
+    {
+      "slug": "zimmerli-ladies-ss-round",
+      "name": "zai by Zimmerli — Ladies SS Round",
+      "grp": "apparel",
+      "status": "live",
+      "position": 8,
+      "family": "base",
+      "priceChf": 199,
+      "tagline": "Close to the body",
+      "imageUrl": "/assets/apparel-zimmerli-ladies-ss-round.jpg",
+      "surface": "70% merino wool, 30% silk",
+      "core": "Loose knitting pattern",
+      "lead": "For the bottom layer, zai uses wool and silk — a combination that creates the perfect climate for your body.",
+      "body": [
+        "Merino wool is characterised by excellent heat retention; silk ensures a pleasant temperature. The sophisticated yarn blend and loose knitting pattern make the baselayer extremely light.",
+        "The result of a collaboration between the traditional Swiss luxury brand Zimmerli and zai. Each piece is handmade and unique."
+      ],
+      "specs": [
+        {
+          "k": "composition",
+          "v": "70% merino wool · 30% silk"
+        },
+        {
+          "k": "cut",
+          "v": "Short sleeve, round neck · women"
+        },
+        {
+          "k": "made with",
+          "v": "Zimmerli of Switzerland"
+        },
+        {
+          "k": "finish",
+          "v": "Handmade, each piece unique"
+        }
+      ],
+      "strip": [
+        "composition",
+        "cut",
+        "made with"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "70% wool / 30% silk, single jersey. Merino warmth.",
+        "terrain": "short sleeve · women",
+        "tone": "ivory"
+      }
+    },
+    {
+      "slug": "zimmerli-men-ss-vneck",
+      "name": "zai by Zimmerli — Men SS V-neck",
+      "grp": "apparel",
+      "status": "live",
+      "position": 9,
+      "family": "base",
+      "priceChf": 249,
+      "tagline": "Close to the body",
+      "imageUrl": "/assets/apparel-zimmerli-men-ss-vneck.jpg",
+      "surface": "70% merino wool, 30% silk",
+      "core": "Loose knitting pattern",
+      "lead": "For the bottom layer, zai uses wool and silk — a combination that creates the perfect climate for your body.",
+      "body": [
+        "Merino wool is characterised by excellent heat retention; silk ensures a pleasant temperature. The sophisticated yarn blend and loose knitting pattern make the baselayer extremely light.",
+        "The result of a collaboration between the traditional Swiss luxury brand Zimmerli and zai. Each piece is handmade and unique."
+      ],
+      "specs": [
+        {
+          "k": "composition",
+          "v": "70% merino wool · 30% silk"
+        },
+        {
+          "k": "cut",
+          "v": "Short sleeve, V-neck · men"
+        },
+        {
+          "k": "made with",
+          "v": "Zimmerli of Switzerland"
+        },
+        {
+          "k": "finish",
+          "v": "Handmade, each piece unique"
+        }
+      ],
+      "strip": [
+        "composition",
+        "cut",
+        "made with"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "70% wool / 30% silk, single jersey. Merino warmth.",
+        "terrain": "short sleeve · men",
+        "tone": "dark",
+        "isNew": true
+      }
+    },
+    {
+      "slug": "zimmerli-ladies-ls-round",
+      "name": "zai by Zimmerli — Ladies LS Round",
+      "grp": "apparel",
+      "status": "live",
+      "position": 10,
+      "family": "base",
+      "priceChf": 229,
+      "tagline": "Close to the body",
+      "imageUrl": "/assets/apparel-zimmerli-ladies-ls-round.jpg",
+      "surface": "70% merino wool, 30% silk",
+      "core": "Loose knitting pattern",
+      "lead": "For the bottom layer, zai uses wool and silk — a combination that creates the perfect climate for your body.",
+      "body": [
+        "Merino wool is characterised by excellent heat retention; silk ensures a pleasant temperature. The sophisticated yarn blend and loose knitting pattern make the baselayer extremely light.",
+        "The result of a collaboration between the traditional Swiss luxury brand Zimmerli and zai. Each piece is handmade and unique."
+      ],
+      "specs": [
+        {
+          "k": "composition",
+          "v": "70% merino wool · 30% silk"
+        },
+        {
+          "k": "cut",
+          "v": "Long sleeve, round neck · women"
+        },
+        {
+          "k": "made with",
+          "v": "Zimmerli of Switzerland"
+        },
+        {
+          "k": "finish",
+          "v": "Handmade, each piece unique"
+        }
+      ],
+      "strip": [
+        "composition",
+        "cut",
+        "made with"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "70% wool / 30% silk, single jersey. Merino warmth.",
+        "terrain": "long sleeve · women",
+        "tone": "ivory"
+      }
+    },
+    {
+      "slug": "ski-jacket",
+      "name": "zai Ski Jacket",
+      "grp": "apparel",
+      "status": "soon",
+      "position": 11,
+      "family": "outer",
+      "priceChf": 0,
+      "tagline": "light beige · navy blue",
+      "imageUrl": "/assets/apparel-ski-suit-men.jpg",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "light beige · navy blue",
+        "terrain": "from mid October",
+        "tone": "ivory"
+      }
+    },
+    {
+      "slug": "ski-pant",
+      "name": "zai Ski Pant",
+      "grp": "apparel",
+      "status": "soon",
+      "position": 12,
+      "family": "outer",
+      "priceChf": 0,
+      "tagline": "light beige · navy blue",
+      "imageUrl": "/assets/apparel-ski-suit-men.jpg",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "light beige · navy blue",
+        "terrain": "from mid October",
+        "tone": "dark"
+      }
+    },
+    {
+      "slug": "helmet",
+      "name": "zai Helmet by KASK",
+      "grp": "acc",
+      "status": "live",
+      "position": 1,
+      "family": "safety",
+      "priceChf": 650,
+      "tagline": "Safety and elegance combined",
+      "imageUrl": "/assets/acc-helmet-kask.png",
+      "surface": "Matt shell",
+      "core": "Photochromic double-lens visor",
+      "lead": "Developed in collaboration with the Italian manufacturer KASK.",
+      "body": [
+        "The double-lens visor is OTG-compatible — Over the Glass — and therefore suitable for spectacle wearers. An integrated active ventilation system lets the cooling airflow be adapted to the wearer's needs.",
+        "Inner padding and ear flaps are made from an odour-neutral natural fibre developed with REDA, an Italian market leader in merino wool production. It is highly breathable, washable, and guarantees incomparable comfort."
+      ],
+      "specs": [
+        {
+          "k": "visor",
+          "v": "Photochromic, adapts to ambient light"
+        },
+        {
+          "k": "light transmission",
+          "v": "VLT 31% – 24%"
+        },
+        {
+          "k": "light absorption",
+          "v": "76% – 69%"
+        },
+        {
+          "k": "protection level",
+          "v": "S2"
+        },
+        {
+          "k": "padding",
+          "v": "Odour-neutral merino fibre, developed with REDA"
+        },
+        {
+          "k": "fit",
+          "v": "Unisex · 51–63 cm"
+        },
+        {
+          "k": "made with",
+          "v": "KASK (IT)"
+        }
+      ],
+      "strip": [
+        "protection level",
+        "fit",
+        "made with"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "Other visor colours and protection classes are optionally available.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "img": "/assets/keyed/acc-helmet-kask.png",
+        "kicker": "Matt shell, double-lens photochromic visor, OTG fit — co-designed with KASK in Italy.",
+        "terrain": "unisex · 51 – 63 cm",
+        "tone": "dark",
+        "isNew": true
+      }
+    },
+    {
+      "slug": "goggles",
+      "name": "zai Goggles by KOO",
+      "grp": "acc",
+      "status": "live",
+      "position": 2,
+      "family": "safety",
+      "priceChf": 260,
+      "tagline": "Quick change for a good view",
+      "imageUrl": "/assets/acc-goggles-koo.jpg",
+      "surface": "Toric Iridium Mirror lens",
+      "core": "Zeiss optics",
+      "lead": "Optimum vision in all conditions, thanks to a Zeiss lens and a sliding system with locking mechanism for quick lens changes.",
+      "body": [
+        "The pressure-reducing design, three-layer foam and silicone strap make the goggles extremely comfortable to wear, and the ventilation system keeps vision clear and fog-free.",
+        "The toric Iridium Mirror lens carries protection level S3 — 100% UV protection, glacier-compatible. An additional bad-weather lens with protection level S1 is included."
+      ],
+      "specs": [
+        {
+          "k": "optics",
+          "v": "Zeiss lens, toric Iridium Mirror"
+        },
+        {
+          "k": "protection level",
+          "v": "S3 · 100% UV, glacier-compatible"
+        },
+        {
+          "k": "second lens",
+          "v": "Bad-weather lens, S1, included"
+        },
+        {
+          "k": "lens change",
+          "v": "Sliding system with locking mechanism"
+        },
+        {
+          "k": "comfort",
+          "v": "3-layer foam, silicone strap"
+        },
+        {
+          "k": "made with",
+          "v": "KOO (IT)"
+        }
+      ],
+      "strip": [
+        "optics",
+        "protection level",
+        "made with"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "The bad-weather lens is included in the box.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "img": "/assets/keyed/acc-goggles-koo.png",
+        "kicker": "Zeiss optics for optimal vision, with an easy lens-exchange system.",
+        "terrain": "S3 + S1 lens included",
+        "tone": "ivory"
+      }
+    },
+    {
+      "slug": "beanie",
+      "name": "zai Beanie Corvatsch",
+      "grp": "acc",
+      "status": "live",
+      "position": 3,
+      "family": "casual",
+      "priceChf": 95,
+      "tagline": "The home mountain, knitted",
+      "imageUrl": "/assets/acc-beanie-corvatsch.jpg",
+      "surface": "Knitted cotton",
+      "core": "Corvatsch topography pattern",
+      "lead": "Knitted in Switzerland, patterned after the topography of Corvatsch.",
+      "body": [
+        "The Corvatsch in the Engadin is zai's home mountain. Its contour lines are knitted into the band of the beanie.",
+        "Knitted in Switzerland by Herr Urs in Turgi."
+      ],
+      "specs": [
+        {
+          "k": "pattern",
+          "v": "Corvatsch topography"
+        },
+        {
+          "k": "knitted by",
+          "v": "Herr Urs, Turgi (CH)"
+        }
+      ],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "The zai Experience Card is included with purchases from CHF 500.",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "img": "/assets/keyed/acc-beanie-corvatsch.png",
+        "kicker": "Knitted in Switzerland by Herr Urs in Turgi.",
+        "terrain": "Corvatsch topography knit",
+        "tone": "ochre"
+      }
+    },
+    {
+      "slug": "pole-carbon",
+      "name": "zai Carbon",
+      "grp": "acc",
+      "status": "live",
+      "position": 4,
+      "family": "tools",
+      "priceChf": 260,
+      "tagline": "Travelin' light",
+      "imageUrl": "/assets/acc-pole-carbon.png",
+      "surface": "100% carbon",
+      "core": "Ergonomic leather grip",
+      "lead": "The fixed-length carbon pole — part of the zai package, and available on its own.",
+      "body": [
+        "zai poles are made of 100% carbon, which makes them robust and hard-wearing despite their low weight. Each pole carries an ergonomic leather grip.",
+        "They are part of the zai package — skis, bindings, poles, ski fix, ski bag and a two-year warranty and insurance — and are also available individually."
+      ],
+      "specs": [
+        {
+          "k": "material",
+          "v": "100% carbon"
+        },
+        {
+          "k": "grip",
+          "v": "Ergonomic leather"
+        },
+        {
+          "k": "lengths",
+          "v": "Eight lengths, 105–140 cm"
+        }
+      ],
+      "strip": [
+        "material",
+        "grip",
+        "lengths"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "Included in the zai package with the Blade, Wood and Stone slate and marble models.",
+      "note": "",
+      "source": "zai collection 2025/26",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "img": "/assets/keyed/acc-pole-carbon.png",
+        "kicker": "100% carbon, with an ergonomic leather grip.",
+        "terrain": "fixed length · piste",
+        "tone": "ivory"
+      }
+    },
+    {
+      "slug": "pole-teleskop",
+      "name": "zai Carbon Teleskop",
+      "grp": "acc",
+      "status": "live",
+      "position": 5,
+      "family": "tools",
+      "priceChf": 260,
+      "tagline": "Travelin' light",
+      "imageUrl": "/assets/acc-pole-teleskop.png",
+      "surface": "100% carbon",
+      "core": "Ergonomic leather grip",
+      "lead": "The zai carbon pole, in the Teleskop version.",
+      "body": [
+        "zai poles are made of 100% carbon, which makes them robust and hard-wearing despite their low weight. Each pole carries an ergonomic leather grip.",
+        "They are part of the zai package — skis, bindings, poles, ski fix, ski bag and a two-year warranty and insurance — and are also available individually."
+      ],
+      "specs": [
+        {
+          "k": "material",
+          "v": "100% carbon"
+        },
+        {
+          "k": "grip",
+          "v": "Ergonomic leather"
+        },
+        {
+          "k": "lengths",
+          "v": "Eight lengths, 105–140 cm"
+        }
+      ],
+      "strip": [
+        "material",
+        "grip",
+        "lengths"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "Included in the zai package with the Blade, Wood and Stone slate and marble models.",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "img": "/assets/keyed/acc-pole-teleskop.png",
+        "kicker": "100% carbon, with an ergonomic leather grip.",
+        "terrain": "adjustable · all-mountain",
+        "tone": "ochre"
+      }
+    },
+    {
+      "slug": "pole-turas",
+      "name": "zai Carbon Turas",
+      "grp": "acc",
+      "status": "live",
+      "position": 6,
+      "family": "tools",
+      "priceChf": 260,
+      "tagline": "Travelin' light",
+      "imageUrl": "/assets/acc-pole-turas.png",
+      "surface": "100% carbon",
+      "core": "Ergonomic leather grip",
+      "lead": "The zai carbon pole, in the Turas version.",
+      "body": [
+        "zai poles are made of 100% carbon, which makes them robust and hard-wearing despite their low weight. Each pole carries an ergonomic leather grip.",
+        "They are part of the zai package — skis, bindings, poles, ski fix, ski bag and a two-year warranty and insurance — and are also available individually."
+      ],
+      "specs": [
+        {
+          "k": "material",
+          "v": "100% carbon"
+        },
+        {
+          "k": "grip",
+          "v": "Ergonomic leather"
+        },
+        {
+          "k": "lengths",
+          "v": "Eight lengths, 105–140 cm"
+        }
+      ],
+      "strip": [
+        "material",
+        "grip",
+        "lengths"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "Included in the zai package with the Blade, Wood and Stone slate and marble models.",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "img": "/assets/keyed/acc-pole-turas.png",
+        "kicker": "100% carbon, with an ergonomic leather grip.",
+        "terrain": "alpine touring",
+        "tone": "dark"
+      }
+    },
+    {
+      "slug": "pole-freeride",
+      "name": "zai Carbon Freeride",
+      "grp": "acc",
+      "status": "live",
+      "position": 7,
+      "family": "tools",
+      "priceChf": 260,
+      "tagline": "Travelin' light",
+      "imageUrl": "/assets/acc-pole-freeride.png",
+      "surface": "100% carbon",
+      "core": "Ergonomic leather grip",
+      "lead": "The zai carbon pole, in the Freeride version.",
+      "body": [
+        "zai poles are made of 100% carbon, which makes them robust and hard-wearing despite their low weight. Each pole carries an ergonomic leather grip.",
+        "They are part of the zai package — skis, bindings, poles, ski fix, ski bag and a two-year warranty and insurance — and are also available individually."
+      ],
+      "specs": [
+        {
+          "k": "material",
+          "v": "100% carbon"
+        },
+        {
+          "k": "grip",
+          "v": "Ergonomic leather"
+        },
+        {
+          "k": "lengths",
+          "v": "Eight lengths, 105–140 cm"
+        }
+      ],
+      "strip": [
+        "material",
+        "grip",
+        "lengths"
+      ],
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "Included in the zai package with the Blade, Wood and Stone slate and marble models.",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "img": "/assets/keyed/acc-pole-freeride.png",
+        "kicker": "100% carbon, with an ergonomic leather grip.",
+        "terrain": "freeride · powder basket",
+        "tone": "ivory"
+      }
+    },
+    {
+      "slug": "lip-balm",
+      "name": "zai Lip Balm",
+      "grp": "acc",
+      "status": "live",
+      "position": 8,
+      "family": "care",
+      "priceChf": 15,
+      "tagline": "Engadine craft",
+      "imageUrl": "/assets/acc-lip-balm.png",
+      "surface": "Engadine family recipe",
+      "core": "zai tin",
+      "lead": "An age-old Engadine family recipe, in a zai tin.",
+      "body": [
+        "Small enough for a jacket pocket, made for the hours between the first lift and the last run."
+      ],
+      "specs": [
+        {
+          "k": "format",
+          "v": "Tin"
+        }
+      ],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "img": "/assets/keyed/acc-lip-balm.png",
+        "kicker": "An age-old Engadine family recipe in a zai tin.",
+        "terrain": "Engadine craft · 15 ml",
+        "tone": "ochre"
+      }
+    },
+    {
+      "slug": "helmet-visor",
+      "name": "zai Helmet with Visor",
+      "grp": "acc",
+      "status": "soon",
+      "position": 9,
+      "family": "head",
+      "priceChf": 0,
+      "tagline": "by KASK · black",
+      "imageUrl": "/assets/keyed/acc-helmet-kask.png",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "by KASK · black",
+        "terrain": "from mid October",
+        "tone": "dark"
+      }
+    },
+    {
+      "slug": "helmet-no-visor",
+      "name": "zai Helmet without Visor",
+      "grp": "acc",
+      "status": "soon",
+      "position": 10,
+      "family": "head",
+      "priceChf": 0,
+      "tagline": "by KASK · black",
+      "imageUrl": "/assets/keyed/acc-helmet-kask.png",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "by KASK · black",
+        "terrain": "from mid October",
+        "tone": "dark"
+      }
+    },
+    {
+      "slug": "goggles-new",
+      "name": "zai Ski Goggles",
+      "grp": "acc",
+      "status": "soon",
+      "position": 11,
+      "family": "head",
+      "priceChf": 0,
+      "tagline": "by KOO · new model",
+      "imageUrl": "/assets/keyed/acc-goggles-koo.png",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "by KOO · new model",
+        "terrain": "from mid October",
+        "tone": "glacier"
+      }
+    },
+    {
+      "slug": "carbon-teleskop-new",
+      "name": "zai Carbon Teleskop",
+      "grp": "acc",
+      "status": "soon",
+      "position": 12,
+      "family": "poles",
+      "priceChf": 0,
+      "tagline": "new version",
+      "imageUrl": "/assets/keyed/acc-pole-teleskop.png",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "new version",
+        "terrain": "from mid October",
+        "tone": "ivory"
+      }
+    },
+    {
+      "slug": "carbon-freeride-new",
+      "name": "zai Carbon Freeride",
+      "grp": "acc",
+      "status": "soon",
+      "position": 13,
+      "family": "poles",
+      "priceChf": 0,
+      "tagline": "new for 2026/27",
+      "imageUrl": "/assets/keyed/acc-pole-freeride.png",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "new for 2026/27",
+        "terrain": "from mid October",
+        "tone": "dark"
+      }
+    },
+    {
+      "slug": "beanie-bernina",
+      "name": "zai Beanie Bernina",
+      "grp": "acc",
+      "status": "soon",
+      "position": 14,
+      "family": "head",
+      "priceChf": 0,
+      "tagline": "knitted in Switzerland",
+      "imageUrl": "/assets/keyed/acc-beanie-corvatsch.png",
+      "surface": "",
+      "core": "",
+      "lead": "",
+      "body": [],
+      "specs": [],
+      "strip": null,
+      "extra": [],
+      "techTable": null,
+      "binding": "",
+      "pack": "",
+      "note": "",
+      "source": "",
+      "sizes": [],
+      "colours": [],
+      "card": {
+        "kicker": "knitted in Switzerland",
+        "terrain": "from mid October",
+        "tone": "ochre"
+      }
+    }
+  ],
+  "events": [
+    {
+      "title": "zai Ski Test Days in Courchevel",
+      "tag": "test-days",
+      "location": "Courchevel, France",
+      "date": "2026-10-21T12:00:00Z",
+      "description": "",
+      "imageUrl": "/assets/alps-peak.jpg",
+      "tier": "all",
+      "maxAttendees": 0
+    },
+    {
+      "title": "zai Ski Experience Days in Samnaun",
+      "tag": "community",
+      "location": "Samnaun, Switzerland",
+      "date": "2026-12-07T12:00:00Z",
+      "description": "zai presents its new designs featuring innovative material combinations and creative construction concepts. Together, we will spend the day searching for our own individual lines on the mountain — playfully in the snow, like jackdaws in the sky.\n\n07.–10.12.2026 · Hotel Chasa Montana*****",
+      "imageUrl": "/assets/quiz-corvatsch.jpg",
+      "tier": "all",
+      "maxAttendees": 0
+    },
+    {
+      "title": "zai Ski Test Days in Špindlerův Mlýn",
+      "tag": "test-days",
+      "location": "Špindlerův Mlýn, Czech Republic",
+      "date": "2026-12-30T12:00:00Z",
+      "description": "",
+      "imageUrl": "/assets/exp-carve.jpg",
+      "tier": "all",
+      "maxAttendees": 0
+    }
+  ],
+  "stories": [
+    {
+      "slug": "three-questions-for-christian-seiler",
+      "title": "Three Questions for Christian Seiler",
+      "category": "insights",
+      "description": "On time, silence, and the next pair — a conversation in the zai Lab with one of the team's longest-standing voices. Christian sits on the long ash table, rolls a strip of titanal between his fingers, and reminds us why patience is a material like any other.",
+      "thumbnailUrl": "/assets/seiler-benedikt-lab.jpg",
+      "publishedAt": "2025-11-20T09:00:00Z",
+      "featured": true,
+      "body": [
+        "On time, silence, and the next pair — a conversation in the zai Lab with one of the team's longest-standing voices. Christian sits on the long ash table, rolls a strip of titanal between his fingers, and reminds us why patience is a material like any other."
+      ]
+    },
+    {
+      "slug": "cellulose-instead-of-carbon-a-new-era-in-ski-design",
+      "title": "Cellulose instead of carbon: a new era in ski design",
+      "category": "material",
+      "description": "The lab in Spreitenbach tests a plant-based replacement for one of skiing's most reliable composites.",
+      "thumbnailUrl": "/assets/journal-cellulose.jpg",
+      "publishedAt": "2025-09-04T09:00:00Z",
+      "featured": false,
+      "body": [
+        "The lab in Spreitenbach tests a plant-based replacement for one of skiing's most reliable composites."
+      ]
+    },
+    {
+      "slug": "zai-a-pioneer-for-20-years",
+      "title": "zai — a pioneer for 20 years",
+      "category": "anniversary",
+      "description": "Two decades, one philosophy. A short look back at where we started and what stayed the same.",
+      "thumbnailUrl": "/assets/journal-20-years.jpg",
+      "publishedAt": "2025-08-12T09:00:00Z",
+      "featured": false,
+      "body": [
+        "Two decades, one philosophy. A short look back at where we started and what stayed the same."
+      ]
+    },
+    {
+      "slug": "a-ski-from-marble-part-2",
+      "title": "A Ski from Marble (Part 2)",
+      "category": "craft",
+      "description": "Bonding a slab of stone to a moving object. The press, the press, and the press again.",
+      "thumbnailUrl": "/assets/journal-marble-2.jpg",
+      "publishedAt": "2025-06-18T09:00:00Z",
+      "featured": false,
+      "body": [
+        "Bonding a slab of stone to a moving object. The press, the press, and the press again."
+      ]
+    },
+    {
+      "slug": "the-natural-power-of-wool",
+      "title": "The natural power of wool",
+      "category": "apparel",
+      "description": "Loro Piana, Zimmerli, Polychromlab — three houses, one idea. Why we keep returning to the fibre.",
+      "thumbnailUrl": "/assets/journal-wool.jpg",
+      "publishedAt": "2025-05-02T09:00:00Z",
+      "featured": false,
+      "body": [
+        "Loro Piana, Zimmerli, Polychromlab — three houses, one idea. Why we keep returning to the fibre."
+      ]
+    },
+    {
+      "slug": "living-the-zai-ski-culture-together",
+      "title": "Living the zai ski culture together",
+      "category": "community",
+      "description": "Notes from a season of zai owners' weekends — Corvatsch, Disentis, Andermatt.",
+      "thumbnailUrl": "",
+      "publishedAt": "2025-03-21T09:00:00Z",
+      "featured": false,
+      "body": [
+        "Notes from a season of zai owners' weekends — Corvatsch, Disentis, Andermatt."
+      ]
+    },
+    {
+      "slug": "a-ski-from-marble-part-1",
+      "title": "A Ski from Marble (Part 1)",
+      "category": "craft",
+      "description": "How a quarried block of Carrara becomes a chord. Beginning the most stubborn ski we make.",
+      "thumbnailUrl": "",
+      "publishedAt": "2025-02-14T09:00:00Z",
+      "featured": false,
+      "body": [
+        "How a quarried block of Carrara becomes a chord. Beginning the most stubborn ski we make."
+      ]
+    },
+    {
+      "slug": "how-do-you-create-a-hint-of-nothing",
+      "title": "How do you create a hint of nothing?",
+      "category": "design",
+      "description": "Negative space, the absent edge, and the quiet line. A short essay on subtraction.",
+      "thumbnailUrl": "",
+      "publishedAt": "2025-01-09T09:00:00Z",
+      "featured": false,
+      "body": [
+        "Negative space, the absent edge, and the quiet line. A short essay on subtraction."
+      ]
+    },
+    {
+      "slug": "the-search-for-the-perfect-ski",
+      "title": "The search for the perfect ski",
+      "category": "essay",
+      "description": "A ski cannot be perfect. The search is the point. Twenty-two years of trying not to arrive.",
+      "thumbnailUrl": "",
+      "publishedAt": "2024-12-02T09:00:00Z",
+      "featured": false,
+      "body": [
+        "A ski cannot be perfect. The search is the point. Twenty-two years of trying not to arrive."
+      ]
+    }
+  ]
+}

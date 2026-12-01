@@ -23,6 +23,7 @@
     "build": "cd apps/frontend && pnpm exec vite build",
     "start": "node server.js",
     "test": "vitest run",
+    "seed:shop": "node scripts/seed-shop.mjs",
     "main:dev": "pnpm --filter zai-main dev",
     "main:build": "pnpm --filter zai-main build",
     "main:test": "pnpm --filter zai-main test",
