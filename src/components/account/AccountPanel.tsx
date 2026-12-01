@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { AccountState } from './AccountButton'
+import type { AccountState, Member } from './AccountProvider'
 import './account.css'
-
-export type Member = { name: string; email: string; points: number | null; tier: string | null }
 
 const clubUrl = process.env.NEXT_PUBLIC_CLUB_URL || 'https://zai.onchainlabs.ch'
 const companyId = process.env.NEXT_PUBLIC_WALLETTWO_COMPANY_ID || 'p7IH5cVirHbWy1a0hPxeKro5j9bRSJtt'

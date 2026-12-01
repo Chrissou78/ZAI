@@ -1,8 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Metadata } from 'next'
 import BackToTop from '@/components/site/BackToTop'
-import Footer from '@/components/site/Footer'
-import Nav from '@/components/site/Nav'
 import Placeholder from '@/components/site/Placeholder'
 import Reveal from '@/components/site/Reveal'
 import '@/styles/pages/story.css'
@@ -127,11 +125,9 @@ export default function JournalPage() {
   return (
     <div className="jp">
       <Reveal />
-      <Nav />
       <JpHero />
       <Featured />
       <Archive />
-      <Footer />
       <BackToTop />
     </div>
   )

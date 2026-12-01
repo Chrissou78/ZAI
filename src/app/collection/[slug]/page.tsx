@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import BackToTop from '@/components/site/BackToTop'
-import Footer from '@/components/site/Footer'
-import Nav from '@/components/site/Nav'
 import Reveal from '@/components/site/Reveal'
 import ProductView from '@/components/product/ProductView'
 import { getProduct, getProducts, type Product } from '@/lib/catalog'
@@ -40,9 +38,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   return (
     <div className="pd">
       <Reveal />
-      <Nav />
       <ProductView p={p} related={relatedTo(p)} />
-      <Footer />
       <BackToTop />
     </div>
   )

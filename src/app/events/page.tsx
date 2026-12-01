@@ -3,9 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Upcoming from '@/components/events/Upcoming'
 import BackToTop from '@/components/site/BackToTop'
-import Footer from '@/components/site/Footer'
 import Magnetic from '@/components/site/Magnetic'
-import Nav from '@/components/site/Nav'
 import Reveal from '@/components/site/Reveal'
 import '@/styles/pages/events.css'
 
@@ -75,12 +73,10 @@ export default function EventsPage() {
   return (
     <div className="events">
       <Reveal />
-      <Nav />
       <EventsHero />
       <Upcoming />
       <Past />
       <EventsCta />
-      <Footer />
       <BackToTop />
     </div>
   )

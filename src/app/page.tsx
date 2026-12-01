@@ -4,9 +4,7 @@ import Hero from '@/components/home/Hero'
 import Philosophy from '@/components/home/Philosophy'
 import Quiz from '@/components/quiz/Quiz'
 import BackToTop from '@/components/site/BackToTop'
-import Footer from '@/components/site/Footer'
 import Magnetic from '@/components/site/Magnetic'
-import Nav from '@/components/site/Nav'
 import Reveal from '@/components/site/Reveal'
 import '@/styles/pages/home.css'
 
@@ -236,7 +234,6 @@ export default function Home() {
   return (
     <div className="home">
       <Reveal />
-      <Nav />
       <Hero />
       <TickerBand />
       <Collections />
@@ -251,7 +248,6 @@ export default function Home() {
       <StatsSection />
       <Journal />
       <Experience />
-      <Footer />
       <BackToTop />
     </div>
   )

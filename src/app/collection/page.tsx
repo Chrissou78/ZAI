@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
 import BackToTop from '@/components/site/BackToTop'
-import Footer from '@/components/site/Footer'
-import Nav from '@/components/site/Nav'
 import Reveal from '@/components/site/Reveal'
 import Quiz from '@/components/quiz/Quiz'
 import ProductGrid from '@/components/shop/ProductGrid'
@@ -46,7 +44,6 @@ export default function CollectionPage() {
   return (
     <div className="shop">
       <Reveal />
-      <Nav />
       <ShopTop />
 
       {SECTIONS.map((s) => {
@@ -72,7 +69,6 @@ export default function CollectionPage() {
       })}
 
       <Quiz />
-      <Footer />
       <BackToTop />
     </div>
   )
