@@ -1720,7 +1720,6 @@
         "archived": "Archived"
       },
       "list": {
-        "count": "{{count}} products",
         "filter": "Filter by status",
         "all": "All",
         "new": "New product",
@@ -1729,13 +1728,17 @@
         "empty": "No products yet.",
         "groupEmpty": "Nothing in this group for this filter.",
         "drag": "Drag to reorder within the group",
-        "variantsCount": "{{count}} variants",
         "inStock": "in stock",
-        "lowTitle": "{{count}} variants have 2 or fewer left",
         "low": "Low · {{count}}",
         "hint": "Changes appear on the main site within moments. Drag a product by its handle to change the order inside its group.",
         "reorderFailed": "The new order could not be saved, so the old one is back.",
-        "reloadFailed": "The new order is saved, but the list could not be refreshed. Reload the page to see the latest."
+        "reloadFailed": "The new order is saved, but the list could not be refreshed. Reload the page to see the latest.",
+        "count_one": "{{count}} product",
+        "count_other": "{{count}} products",
+        "variantsCount_one": "{{count}} variant",
+        "variantsCount_other": "{{count}} variants",
+        "lowTitle_one": "{{count}} variant has 2 or fewer left",
+        "lowTitle_other": "{{count}} variants have 2 or fewer left"
       },
       "stock": {
         "title": "Adjust stock",
@@ -1856,10 +1859,10 @@
         "slugTaken": "Another story already uses this slug.",
         "slugNeeded": "A story needs a slug before it can appear on the main site.",
         "body": "Main-site text",
-        "bodyHint": "Separate paragraphs with a blank line."
+        "bodyHint": "Separate paragraphs with a blank line.",
+        "exclusiveWarning": "This story is members-only but also shown on the main site: its title, text and image become public there. The media link stays in the club."
       },
       "events": {
-        "count": "{{count}} events, {{shown}} shown on the main site",
         "new": "New event",
         "loadFailed": "The events could not be loaded.",
         "empty": "No events yet.",
@@ -1880,7 +1883,10 @@
           "maxAttendees": "Max attendees (0 = no limit)",
           "description": "Description",
           "image": "Image address"
-        }
+        },
+        "descriptionHelp": "The first paragraph is the text on the event card; later paragraphs (after a blank line) form the small detail line below it.",
+        "count_one": "{{count}} event, {{shown}} shown on the main site",
+        "count_other": "{{count}} events, {{shown}} shown on the main site"
       }
     }
   },

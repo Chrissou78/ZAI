@@ -3,7 +3,7 @@
 import Link from 'next/link'
 
 /** Shown when a page could not load its data (e.g. the shop API is unreachable and nothing is cached yet). */
-export default function Error() {
+export default function PageLoadError() {
   return (
     <main style={{ padding: '160px 0 120px', minHeight: '70vh' }}>
       <div className="container">

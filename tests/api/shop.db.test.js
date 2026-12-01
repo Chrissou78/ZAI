@@ -285,17 +285,23 @@ describe.skipIf(!url)('shop data layer (database)', () => {
     const ins = (id, slug, over = {}) => getPool().query(
       `INSERT INTO media_stories (id, title, media_type, category, description, media_url, thumbnail_url,
          duration, exclusive, published_at, featured, active, show_on_main, slug, body)
-       VALUES ($1, $2, 'article', 'editorial', 'desc', '', '/t.png', '', false, $3, false, $4, $5, $6, $7)`,
+       VALUES ($1, $2, 'article', 'editorial', 'desc', $8, '/t.png', '', $9, $3, false, $4, $5, $6, $7)`,
       [`shoptest-${id}`, `S ${id}`, over.at || '2026-11-01T00:00:00Z', over.active ?? true,
-        over.show ?? true, slug, JSON.stringify(['para'])]);
+        over.show ?? true, slug, JSON.stringify(['para']), `https://media.example/${id}.mp4`,
+        over.exclusive ?? false]);
     await ins('old', 'old-story', { at: '2026-01-01T00:00:00Z' });
     await ins('new', 'new-story');
     await ins('off', 'off-story', { show: false });
     await ins('inactive', 'inactive-story', { active: false });
     await ins('noslug', null);
+    await ins('members', 'members-story', { at: '2025-06-01T00:00:00Z', exclusive: true });
     const list = await listMainStories(getPool());
-    expect(list.map(s => s.slug)).toEqual(['new-story', 'old-story']);
-    expect(list[0]).toMatchObject({ title: 'S new', thumbnailUrl: '/t.png', category: 'editorial' });
+    expect(list.map(s => s.slug)).toEqual(['new-story', 'old-story', 'members-story']);
+    expect(list[0]).toMatchObject({ title: 'S new', thumbnailUrl: '/t.png', category: 'editorial', mediaUrl: 'https://media.example/new.mp4' });
+    // An exclusive story is listed, but its media link stays with the club.
+    expect(list[2]).not.toHaveProperty('mediaUrl');
+    expect(list[2]).not.toHaveProperty('exclusive');
+    expect(await getMainStory(getPool(), 'members-story')).not.toHaveProperty('mediaUrl');
     const one = await getMainStory(getPool(), 'new-story');
     expect(one).toMatchObject({ slug: 'new-story', body: ['para'], title: 'S new' });
     expect(await getMainStory(getPool(), 'off-story')).toBeNull();

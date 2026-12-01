@@ -145,6 +145,15 @@ describe('catalogue (from the API)', () => {
     await expect(getProduct('titan')).rejects.toThrow(/500/)
   })
 
+  it('treats a 404 on a list as an error (wrong API), but a 404 on a detail as not found', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"success":false,"error":"not_found"}', { status: 404 })))
+    await expect(getProducts()).rejects.toThrow(/404/)
+    await expect(getStories()).rejects.toThrow(/404/)
+    await expect(getEvents()).rejects.toThrow(/404/)
+    expect(await getProduct('titan')).toBeUndefined()
+    expect(await getStory('a-story')).toBeUndefined()
+  })
+
   it('throws when ZAI_API_URL is not set', async () => {
     delete process.env.ZAI_API_URL
     await expect(getProducts()).rejects.toThrow(/ZAI_API_URL/)

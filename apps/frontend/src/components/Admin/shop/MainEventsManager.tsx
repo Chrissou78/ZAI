@@ -136,7 +136,8 @@ export default function MainEventsManager() {
                 <input className="sa-in" inputMode="numeric" value={draft.max_attendees} onChange={e => set({ max_attendees: e.target.value })} /></label>
             </div>
             <label className="sa-field"><span className="sa-l">{t('adminStore.mainSite.events.fields.description')}</span>
-              <textarea className="sa-in sa-ta" value={draft.description} maxLength={5000} onChange={e => set({ description: e.target.value })} /></label>
+              <textarea className="sa-in sa-ta" value={draft.description} maxLength={5000} aria-describedby="sa-event-desc-help" onChange={e => set({ description: e.target.value })} />
+              <span id="sa-event-desc-help" className="sa-dim" style={{ display: 'block', fontSize: 11, marginTop: 6 }}>{t('adminStore.mainSite.events.descriptionHelp')}</span></label>
             <label className="sa-field"><span className="sa-l">{t('adminStore.mainSite.events.fields.image')}</span>
               <input className="sa-in" value={draft.image_url} placeholder="https://..." onChange={e => set({ image_url: e.target.value })} /></label>
             <label className="sa-check-line">

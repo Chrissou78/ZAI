@@ -1849,7 +1849,8 @@
         "slugTaken": "另一篇故事已使用此 slug。",
         "slugNeeded": "故事需要 slug 才能显示在主站上。",
         "body": "主站正文",
-        "bodyHint": "段落之间用空行分隔。"
+        "bodyHint": "段落之间用空行分隔。",
+        "exclusiveWarning": "此故事仅限会员，但也显示在主站：其标题、正文和图片将在主站公开。媒体链接仍只在俱乐部内提供。"
       },
       "events": {
         "count": "{{count}} 个活动，{{shown}} 个显示在主站",
@@ -1873,7 +1874,8 @@
           "maxAttendees": "最大人数（0 = 不限）",
           "description": "描述",
           "image": "图片地址"
-        }
+        },
+        "descriptionHelp": "第一段是活动卡片上的文字；之后的段落（空一行后）构成卡片下方的小字详情行。"
       }
     }
   },

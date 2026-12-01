@@ -22,9 +22,9 @@ const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const isBuild = () => process.env.NEXT_PHASE === 'phase-production-build'
 let warnedAtBuild = false
 
-async function load<T>(path: string): Promise<T | null> {
+async function load<T>(path: string, opts?: { nullOn404?: boolean }): Promise<T | null> {
   try {
-    return await shopGet<T>(path)
+    return await shopGet<T>(path, opts)
   } catch (e) {
     if (isBuild()) {
       if (!warnedAtBuild) console.warn(`[shop] ${e instanceof Error ? e.message : e} — pages render at request time instead`)
@@ -57,7 +57,7 @@ export async function allProducts(): Promise<Product[]> {
 /** A live product by slug. Coming-soon items have no page, so they are not returned. */
 export async function getProduct(slug: string): Promise<Product | undefined> {
   if (!SLUG_RE.test(slug)) return undefined
-  const p = await load<ApiProduct>(`products/${slug}`)
+  const p = await load<ApiProduct>(`products/${slug}`, { nullOn404: true })
   return p && p.status === 'live' ? toProduct(p) : undefined
 }
 
@@ -96,7 +96,7 @@ export async function getStories(): Promise<Story[]> {
 
 export async function getStory(slug: string): Promise<Story | undefined> {
   if (!SLUG_RE.test(slug)) return undefined
-  const s = await load<ApiStory>(`journal/${slug}`)
+  const s = await load<ApiStory>(`journal/${slug}`, { nullOn404: true })
   return s ? toStory(s) : undefined
 }
 

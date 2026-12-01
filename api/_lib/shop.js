@@ -449,9 +449,17 @@ export async function listMainEvents(db, now = new Date()) {
 
 const STORY_COLUMNS = `id, slug, title, media_type AS "mediaType", category, description,
   media_url AS "mediaUrl", thumbnail_url AS "thumbnailUrl", duration,
-  published_at AS "publishedAt", featured, body`;
+  published_at AS "publishedAt", featured, body, exclusive`;
 
-const mapStory = (row) => ({ ...row, publishedAt: iso(row.publishedAt) });
+/** The public shape: a members-only (exclusive) story never gives away its media link. */
+function mapStory(row) {
+  const { exclusive, mediaUrl, ...rest } = row;
+  return {
+    ...rest,
+    ...(exclusive === false ? { mediaUrl } : {}),
+    publishedAt: iso(row.publishedAt),
+  };
+}
 
 export async function listMainStories(db) {
   if (!mediaMainColumns()) return [];

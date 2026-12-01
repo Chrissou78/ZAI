@@ -983,6 +983,9 @@ function MediaManager() {
               <input type="checkbox" checked={editing.show_on_main === true} onChange={e => set('show_on_main', e.target.checked)} />
               {t('adminStore.mainSite.show')}
             </label>
+            {editing.show_on_main && editing.exclusive !== false && (
+              <div role="note" style={{ fontSize: 11, color: C.red, margin: '-6px 0 14px' }}>{t('adminStore.mainSite.story.exclusiveWarning')}</div>
+            )}
             <Field label={t('adminStore.mainSite.story.slug')}>
               <input style={INPUT} value={editing.slug || ''} onChange={e => set('slug', e.target.value.toLowerCase())} placeholder="my-story" />
               {editing.show_on_main && !String(editing.slug || '').trim() && (

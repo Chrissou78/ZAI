@@ -24,8 +24,13 @@ function base(): string {
   return url.replace(/\/+$/, '')
 }
 
-/** GET /api/shop/<path>: the response's data, or null on 404. Throws ShopApiError otherwise. */
-export async function shopGet<T>(path: string): Promise<T | null> {
+/**
+ * GET /api/shop/<path>: the response's data. A 404 gives null only when
+ * nullOn404 is set (a detail such as products/<slug>); a list endpoint always
+ * exists, so a 404 there means a wrong ZAI_API_URL and throws like any other
+ * failure (ShopApiError) instead of looking like an empty shop.
+ */
+export async function shopGet<T>(path: string, { nullOn404 = false }: { nullOn404?: boolean } = {}): Promise<T | null> {
   const url = `${base()}/api/shop/${path}`
   let res: Response
   try {
@@ -33,7 +38,7 @@ export async function shopGet<T>(path: string): Promise<T | null> {
   } catch (e) {
     throw new ShopApiError(`unreachable (${e instanceof Error ? e.message : 'network error'})`)
   }
-  if (res.status === 404) return null
+  if (res.status === 404 && nullOn404) return null
   if (!res.ok) throw new ShopApiError(`/${path} answered ${res.status}`)
   let body: { success?: boolean; data?: T }
   try {

@@ -1720,7 +1720,6 @@
         "archived": "Archivé"
       },
       "list": {
-        "count": "{{count}} produits",
         "filter": "Filtrer par statut",
         "all": "Tous",
         "new": "Nouveau produit",
@@ -1729,13 +1728,17 @@
         "empty": "Aucun produit pour le moment.",
         "groupEmpty": "Rien dans ce groupe pour ce filtre.",
         "drag": "Glisser pour réordonner dans le groupe",
-        "variantsCount": "{{count}} variantes",
         "inStock": "en stock",
-        "lowTitle": "{{count}} variantes ont 2 unités ou moins",
         "low": "Faible · {{count}}",
         "hint": "Les modifications apparaissent sur le site principal en quelques instants. Faites glisser un produit par sa poignée pour changer l'ordre dans son groupe.",
         "reorderFailed": "Le nouvel ordre n'a pas pu être enregistré, l'ancien est rétabli.",
-        "reloadFailed": "Le nouvel ordre est enregistré, mais la liste n'a pas pu être actualisée. Rechargez la page pour voir la dernière version."
+        "reloadFailed": "Le nouvel ordre est enregistré, mais la liste n'a pas pu être actualisée. Rechargez la page pour voir la dernière version.",
+        "count_one": "{{count}} produit",
+        "count_other": "{{count}} produits",
+        "variantsCount_one": "{{count}} variante",
+        "variantsCount_other": "{{count}} variantes",
+        "lowTitle_one": "{{count}} variante a 2 unités ou moins",
+        "lowTitle_other": "{{count}} variantes ont 2 unités ou moins"
       },
       "stock": {
         "title": "Ajuster le stock",
@@ -1856,10 +1859,10 @@
         "slugTaken": "Un autre article utilise déjà ce slug.",
         "slugNeeded": "Un article a besoin d'un slug avant de pouvoir apparaître sur le site principal.",
         "body": "Texte du site principal",
-        "bodyHint": "Séparez les paragraphes par une ligne vide."
+        "bodyHint": "Séparez les paragraphes par une ligne vide.",
+        "exclusiveWarning": "Cette story est réservée aux membres mais aussi affichée sur le site principal : son titre, son texte et son image y deviennent publics. Le lien média reste dans le club."
       },
       "events": {
-        "count": "{{count}} événements, {{shown}} sur le site principal",
         "new": "Nouvel événement",
         "loadFailed": "Les événements n'ont pas pu être chargés.",
         "empty": "Aucun événement pour le moment.",
@@ -1880,7 +1883,10 @@
           "maxAttendees": "Participants max. (0 = illimité)",
           "description": "Description",
           "image": "Adresse de l'image"
-        }
+        },
+        "descriptionHelp": "Le premier paragraphe est le texte de la carte de l'événement ; les paragraphes suivants (après une ligne vide) forment la petite ligne de détails en dessous.",
+        "count_one": "{{count}} événement, {{shown}} sur le site principal",
+        "count_other": "{{count}} événements, {{shown}} sur le site principal"
       }
     }
   },

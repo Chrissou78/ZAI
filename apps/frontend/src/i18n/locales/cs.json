@@ -1746,7 +1746,6 @@
         "archived": "Archivováno"
       },
       "list": {
-        "count": "{{count}} produktů",
         "filter": "Filtrovat podle stavu",
         "all": "Vše",
         "new": "Nový produkt",
@@ -1755,13 +1754,23 @@
         "empty": "Zatím žádné produkty.",
         "groupEmpty": "V této skupině nic neodpovídá filtru.",
         "drag": "Přetažením změníte pořadí ve skupině",
-        "variantsCount": "{{count}} variant",
         "inStock": "skladem",
-        "lowTitle": "{{count}} variant má 2 nebo méně kusů",
         "low": "Málo · {{count}}",
         "hint": "Změny se na hlavním webu objeví během chvíle. Produkt přetáhněte za úchyt a změníte pořadí ve skupině.",
         "reorderFailed": "Nové pořadí se nepodařilo uložit, vrátilo se původní.",
-        "reloadFailed": "Nové pořadí je uložené, ale seznam se nepodařilo obnovit. Načtěte stránku znovu, abyste viděli aktuální stav."
+        "reloadFailed": "Nové pořadí je uložené, ale seznam se nepodařilo obnovit. Načtěte stránku znovu, abyste viděli aktuální stav.",
+        "count_one": "{{count}} produkt",
+        "count_few": "{{count}} produkty",
+        "count_many": "{{count}} produktu",
+        "count_other": "{{count}} produktů",
+        "variantsCount_one": "{{count}} varianta",
+        "variantsCount_few": "{{count}} varianty",
+        "variantsCount_many": "{{count}} varianty",
+        "variantsCount_other": "{{count}} variant",
+        "lowTitle_one": "{{count}} varianta má 2 nebo méně kusů",
+        "lowTitle_few": "{{count}} varianty mají 2 nebo méně kusů",
+        "lowTitle_many": "{{count}} varianty má 2 nebo méně kusů",
+        "lowTitle_other": "{{count}} variant má 2 nebo méně kusů"
       },
       "stock": {
         "title": "Upravit zásoby",
@@ -1882,10 +1891,10 @@
         "slugTaken": "Tento slug už používá jiný příběh.",
         "slugNeeded": "Příběh potřebuje slug, než se může objevit na hlavním webu.",
         "body": "Text pro hlavní web",
-        "bodyHint": "Odstavce oddělte prázdným řádkem."
+        "bodyHint": "Odstavce oddělte prázdným řádkem.",
+        "exclusiveWarning": "Tento příběh je jen pro členy, ale zobrazuje se i na hlavním webu: jeho název, text a obrázek tam budou veřejné. Odkaz na média zůstává v klubu."
       },
       "events": {
-        "count": "{{count}} akcí, {{shown}} na hlavním webu",
         "new": "Nová akce",
         "loadFailed": "Akce se nepodařilo načíst.",
         "empty": "Zatím žádné akce.",
@@ -1906,7 +1915,12 @@
           "maxAttendees": "Max. účastníků (0 = bez limitu)",
           "description": "Popis",
           "image": "Adresa obrázku"
-        }
+        },
+        "descriptionHelp": "První odstavec je text na kartě akce; další odstavce (po prázdném řádku) tvoří malý řádek s podrobnostmi pod ním.",
+        "count_one": "{{count}} akce, {{shown}} na hlavním webu",
+        "count_few": "{{count}} akce, {{shown}} na hlavním webu",
+        "count_many": "{{count}} akce, {{shown}} na hlavním webu",
+        "count_other": "{{count}} akcí, {{shown}} na hlavním webu"
       }
     }
   },

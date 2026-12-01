@@ -1720,7 +1720,6 @@
         "archived": "Archiviert"
       },
       "list": {
-        "count": "{{count}} Produkte",
         "filter": "Nach Status filtern",
         "all": "Alle",
         "new": "Neues Produkt",
@@ -1729,13 +1728,17 @@
         "empty": "Noch keine Produkte.",
         "groupEmpty": "Nichts in dieser Gruppe für diesen Filter.",
         "drag": "Ziehen, um innerhalb der Gruppe zu sortieren",
-        "variantsCount": "{{count}} Varianten",
         "inStock": "auf Lager",
-        "lowTitle": "{{count}} Varianten haben 2 oder weniger übrig",
         "low": "Knapp · {{count}}",
         "hint": "Änderungen erscheinen kurz darauf auf der Hauptseite. Produkte am Griff ziehen, um die Reihenfolge in der Gruppe zu ändern.",
         "reorderFailed": "Die neue Reihenfolge konnte nicht gespeichert werden, die alte ist wieder aktiv.",
-        "reloadFailed": "Die neue Reihenfolge ist gespeichert, aber die Liste konnte nicht aktualisiert werden. Laden Sie die Seite neu, um den aktuellen Stand zu sehen."
+        "reloadFailed": "Die neue Reihenfolge ist gespeichert, aber die Liste konnte nicht aktualisiert werden. Laden Sie die Seite neu, um den aktuellen Stand zu sehen.",
+        "count_one": "{{count}} Produkt",
+        "count_other": "{{count}} Produkte",
+        "variantsCount_one": "{{count}} Variante",
+        "variantsCount_other": "{{count}} Varianten",
+        "lowTitle_one": "{{count}} Variante hat 2 oder weniger übrig",
+        "lowTitle_other": "{{count}} Varianten haben 2 oder weniger übrig"
       },
       "stock": {
         "title": "Bestand anpassen",
@@ -1856,10 +1859,10 @@
         "slugTaken": "Dieser Slug wird bereits von einer anderen Story verwendet.",
         "slugNeeded": "Eine Story braucht einen Slug, bevor sie auf der Hauptseite erscheinen kann.",
         "body": "Text für die Hauptseite",
-        "bodyHint": "Absätze durch eine Leerzeile trennen."
+        "bodyHint": "Absätze durch eine Leerzeile trennen.",
+        "exclusiveWarning": "Diese Story ist nur für Mitglieder, wird aber auch auf der Hauptseite gezeigt: Titel, Text und Bild sind dort öffentlich. Der Medienlink bleibt im Club."
       },
       "events": {
-        "count": "{{count}} Events, {{shown}} auf der Hauptseite",
         "new": "Neues Event",
         "loadFailed": "Die Events konnten nicht geladen werden.",
         "empty": "Noch keine Events.",
@@ -1880,7 +1883,10 @@
           "maxAttendees": "Max. Teilnehmer (0 = unbegrenzt)",
           "description": "Beschreibung",
           "image": "Bildadresse"
-        }
+        },
+        "descriptionHelp": "Der erste Absatz ist der Text auf der Event-Karte; weitere Absätze (nach einer Leerzeile) bilden die kleine Detailzeile darunter.",
+        "count_one": "{{count}} Event, {{shown}} auf der Hauptseite",
+        "count_other": "{{count}} Events, {{shown}} auf der Hauptseite"
       }
     }
   },
