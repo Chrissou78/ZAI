@@ -88,7 +88,7 @@
 - [ ] Tests: session POST forwards body to `${ZAI_API_URL}/api/auth/login` and sets the cookie with the right flags on success; returns 401 when upstream says not successful; 502 when fetch throws; `me` returns 401 without cookie, maps upstream data to `{name,email,points,tier}`, clears cookie on upstream 401.
 - [ ] Verify, commit "Add the profile button with Experience Club sign-in".
 
-### Task 8: Deploy (controller)
+### Task 8: Deploy on Dokploy (controller)
 
-- [ ] Create private GitHub repo `Chrissou78/zai-main`, push `main`.
-- [ ] Vercel: create project `zai-main` from the repo (Next.js preset), set the env vars from `.env.example`, deploy, open the preview URL; check every route at desktop and 390 px, bag flow, product variants, profile panel loads the WalletTwo iframe and a sign-in round-trip works (or record what blocks it, e.g. WalletTwo domain allow-list).
+- [ ] Create GitHub repos `OC-Labs/zai-main` (deploy source) and `Chrissou78/zai-main` (mirror), push `main` to both.
+- [ ] Dokploy (dpc.onchainlabs.ch, project "zai"): application from GitHub `OC-Labs/zai-main` branch main, Railpack, port 3000, generated temporary domain, env vars from `.env.example`; deploy, open the domain; check every route at desktop and 390 px, bag flow, product variants, profile panel loads the WalletTwo iframe and a sign-in round-trip works (or record what blocks it, e.g. WalletTwo domain allow-list).

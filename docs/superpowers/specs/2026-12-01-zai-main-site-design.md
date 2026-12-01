@@ -14,7 +14,7 @@ with the Experience Club.
 ## Phases
 
 1. **Visible mock-up (this spec's build):** all pages from the design, real images, catalogue from a
-   data module, working bag, subtle profile button with Experience Club sign-in. Deployed on Vercel.
+   data module, working bag, subtle profile button with Experience Club sign-in. Deployed on Dokploy.
 2. **Admin:** Payload CMS admin + Postgres + media volume on the Dokploy server (as Only Swiss Products); products, stock, events, journal move from
    the data module into the CMS (the data module is the swap point).
 3. **Checkout:** Stripe card payment on zai's existing Stripe connected account; orders in the admin;
@@ -31,9 +31,9 @@ Only phase 1 is specified in detail here; phases 2–4 get their own specs.
   opens soon.
 - Sign-in = the Experience Club's WalletTwo login, same accounts. No visible "Sign in"/"Register"
   buttons: a subtle profile icon top right, next to the bag.
-- Hosting: the mock-up runs on Vercel (project `zai-main`, personal Hobby account, preview only); the
-  production site runs on a Dokploy server like Only Swiss Products (phase 2 sets up Postgres and the
-  media volume there). GitHub repo `Chrissou78/zai-main` (private).
+- Hosting: Dokploy (dpc.onchainlabs.ch), project "zai", from the mock-up on: a temporary generated
+  domain until zai's real domain is pointed. Phase 2 adds Postgres and the media volume on the same
+  server. Deploy source `OC-Labs/zai-main` (branch main, autodeploy); mirror `Chrissou78/zai-main`.
 
 ## Stack
 
@@ -147,4 +147,4 @@ info@zai.ch" with a mailto prefilled with the bag contents. Bag logic lives in `
 Vitest: catalogue integrity (unique slugs, every product has image file in `public/assets`, prices
 > 0, ski tables non-empty), bag functions (add/merge/qty bounds/remove/subtotal/variant rules),
 member routes with `fetch` mocked (forwarding, cookie flags, 401/502 paths). `tsc --noEmit` and
-`next build` clean. Browser check on the Vercel preview at desktop and 390 px.
+`next build` clean. Browser check on the Dokploy deployment at desktop and 390 px.
