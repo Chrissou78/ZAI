@@ -53,3 +53,30 @@ Main site service (`apps/main/.env.example`):
   the shop pages show the error page.
 - `REVALIDATE_SECRET`: the same value as the club's `MAIN_REVALIDATE_SECRET`.
 - `NEXT_PUBLIC_CLUB_URL`, `NEXT_PUBLIC_WALLETTWO_COMPANY_ID`: see the example file.
+
+## Checkout (Stripe)
+
+Main-site orders are paid with Stripe's card form on `/checkout`. The club API
+creates the order, holds its stock for 30 minutes and creates the payment on the
+same Stripe account and with the same fee as club purchases. Every 5 minutes the
+club gives back the stock of holds nobody paid (and on each checkout and admin
+order list). Paid orders appear in Admin → Store & Content → Shop → Orders.
+
+Club service:
+
+- `STRIPE_SECRET_KEY`: the club's Stripe secret key. Test key (`sk_test_…`) on
+  any preview; never a live key on a temporary domain.
+- `STRIPE_CONNECTED_ACCOUNT_ID`, `STRIPE_DIRECT_CHARGES`: as for the club
+  (charges on zai's account). Leave both unset on a preview to charge on the
+  platform account in test mode.
+- `PLATFORM_FEE_PERCENT`: OnChain Labs' fee, shared with the club (default 5).
+- `STRIPE_WEBHOOK_SECRET` (and `STRIPE_CONNECT_WEBHOOK_SECRET` in direct-charge
+  mode): the existing webhook `…/api/store/stripe/webhook` with event
+  `payment_intent.succeeded` also completes main-site orders. Without a webhook
+  the buyer's order page and the 5-minute sweep still complete them.
+
+Main site service:
+
+- `STRIPE_PUBLISHABLE_KEY`: the publishable key of the same Stripe account
+  (`pk_test_…` on a preview). Read when `/checkout` is served, so a change needs
+  a restart, not a rebuild.
