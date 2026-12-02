@@ -10,7 +10,7 @@ import {
 import {
   validateCheckoutInput, adminListOrders, setOrderShipped, ORDER_FILTERS, getOrderForBuyer, buyerView,
 } from '../_lib/shopOrders.js';
-import { startCheckout, confirmOrder, expireStaleOrders } from '../_lib/shopCheckout.js';
+import { startCheckout, confirmOrder, cancelOrder, expireStaleOrders } from '../_lib/shopCheckout.js';
 
 /*
  * Shop API for the main site. Public reads (no token) and admin writes under
@@ -58,6 +58,12 @@ async function handleCheckout(req, res, segments, method, query) {
 
   if (segments[0] === 'orders' && segments.length === 3 && segments[2] === 'confirm' && method === 'POST') {
     const view = await confirmOrder(db, segments[1], req.body?.token);
+    return view ? ok(res, view) : notFound(res);
+  }
+
+  // The buyer went back to edit: release the hold now (paid orders stay paid).
+  if (segments[0] === 'orders' && segments.length === 3 && segments[2] === 'cancel' && method === 'POST') {
+    const view = await cancelOrder(db, segments[1], req.body?.token);
     return view ? ok(res, view) : notFound(res);
   }
 

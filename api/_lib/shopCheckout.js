@@ -58,6 +58,30 @@ export async function confirmOrder(pool, id, token, payments = stripePayments) {
   return buyerView(await getOrder(pool, id));
 }
 
+/**
+ * The buyer went back to edit (or changed the bag): cancel the unpaid order and
+ * give its stock back now instead of after the 30-minute hold. A payment that
+ * already succeeded makes the order paid instead; when Stripe cannot be asked,
+ * the order stays pending (the sweep retries). Null when id/token do not match.
+ */
+export async function cancelOrder(pool, id, token, payments = stripePayments) {
+  const o = await getOrderForBuyer(pool, id, token);
+  if (!o) return null;
+  if (o.status === 'pending') {
+    let outcome = 'none';
+    if (o.paymentIntentId) {
+      try { outcome = await payments.cancel(o.paymentIntentId); }
+      catch (e) {
+        console.error(`[shop] could not cancel payment ${o.paymentIntentId} for ${o.orderRef}; keeping the hold:`, e.message);
+        return buyerView(o);
+      }
+    }
+    if (outcome === 'succeeded') await markPaid(pool, o.id, o.paymentIntentId);
+    else if (await releaseOrder(pool, o.id, 'cancelled')) refreshMain();   // stock went up
+  }
+  return buyerView(await getOrder(pool, id));
+}
+
 /** Webhook: payment_intent.succeeded. False when the payment is not a shop order. */
 export async function onPaymentSucceeded(pool, pi) {
   const id = pi?.metadata?.shopOrderId;

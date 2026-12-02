@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { loadStripe, type Appearance } from '@stripe/stripe-js'
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
 import { formatChf } from '@/lib/bag'
-import type { CheckoutStart } from '@/lib/checkout'
+import { doneHref, type CheckoutStart } from '@/lib/checkout'
 
 // Tokens from src/styles/tokens.css: --ink, --paper, --btn-fill (burgundy), --line, --fg-2, Montserrat, square corners.
 const appearance: Appearance = {
@@ -17,42 +17,50 @@ const appearance: Appearance = {
   rules: { '.Input': { border: '1px solid #d9d0bb' }, '.Label': { textTransform: 'uppercase', letterSpacing: '0.12em', fontSize: '11px' } },
 }
 
-export default function PayStep({ start, publishableKey }: { start: CheckoutStart; publishableKey: string }) {
+/** `onBusy` tells the page while a payment is being confirmed (3-D Secure included), so it is never cancelled mid-flight. */
+export default function PayStep({ start, publishableKey, onBusy }: { start: CheckoutStart; publishableKey: string; onBusy?: (busy: boolean) => void }) {
   const stripePromise = useMemo(
     () => loadStripe(publishableKey, start.stripeAccount ? { stripeAccount: start.stripeAccount } : undefined),
     [publishableKey, start.stripeAccount],
   )
   return (
     <Elements stripe={stripePromise} options={{ clientSecret: start.clientSecret, appearance, fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap' }] }}>
-      <PayForm start={start} />
+      <PayForm start={start} onBusy={onBusy} />
     </Elements>
   )
 }
 
-function PayForm({ start }: { start: CheckoutStart }) {
+function PayForm({ start, onBusy }: { start: CheckoutStart; onBusy?: (busy: boolean) => void }) {
   const stripe = useStripe()
   const elements = useElements()
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const done = `/checkout/done?order=${encodeURIComponent(start.orderId)}&t=${encodeURIComponent(start.token)}`
+  const done = doneHref(start)
 
   async function pay(e: React.FormEvent) {
     e.preventDefault()
-    if (!stripe || !elements) return
+    if (!stripe || !elements || busy) return
     setBusy(true)
+    onBusy?.(true)
     setError(null)
-    const { error: err } = await stripe.confirmPayment({
-      elements,
-      confirmParams: { return_url: `${window.location.origin}${done}` },
-      redirect: 'if_required',
-    })
+    let err: { message?: string } | undefined
+    try {
+      ;({ error: err } = await stripe.confirmPayment({
+        elements,
+        confirmParams: { return_url: `${window.location.origin}${done}` },
+        redirect: 'if_required',
+      }))
+    } catch {
+      err = {}
+    }
     if (err) {
       setError(err.message ?? 'The payment did not go through. Nothing was charged.')
       setBusy(false)
+      onBusy?.(false)
       return
     }
-    router.push(done)
+    router.push(done) // stays busy while the order page loads
   }
 
   return (

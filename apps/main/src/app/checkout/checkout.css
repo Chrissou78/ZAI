@@ -45,7 +45,8 @@
   border-bottom: 1px solid currentColor; cursor: pointer;
 }
 .co-link.mono { font-family: var(--ff-mono); font-size: 0.72rem; }
-.co-link:hover { color: var(--btn-fill); }
+.co-link:hover:not(:disabled) { color: var(--btn-fill); }
+.co-link:disabled { opacity: 0.4; cursor: default; }
 .co-link:focus-visible, .co-paywrap:focus-visible { outline: 1px solid var(--btn-fill); outline-offset: 4px; }
 .co-paywrap { outline: none; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
 

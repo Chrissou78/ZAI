@@ -32,6 +32,57 @@ export function checkoutLines(bag: Bag, fresh: Fresh): { variantId: string; qty:
   return bag.filter((l) => !lineState(l, fresh).unavailable).map((l) => ({ variantId: l.variantId, qty: l.qty }))
 }
 
+/**
+ * Lines the club refused (409 unavailable: stock below the quantity), with the
+ * quantity that was refused. The catalogue may still say "in stock" (just fewer
+ * than asked), so these marks are kept apart from the refreshed details.
+ */
+export type ShortLines = Record<string, number>
+
+export function markShort(bag: Bag, variantIds: string[]): ShortLines {
+  const out: ShortLines = {}
+  for (const l of bag) if (variantIds.includes(l.variantId)) out[l.variantId] = l.qty
+  return out
+}
+
+/** A mark holds only while its line is still in the bag with the refused quantity. */
+export function keepShort(bag: Bag, short: ShortLines): ShortLines {
+  const out: ShortLines = {}
+  for (const l of bag) if (short[l.variantId] === l.qty) out[l.variantId] = l.qty
+  return out
+}
+
+export function isShort(line: { variantId: string; qty: number }, short: ShortLines): boolean {
+  return short[line.variantId] === line.qty
+}
+
+/** The order page for a started checkout. */
+export function doneHref(s: Pick<CheckoutStart, 'orderId' | 'token'>): string {
+  return `/checkout/done?order=${encodeURIComponent(s.orderId)}&t=${encodeURIComponent(s.token)}`
+}
+
+/**
+ * Asks the shop to cancel an unpaid checkout and give its stock back. Answers the
+ * order's status afterwards ('paid' when the buyer had in fact paid), or null when
+ * the shop could not be asked (the hold then simply runs out).
+ */
+export async function releaseHold(s: Pick<CheckoutStart, 'orderId' | 'token'>): Promise<BuyerOrder['status'] | null> {
+  try {
+    const res = await fetch('/api/checkout/cancel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: s.orderId, token: s.token }),
+      cache: 'no-store',
+    })
+    if (!res.ok) return null
+    const body = (await res.json().catch(() => null)) as { success?: boolean; data?: { status?: unknown } } | null
+    const st = body?.success ? body.data?.status : undefined
+    return st === 'pending' || st === 'paid' || st === 'expired' || st === 'cancelled' ? st : null
+  } catch {
+    return null
+  }
+}
+
 export interface CheckoutStart {
   orderId: string
   orderRef: string

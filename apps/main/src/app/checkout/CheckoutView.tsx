@@ -1,10 +1,14 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { BagEmpty } from '@/components/bag/BagLines'
 import { useBag, useRefreshLines } from '@/components/bag/BagProvider'
 import { formatChf, lineState, subtotal, variantLabel, type Fresh } from '@/lib/bag'
-import { checkoutLines, contactErrors, CONTACT_FIELDS, EMPTY_CONTACT, type CheckoutStart, type Contact } from '@/lib/checkout'
+import {
+  checkoutLines, contactErrors, CONTACT_FIELDS, doneHref, EMPTY_CONTACT, isShort, keepShort, markShort, releaseHold,
+  type CheckoutStart, type Contact, type ShortLines,
+} from '@/lib/checkout'
 import PayStep from './PayStep'
 
 type Field = keyof Contact
@@ -27,22 +31,55 @@ const FIELD: Record<Field, {
 }
 
 const GENERIC = 'Payment could not start. Nothing was charged — please try again.'
+const SHORT = 'Some items sold out while you were choosing — they are marked below. Remove them or lower the quantity to continue.'
 const linesKey = (l: { variantId: string; qty: number }[]) => l.map((x) => `${x.variantId}:${x.qty}`).join(',')
 
 export default function CheckoutView({ publishableKey }: { publishableKey: string }) {
   useRefreshLines(true)
-  const { lines, fresh, ready, refresh, remove } = useBag()
+  const { lines, fresh, ready, refresh, remove, setQty } = useBag()
+  const router = useRouter()
   const [contact, setContact] = useState<Contact>(EMPTY_CONTACT)
   const [errs, setErrs] = useState<Field[]>([])
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   // The started order, with the bag and line details it was made from (the summary stays as it was then).
   const [start, setStart] = useState<{ data: CheckoutStart; key: string; fresh: Fresh } | null>(null)
+  // Lines the shop refused for the quantity asked (see markShort).
+  const [short, setShort] = useState<ShortLines>({})
+  // A payment is being confirmed (3-D Secure included): the order must not be cancelled now.
+  const [payBusy, setPayBusy] = useState(false)
+  // The started order is being cancelled (Edit details, or the bag changed).
+  const [releasing, setReleasing] = useState(false)
+  const releasingRef = useRef(false)
   const inputs = useRef<Partial<Record<Field, HTMLInputElement | null>>>({})
   const payRef = useRef<HTMLElement>(null)
 
   const sendLines = checkoutLines(lines, fresh)
   const key = linesKey(lines)
+
+  // A mark goes when its line is removed or its quantity changes.
+  useEffect(() => {
+    setShort((s) => {
+      const k = keepShort(lines, s)
+      return Object.keys(k).length === Object.keys(s).length ? s : k
+    })
+  }, [key]) // key stands for the lines and their quantities
+
+  /** Cancels the started order (its stock goes back at once), then runs `after`; a paid order goes to its page. */
+  const release = useCallback(async (s: CheckoutStart, after: () => void) => {
+    if (releasingRef.current) return
+    releasingRef.current = true
+    setReleasing(true)
+    const status = await releaseHold(s) // null: the shop could not be asked; the hold runs out on its own
+    releasingRef.current = false
+    setReleasing(false)
+    if (status === 'paid') {
+      router.push(doneHref(s))
+      return
+    }
+    setStart(null)
+    after()
+  }, [router])
 
   // Signed-in members: fill the fields the visitor has not typed in yet.
   useEffect(() => {
@@ -66,13 +103,13 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
   }, [])
 
   // The held order was made for these lines; when the bag changes, start again.
+  // Never while a payment is being confirmed: if it succeeds the order page takes over.
   const stale = start !== null && start.key !== key
   useEffect(() => {
-    if (stale) {
-      setStart(null)
-      setFormError('Your bag changed — please continue to payment again.')
+    if (stale && start && !payBusy) {
+      release(start.data, () => setFormError('Your bag changed — please continue to payment again.'))
     }
-  }, [stale])
+  }, [stale, start, payBusy, release])
 
   // Take the keyboard to the payment step once it appears.
   useEffect(() => {
@@ -107,6 +144,10 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
       return
     }
     setErrs([])
+    if (lines.some((l) => isShort(l, short) && !lineState(l, fresh).unavailable)) {
+      setFormError(SHORT)
+      return
+    }
     setBusy(true)
     const sent = key
     const sentFresh = fresh
@@ -121,10 +162,14 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
         | { success?: boolean; data?: CheckoutStart; error?: string; fields?: string[]; variantIds?: string[] }
         | null
       if (res.ok && body?.success && body.data) {
+        setShort({})
         setStart({ data: body.data, key: sent, fresh: sentFresh })
       } else if (res.status === 409 && body?.error === 'unavailable') {
-        refresh(body.variantIds?.length ? body.variantIds : lines.map((l) => l.variantId))
-        setFormError('Some items sold out while you were choosing — they are marked below. Remove them to continue.')
+        // Marked whatever the catalogue says: there may be some left, just fewer than asked.
+        const ids = body.variantIds?.length ? body.variantIds : []
+        setShort(markShort(lines, ids))
+        refresh(ids.length ? ids : lines.map((l) => l.variantId))
+        setFormError(SHORT)
       } else if (res.status === 409 && body?.error === 'too_many_pending') {
         setFormError('You have unfinished checkouts. Please wait 30 minutes or complete one of them.')
       } else if (res.status === 400 && body?.error === 'invalid_contact' && body.fields?.length) {
@@ -140,9 +185,11 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
   }
 
   function editDetails() {
-    setStart(null)
-    setFormError(null)
-    inputs.current.email?.focus()
+    if (!start || payBusy) return
+    release(start.data, () => {
+      setFormError(null)
+      inputs.current.email?.focus()
+    })
   }
 
   return (
@@ -188,7 +235,9 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
 
           {locked ? (
             <p className="co-form__edit">
-              <button type="button" className="co-link mono" onClick={editDetails}>Edit details</button>
+              <button type="button" className="co-link mono" onClick={editDetails} disabled={payBusy || releasing} aria-busy={releasing || undefined}>
+                {releasing ? 'One moment…' : 'Edit details'}
+              </button>
             </p>
           ) : (
             <button type="submit" className="btn btn--accent co-form__btn" disabled={busy || !sendLines.length} aria-busy={busy || undefined}>
@@ -199,8 +248,10 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
 
         {start && (
           <section ref={payRef} className="co-paywrap" tabIndex={-1} aria-label="Payment">
-            {publishableKey ? (
-              <PayStep start={start.data} publishableKey={publishableKey} />
+            {releasing ? (
+              <p className="co-msg" role="status">Releasing your items…</p>
+            ) : publishableKey ? (
+              <PayStep start={start.data} publishableKey={publishableKey} onBusy={setPayBusy} />
             ) : (
               <p className="co-error" role="alert">Card payment is not configured yet.</p>
             )}
@@ -214,8 +265,9 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
           {lines.map((l) => {
             const st = lineState(l, shown)
             const label = variantLabel(st.label)
+            const tooMany = !locked && !st.unavailable && isShort(l, short)
             return (
-              <li key={l.variantId} className={`co-line${st.unavailable ? ' is-out' : ''}`}>
+              <li key={l.variantId} className={`co-line${st.unavailable ? ' is-out' : ''}${tooMany ? ' is-short' : ''}`}>
                 <div className="co-line__img"><img src={st.img} alt="" /></div>
                 <div className="co-line__main">
                   <span className="co-line__name display">{st.name}</span>
@@ -227,6 +279,15 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
                       {!locked && (
                         <button type="button" className="co-link" onClick={() => remove(l.variantId)} aria-label={`Remove ${st.name}`}>Remove</button>
                       )}
+                    </span>
+                  )}
+                  {tooMany && (
+                    <span className="co-line__out mono">
+                      Not available in this quantity
+                      {l.qty > 1 && (
+                        <button type="button" className="co-link" onClick={() => setQty(l.variantId, l.qty - 1)} aria-label={`Order one fewer ${st.name}`}>One fewer</button>
+                      )}
+                      <button type="button" className="co-link" onClick={() => remove(l.variantId)} aria-label={`Remove ${st.name}`}>Remove</button>
                     </span>
                   )}
                 </div>

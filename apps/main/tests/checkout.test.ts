@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
-import { contactErrors, checkoutLines, type Contact } from '@/lib/checkout'
+import { contactErrors, checkoutLines, doneHref, isShort, keepShort, markShort, releaseHold, type Contact } from '@/lib/checkout'
 import { POST as start } from '@/app/api/checkout/route'
 import { POST as confirm } from '@/app/api/checkout/confirm/route'
+import { POST as cancel } from '@/app/api/checkout/cancel/route'
 import { GET as prefill } from '@/app/api/checkout/prefill/route'
 
 const API = 'http://club.test'
@@ -81,6 +82,73 @@ describe('POST /api/checkout/confirm', () => {
     expect(r.status).toBe(200)
     expect(fetchMock.mock.calls[0][0]).toBe(`${API}/api/shop/orders/o-1/confirm`)
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ token: 'tok' })
+  })
+})
+
+describe('POST /api/checkout/cancel', () => {
+  it('refuses malformed ids without calling the club', async () => {
+    const r = await cancel(req('/api/checkout/cancel', { method: 'POST', body: { orderId: '../x', token: 't' } }))
+    expect(r.status).toBe(404)
+    expect(r.headers.get('cache-control')).toBe('no-store')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+  it('forwards the token and passes the answer through', async () => {
+    fetchMock.mockResolvedValue(json({ success: true, data: { status: 'cancelled' } }))
+    const r = await cancel(req('/api/checkout/cancel', { method: 'POST', body: { orderId: 'o-1', token: 'tok' } }))
+    expect(r.status).toBe(200)
+    expect(await r.json()).toEqual({ success: true, data: { status: 'cancelled' } })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe(`${API}/api/shop/orders/o-1/cancel`)
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(init.body)).toEqual({ token: 'tok' })
+    expect(r.headers.get('cache-control')).toBe('no-store')
+  })
+  it('passes a 404 through and answers 502 when the club is unreachable', async () => {
+    fetchMock.mockResolvedValueOnce(json({ success: false, error: 'not_found' }, 404))
+    expect((await cancel(req('/api/checkout/cancel', { method: 'POST', body: { orderId: 'o-1', token: 'x' } }))).status).toBe(404)
+    fetchMock.mockRejectedValueOnce(new Error('down'))
+    expect((await cancel(req('/api/checkout/cancel', { method: 'POST', body: { orderId: 'o-1', token: 'x' } }))).status).toBe(502)
+  })
+})
+
+describe('short lines (refused for the quantity asked)', () => {
+  const line = (variantId: string, qty: number) => ({ variantId, slug: 's', qty, snapshot: { name: 'n', label: '—', img: '', price: 1 } })
+  it('marks exactly the refused lines, with the quantity refused', () => {
+    const bag = [line('a', 2), line('b', 1)]
+    const short = markShort(bag, ['a', 'gone'])
+    expect(short).toEqual({ a: 2 })
+    expect(isShort(bag[0], short)).toBe(true)
+    expect(isShort(bag[1], short)).toBe(false)
+  })
+  it('drops a mark when its quantity changes or the line is removed', () => {
+    const short = markShort([line('a', 2), line('b', 3)], ['a', 'b'])
+    expect(isShort(line('a', 1), short)).toBe(false)
+    expect(keepShort([line('a', 1)], short)).toEqual({})
+    expect(keepShort([line('a', 2)], short)).toEqual({ a: 2 })
+  })
+})
+
+describe('releaseHold', () => {
+  const s = { orderId: 'o-1', token: 'tok' }
+  it('posts to the cancel route and answers the order status', async () => {
+    fetchMock.mockResolvedValue(json({ success: true, data: { status: 'cancelled' } }))
+    expect(await releaseHold(s)).toBe('cancelled')
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/checkout/cancel')
+    expect(JSON.parse(init.body)).toEqual({ orderId: 'o-1', token: 'tok' })
+    fetchMock.mockResolvedValue(json({ success: true, data: { status: 'paid' } }))
+    expect(await releaseHold(s)).toBe('paid')
+  })
+  it('answers null when the shop cannot be asked, so the buyer is never blocked', async () => {
+    fetchMock.mockResolvedValueOnce(json({ success: false, error: 'shop_unavailable' }, 502))
+    expect(await releaseHold(s)).toBeNull()
+    fetchMock.mockRejectedValueOnce(new TypeError('offline'))
+    expect(await releaseHold(s)).toBeNull()
+    fetchMock.mockResolvedValueOnce(new Response('not json', { status: 200 }))
+    expect(await releaseHold(s)).toBeNull()
+  })
+  it('builds the order page link', () => {
+    expect(doneHref({ orderId: 'o 1', token: 'a&b' })).toBe('/checkout/done?order=o%201&t=a%26b')
   })
 })
 

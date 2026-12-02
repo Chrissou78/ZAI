@@ -108,6 +108,20 @@ describe.skipIf(!url)('checkout routes', () => {
     expect((await call('GET', `/api/shop/orders/${orderId}`)).status).toBe(404);
   });
 
+  it('cancels an order with its token and gives the unit back for the next buyer', async () => {
+    const { orderId, token } = (await checkout()).body.data;
+    expect((await call('POST', `/api/shop/orders/${orderId}/cancel`, { body: { token: 'a'.repeat(64) } })).status).toBe(404);
+    expect((await call('POST', '/api/shop/orders/nope/cancel', { body: { token } })).status).toBe(404);
+    const c = await call('POST', `/api/shop/orders/${orderId}/cancel`, { body: { token } });
+    expect(c.status).toBe(200);
+    expect(c.headers['cache-control']).toBe('no-store');
+    expect(c.body.data).toMatchObject({ id: orderId, status: 'cancelled' });
+    expect(c.body.data).not.toHaveProperty('token');
+    expect(fake.cancel).toHaveBeenCalledTimes(1);
+    // The only unit is free again: a new checkout succeeds at once.
+    expect((await checkout({ body: { lines: [{ variantId: v.id, qty: 1 }], contact: { ...contact, email: 'z@example.ch' } } })).status).toBe(200);
+  });
+
   it('lists orders for admins only, filters, and ships paid orders', async () => {
     const { orderId, token } = (await checkout()).body.data;
     expect((await call('GET', '/api/shop/admin/orders', { token: member() })).status).toBe(403);
