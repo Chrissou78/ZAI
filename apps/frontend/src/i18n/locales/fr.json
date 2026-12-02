@@ -1702,10 +1702,12 @@
     },
     "shop": {
       "views": {
+        "label": "Section boutique",
         "products": "Produits",
         "orders": "Commandes"
       },
       "orders": {
+        "filterLabel": "Filtrer les commandes",
         "filters": {
           "to_ship": "À expédier",
           "shipped": "Expédiées",

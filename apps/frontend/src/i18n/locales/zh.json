@@ -1695,10 +1695,12 @@
     },
     "shop": {
       "views": {
+        "label": "商店版块",
         "products": "商品",
         "orders": "订单"
       },
       "orders": {
+        "filterLabel": "筛选订单",
         "filters": {
           "to_ship": "待发货",
           "shipped": "已发货",

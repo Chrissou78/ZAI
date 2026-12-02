@@ -1702,10 +1702,12 @@
     },
     "shop": {
       "views": {
+        "label": "Shop section",
         "products": "Products",
         "orders": "Orders"
       },
       "orders": {
+        "filterLabel": "Filter orders",
         "filters": {
           "to_ship": "To ship",
           "shipped": "Shipped",

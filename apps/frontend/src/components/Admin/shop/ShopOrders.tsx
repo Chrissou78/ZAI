@@ -14,22 +14,34 @@ export default function ShopOrders() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const seq = useRef(0);
+  const filterRef = useRef(filter);
+  filterRef.current = filter;
 
-  /** A quiet reload keeps the old list on failure. Only the latest request may write state. */
+  /**
+   * Always loads the current filter. A full load takes a new sequence number, so only the
+   * latest one may write state and the spinner always clears. A quiet reload (after shipping)
+   * never takes a number: it is dropped if a full load started meanwhile or the filter changed,
+   * and it keeps the old list on failure.
+   */
   const load = useCallback(async (quiet = false) => {
-    const mine = ++seq.current;
+    const f = filterRef.current;
+    const mine = quiet ? seq.current : ++seq.current;
     if (!quiet) { setLoading(true); setLoadFailed(false); }
     try {
-      const rows = await fetchOrders(filter);
-      if (mine === seq.current) setOrders(rows);
+      const rows = await fetchOrders(f);
+      if (mine === seq.current && f === filterRef.current) setOrders(rows);
     } catch {
       if (mine === seq.current && !quiet) setLoadFailed(true);
     } finally {
       if (mine === seq.current && !quiet) setLoading(false);
     }
-  }, [filter]);
+  }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); }, [filter, load]);
+
+  const country = (code: string) => {
+    try { return new Intl.DisplayNames([i18n.language], { type: 'region' }).of(code) || code; } catch { return code; }
+  };
 
   const chf = (n: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'CHF', maximumFractionDigits: 2 }).format(n);
   const when = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
@@ -51,7 +63,7 @@ export default function ShopOrders() {
     <div>
       <div className="sa-bar">
         <div className="sa-count">{!loading && !loadFailed ? t('adminStore.shop.orders.count', { count: orders.length }) : ''}</div>
-        <div className="sa-filters" role="tablist">
+        <div className="sa-filters" role="tablist" aria-label={t('adminStore.shop.orders.filterLabel')}>
           {FILTERS.map(f => (
             <button key={f} type="button" role="tab" aria-selected={filter === f}
               className={`sa-chip${filter === f ? ' on' : ''}`} onClick={() => setFilter(f)}>
@@ -87,7 +99,7 @@ export default function ShopOrders() {
             <div><a href={`mailto:${o.email}`}>{o.email}</a></div>
             {o.phone && <div><a href={`tel:${o.phone}`}>{o.phone}</a></div>}
             <div className="sa-card-sub">{t('adminStore.shop.orders.delivery')}</div>
-            <div>{o.street}, {o.postcode} {o.city}, Switzerland</div>
+            <div>{o.street}, {o.postcode} {o.city}, {country(o.country)}</div>
           </div>
           <div className="sa-ocol">
             <ul className="sa-olines">

@@ -1702,10 +1702,12 @@
     },
     "shop": {
       "views": {
+        "label": "Shop-Bereich",
         "products": "Produkte",
         "orders": "Bestellungen"
       },
       "orders": {
+        "filterLabel": "Bestellungen filtern",
         "filters": {
           "to_ship": "Zu versenden",
           "shipped": "Versendet",

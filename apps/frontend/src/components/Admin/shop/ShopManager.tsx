@@ -74,7 +74,7 @@ export default function ShopManager() {
   const total = products.filter(p => p.status !== 'archived').length;
 
   const switcher = (
-    <div className="sa-filters sa-views" role="tablist">
+    <div className="sa-filters sa-views" role="tablist" aria-label={t('adminStore.shop.views.label')}>
       {(['products', 'orders'] as const).map(v => (
         <button key={v} type="button" role="tab" aria-selected={view === v}
           className={`sa-chip${view === v ? ' on' : ''}`} onClick={() => setView(v)}>
