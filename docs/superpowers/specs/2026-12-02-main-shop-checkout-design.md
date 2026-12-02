@@ -36,8 +36,8 @@ they walk away. Stripe is the club's: same account routing, same fee, same webho
    `applyChargeRouting` + `chargeContext()`, and store its id on the order. If Stripe fails, the
    reservation is released and the order marked `cancelled` before answering 502.
    Answer: `{ orderId, orderRef, token, clientSecret, stripeAccount, total }`.
-4. The page mounts the Payment Element (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `stripeAccount`
-   when set) styled with the design tokens (Appearance API). **Pay** → `stripe.confirmPayment`
+4. The page mounts the Payment Element (`stripeAccount`
+   when set; the publishable key comes from the server page) styled with the design tokens (Appearance API). **Pay** → `stripe.confirmPayment`
    with `return_url = /checkout/done?order=<id>&t=<token>`, `redirect: 'if_required'`.
 5. `/checkout/done` → main route → club `POST /api/shop/orders/:id/confirm` with the token: the
    API retrieves the PaymentIntent from Stripe (`onPaymentAccount`) and, if `succeeded`, runs
@@ -85,10 +85,11 @@ they walk away. Stripe is the club's: same account routing, same fee, same webho
 | status | TEXT NOT NULL | `pending` / `paid` / `expired` / `cancelled` |
 | fulfilment_status | TEXT NOT NULL DEFAULT 'to_process' | `to_process` / `shipped` |
 | stripe_payment_intent | TEXT | |
+| stock_conflict | BOOLEAN NOT NULL DEFAULT false | paid after expiry and the stock was gone |
 | expires_at, paid_at, shipped_at, created_at, updated_at | TIMESTAMPTZ | |
 
 `shop_order_lines`: `id, order_id FK ON DELETE CASCADE, variant_id FK, sku, product_name,
-label, unit_price_chf NUMERIC(10,2), qty INT CHECK (qty BETWEEN 1 AND 10)` — a snapshot, so later
+label, unit_price_chf NUMERIC(10,2), qty INT CHECK (qty BETWEEN 1 AND 9)` — a snapshot, so later
 product edits do not change past orders.
 
 `shop_stock_moves` + `order_id TEXT NULL`.
@@ -99,7 +100,7 @@ Index: `shop_orders (status, expires_at)`.
 
 Public (`api/shop/[...path].js`):
 - `POST /api/shop/checkout` — as above. Optional member auth (a bad/expired token is ignored, the
-  order is placed as guest). Max 20 lines, qty 1–10.
+  order is placed as guest). Max 20 lines, qty 1–9 (the bag's cap). At most 3 pending orders per email at a time (409 `too_many_pending`), so nobody can hold the whole stock.
 - `POST /api/shop/orders/:id/confirm` `{ token }` — 404 on wrong token (no hint which part is
   wrong). Returns `{ status, orderRef, lines, contact, total }`.
 - `GET /api/shop/orders/:id?t=` — same payload without touching Stripe (done page reload).
@@ -115,7 +116,7 @@ Admin (`/api/shop/admin/*`, `requireAdmin`):
 `UPDATE shop_orders SET status='paid', paid_at=now(), stripe_payment_intent=$pi WHERE id=$1 AND
 status IN ('pending','expired')` — the `expired` case covers a payment that succeeded while the
 sweep was running: stock is re-reserved for it; if that fails the order is still marked paid and
-the team mail says **"stock conflict — check before shipping"**. Already `paid` → no-op. After the
+`stock_conflict` is set and the team mail says **"stock conflict — check before shipping"**. Already `paid` → no-op. After the
 update (not awaited): buyer confirmation mail (`notifyMember`) and team mail (`notifyOrder`, cc
 `SALES_COPY_TO`, rows: order ref, lines, total, buyer, email, delivery address, phone), then
 `notifyMain()` so the site's sold-out states refresh.
@@ -129,7 +130,7 @@ update (not awaited): buyer confirmation mail (`notifyMember`) and team mail (`n
 - `BagCheckout` button links to `/checkout`; the phase-1 mailto note goes.
 - `@stripe/stripe-js` + `@stripe/react-stripe-js` (Payment Element); Appearance: ink/ivory,
   Montserrat, square corners.
-- New env: `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (build-time, so a Dockerfile `ARG`).
+- New env: `STRIPE_PUBLISHABLE_KEY`, read at request time by the `/checkout` server page and handed to the client (no build argument).
 
 ## Admin (club frontend)
 
@@ -143,7 +144,7 @@ expired), each order with lines, buyer, address, total, paid time, Stripe paymen
   `STRIPE_CONNECTED_ACCOUNT_ID` (charges on the platform in test mode) or zai's account if it
   answers in test mode; a test webhook endpoint for the club copy with `STRIPE_WEBHOOK_SECRET`.
   The owner pastes the values.
-- zai-main: `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` (pk_test) as a build argument.
+- zai-main: `STRIPE_PUBLISHABLE_KEY` (pk_test) as a normal environment variable.
 - The done-page confirm makes orders complete even without a reachable webhook.
 
 ## Testing
