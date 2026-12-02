@@ -1,0 +1,101 @@
+import { getPool, shopTablesReady } from '../db.js';
+import { notifyMain } from './shop.js';
+import { stripePayments } from './shopPayments.js';
+import { sendShopOrderMails } from './shopOrderMail.js';
+import {
+  createPendingOrder, attachPayment, releaseOrder, fulfilShopOrder, getOrder, getOrderForBuyer,
+  buyerView, listStalePending,
+} from './shopOrders.js';
+
+/*
+ * The checkout's moving parts in one place: order + stock hold, Stripe, the
+ * paid transition (from the buyer's confirm call, the webhook or the sweep —
+ * all idempotent), mails and the main-site refresh.
+ */
+
+const refreshMain = () => { notifyMain(['/']).catch(() => {}); };
+
+export async function startCheckout(pool, { lines, contact }, userId, payments = stripePayments) {
+  await expireStaleOrders(pool, payments).catch(e => console.error('[shop] sweep before checkout failed:', e.message));
+  const r = await createPendingOrder(pool, { lines, contact, userId });
+  if (r.status !== 'ok') return r;
+  const { order } = r;
+  try {
+    const p = await payments.create(order);
+    await attachPayment(pool, order.id, p.id);
+    refreshMain();   // stock went down
+    return {
+      status: 'ok',
+      data: { orderId: order.id, orderRef: order.orderRef, token: order.token, total: order.total,
+        clientSecret: p.clientSecret, stripeAccount: p.stripeAccount },
+    };
+  } catch (e) {
+    console.error(`[shop] payment could not start for ${order.orderRef}:`, e.message);
+    await releaseOrder(pool, order.id, 'cancelled');
+    return { status: 'payment_unavailable' };
+  }
+}
+
+/** Paid transition + its side effects, only when the order newly became paid. */
+export async function markPaid(pool, orderId, paymentIntentId) {
+  const f = await fulfilShopOrder(pool, orderId, paymentIntentId);
+  if (f.status === 'paid') {
+    const o = await getOrder(pool, orderId);
+    if (o) sendShopOrderMails(o);
+    refreshMain();
+  }
+  return f;
+}
+
+/** The buyer's done page: asks Stripe when the order is not paid yet. */
+export async function confirmOrder(pool, id, token, payments = stripePayments) {
+  const o = await getOrderForBuyer(pool, id, token);
+  if (!o) return null;
+  if (o.status !== 'paid' && o.paymentIntentId) {
+    const status = await payments.status(o.paymentIntentId);
+    if (status === 'succeeded') await markPaid(pool, o.id, o.paymentIntentId);
+  }
+  return buyerView(await getOrder(pool, id));
+}
+
+/** Webhook: payment_intent.succeeded. False when the payment is not a shop order. */
+export async function onPaymentSucceeded(pool, pi) {
+  const id = pi?.metadata?.shopOrderId;
+  if (!id) return false;
+  await markPaid(pool, id, pi.id);
+  return true;
+}
+
+/** Gives back the stock of holds that ran out; pays the ones Stripe says were paid. */
+export async function expireStaleOrders(pool, payments = stripePayments) {
+  const out = { released: 0, paid: 0, skipped: 0 };
+  for (const o of await listStalePending(pool)) {
+    let outcome = 'none';
+    if (o.paymentIntentId) {
+      try { outcome = await payments.cancel(o.paymentIntentId); }
+      catch (e) {
+        console.error(`[shop] could not cancel payment ${o.paymentIntentId}; keeping the hold:`, e.message);
+        out.skipped++;
+        continue;
+      }
+    }
+    if (outcome === 'succeeded') {
+      if ((await markPaid(pool, o.id, o.paymentIntentId)).status === 'paid') out.paid++;
+    } else if (await releaseOrder(pool, o.id, 'expired')) {
+      out.released++;
+    }
+  }
+  if (out.released) refreshMain();
+  return out;
+}
+
+/** For server.js's timer: quiet until the shop tables exist; never throws. */
+export async function sweepIfReady() {
+  if (!shopTablesReady()) return;
+  try {
+    const r = await expireStaleOrders(getPool());
+    if (r.released || r.paid || r.skipped) console.log('[shop] sweep:', JSON.stringify(r));
+  } catch (e) {
+    console.error('[shop] sweep failed:', e.message);
+  }
+}
