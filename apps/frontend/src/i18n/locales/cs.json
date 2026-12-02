@@ -1727,6 +1727,44 @@
       }
     },
     "shop": {
+      "views": {
+        "products": "Produkty",
+        "orders": "Objednávky"
+      },
+      "orders": {
+        "filters": {
+          "to_ship": "K odeslání",
+          "shipped": "Odeslané",
+          "pending": "Čeká na platbu",
+          "expired": "Prošlé",
+          "cancelled": "Zrušené",
+          "all": "Všechny"
+        },
+        "empty": "Žádné objednávky.",
+        "loadFailed": "Objednávky se nepodařilo načíst.",
+        "retry": "Zkusit znovu",
+        "status": {
+          "pending": "Čeká na platbu",
+          "paid": "Zaplaceno",
+          "expired": "Prošlo",
+          "cancelled": "Zrušeno",
+          "shipped": "Odesláno"
+        },
+        "stockConflict": "Konflikt zásob — před odesláním zkontrolujte",
+        "member": "Člen",
+        "paidAt": "Zaplaceno",
+        "total": "Celkem",
+        "delivery": "Doručení",
+        "payment": "Platba",
+        "markShipped": "Označit jako odeslané",
+        "undoShipped": "Zrušit odeslání",
+        "notPaid": "Jako odeslané lze označit jen zaplacené objednávky.",
+        "refundHint": "Vrácení peněz a zrušení zaplacených objednávek se provádí ve Stripe; poté opravte zásoby u produktu.",
+        "count_one": "{{count}} objednávka",
+        "count_few": "{{count}} objednávky",
+        "count_many": "{{count}} objednávky",
+        "count_other": "{{count}} objednávek"
+      },
       "errors": {
         "conflict": "Tento slug, SKU nebo kombinace variant již existuje.",
         "belowZero": "Zásoby nemohou klesnout pod nulu.",

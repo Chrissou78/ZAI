@@ -178,6 +178,27 @@ export async function saveMainEvent(id: string | null, input: Partial<Omit<MainE
   unwrap(r, 'save failed');
 }
 
+export type OrderFilter = 'to_ship' | 'shipped' | 'pending' | 'expired' | 'cancelled' | 'all';
+export interface ShopOrderLine { variantId: string; sku: string; productName: string; label: string; unitPrice: number; qty: number }
+export interface ShopOrder {
+  id: string; orderRef: string; userId: string | null; email: string; firstName: string; familyName: string;
+  street: string; postcode: string; city: string; phone: string; country: string;
+  subtotal: number; shipping: number; total: number;
+  status: 'pending' | 'paid' | 'expired' | 'cancelled'; fulfilmentStatus: 'to_process' | 'shipped';
+  stockConflict: boolean; paymentIntentId: string | null;
+  expiresAt: string; paidAt: string | null; shippedAt: string | null; createdAt: string;
+  lines: ShopOrderLine[];
+}
+
+export async function fetchOrders(filter: OrderFilter): Promise<ShopOrder[]> {
+  const q = filter === 'all' ? '' : `?filter=${filter}`;
+  return unwrap(await apiService.get<ShopOrder[]>(`/shop/admin/orders${q}`), 'load failed');
+}
+
+export async function setShipped(id: string, shipped: boolean): Promise<void> {
+  unwrap(await apiService.post(`/shop/admin/orders/${enc(id)}/ship`, { shipped }), 'save failed');
+}
+
 /** A message for an admin: known codes are translated, other server messages shown as sent. */
 export function describeError(err: any, t: (key: string) => string): string {
   const code = serverError(err);
@@ -185,6 +206,7 @@ export function describeError(err: any, t: (key: string) => string): string {
   if (code === 'below_zero') return t('adminStore.shop.errors.belowZero');
   if (code === 'forbidden' || code === 'unauthorized') return t('adminStore.shop.errors.forbidden');
   if (code === 'not_found') return t('adminStore.shop.errors.notFound');
+  if (code === 'not_paid') return t('adminStore.shop.orders.notPaid');
   if (code === 'internal_error') return t('adminStore.shop.errors.server');
   return code || t('adminStore.common.saveFailed');
 }

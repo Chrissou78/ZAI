@@ -127,7 +127,27 @@
 .sa-moves td { padding: 7px 8px 7px 0; border-top: 1px solid var(--border); vertical-align: top; }
 .sa-moves td:first-child { width: 48px; }
 
+/* orders */
+.sa-views { margin-bottom: 16px; }
+.sa-ocard { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; margin-bottom: 8px;
+  display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-start; }
+.sa-ocol { flex: 1 1 240px; min-width: 0; font-size: 13px; line-height: 1.6; word-break: break-word; }
+.sa-ohead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.sa-ohead b { font-weight: 700; }
+.sa-badge.paid, .sa-badge.shipped { background: #e3f1ea; color: var(--green); }
+.sa-badge.pending { background: #fbf0dc; color: var(--amber); }
+.sa-badge.member { background: var(--black); color: var(--white); }
+.sa-conflict { background: #f6e1e3; color: var(--burgundy); padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 700; }
+.sa-olines { list-style: none; margin: 0; padding: 0; }
+.sa-olines li { padding: 2px 0; }
+.sa-ototal { font-weight: 600; margin-top: 4px; }
+.sa-oact { flex: 0 0 auto; margin-left: auto; text-align: right; }
+.sa-oact .sa-error { margin: 6px 0 0; max-width: 260px; }
+.sa-card-sub { color: var(--muted); font-size: 12px; }
+.sa-scope a { color: inherit; }
+
 @media (max-width: 700px) {
+  .sa-oact { margin-left: 0; text-align: left; }
   .sa-prow { flex-wrap: wrap; }
   .sa-pstock { min-width: 0; }
   .sa-techrow, .sa-techhead { grid-template-columns: repeat(2, 1fr) repeat(3, 1fr) repeat(3, 1fr) auto; min-width: 640px; }

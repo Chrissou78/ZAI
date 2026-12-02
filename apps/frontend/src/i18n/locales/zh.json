@@ -1694,6 +1694,41 @@
       }
     },
     "shop": {
+      "views": {
+        "products": "商品",
+        "orders": "订单"
+      },
+      "orders": {
+        "filters": {
+          "to_ship": "待发货",
+          "shipped": "已发货",
+          "pending": "待付款",
+          "expired": "已过期",
+          "cancelled": "已取消",
+          "all": "全部"
+        },
+        "empty": "这里没有订单。",
+        "loadFailed": "无法加载订单。",
+        "retry": "重试",
+        "status": {
+          "pending": "待付款",
+          "paid": "已付款",
+          "expired": "已过期",
+          "cancelled": "已取消",
+          "shipped": "已发货"
+        },
+        "stockConflict": "库存冲突 — 发货前请核对",
+        "member": "会员",
+        "paidAt": "付款时间",
+        "total": "合计",
+        "delivery": "配送",
+        "payment": "支付",
+        "markShipped": "标记为已发货",
+        "undoShipped": "撤销发货",
+        "notPaid": "只有已付款的订单才能标记为已发货。",
+        "refundHint": "已付款订单的退款和取消在 Stripe 中处理；之后请在商品上修正库存。",
+        "count": "{{count}} 个订单"
+      },
       "errors": {
         "conflict": "该 slug、SKU 或变体组合已存在。",
         "belowZero": "库存不能低于零。",

@@ -1701,6 +1701,42 @@
       }
     },
     "shop": {
+      "views": {
+        "products": "Produits",
+        "orders": "Commandes"
+      },
+      "orders": {
+        "filters": {
+          "to_ship": "À expédier",
+          "shipped": "Expédiées",
+          "pending": "En attente de paiement",
+          "expired": "Expirées",
+          "cancelled": "Annulées",
+          "all": "Toutes"
+        },
+        "empty": "Aucune commande ici.",
+        "loadFailed": "Impossible de charger les commandes.",
+        "retry": "Réessayer",
+        "status": {
+          "pending": "En attente de paiement",
+          "paid": "Payée",
+          "expired": "Expirée",
+          "cancelled": "Annulée",
+          "shipped": "Expédiée"
+        },
+        "stockConflict": "Conflit de stock — à vérifier avant l'expédition",
+        "member": "Membre",
+        "paidAt": "Payée le",
+        "total": "Total",
+        "delivery": "Livraison",
+        "payment": "Paiement",
+        "markShipped": "Marquer comme expédiée",
+        "undoShipped": "Annuler l'expédition",
+        "notPaid": "Seules les commandes payées peuvent être marquées comme expédiées.",
+        "refundHint": "Les remboursements et annulations de commandes payées se font dans Stripe ; corrigez ensuite le stock sur le produit.",
+        "count_one": "{{count}} commande",
+        "count_other": "{{count}} commandes"
+      },
       "errors": {
         "conflict": "Ce slug, ce SKU ou cette combinaison de variantes existe déjà.",
         "belowZero": "Le stock ne peut pas passer sous zéro.",

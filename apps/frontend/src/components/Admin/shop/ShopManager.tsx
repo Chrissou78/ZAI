@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ProductEditor from './ProductEditor';
+import ShopOrders from './ShopOrders';
 import {
   fetchProducts, reorderProducts, SHOP_GROUPS, type AdminProduct, type ShopGroup, type ShopStatus,
 } from './shopAdminApi';
@@ -11,6 +12,7 @@ const FILTERS: Filter[] = ['all', 'live', 'soon', 'draft', 'archived'];
 
 export default function ShopManager() {
   const { t, i18n } = useTranslation();
+  const [view, setView] = useState<'products' | 'orders'>('products');
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -71,8 +73,24 @@ export default function ShopManager() {
   const visible = (p: AdminProduct) => (filter === 'all' ? p.status !== 'archived' : p.status === filter);
   const total = products.filter(p => p.status !== 'archived').length;
 
+  const switcher = (
+    <div className="sa-filters sa-views" role="tablist">
+      {(['products', 'orders'] as const).map(v => (
+        <button key={v} type="button" role="tab" aria-selected={view === v}
+          className={`sa-chip${view === v ? ' on' : ''}`} onClick={() => setView(v)}>
+          {t(`adminStore.shop.views.${v}`)}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (view === 'orders') {
+    return <div className="sa-scope">{switcher}<ShopOrders /></div>;
+  }
+
   return (
     <div className="sa-scope">
+      {switcher}
       <div className="sa-bar">
         <div className="sa-count">{t('adminStore.shop.list.count', { count: total })}</div>
         <div className="sa-filters" role="tablist" aria-label={t('adminStore.shop.list.filter')}>

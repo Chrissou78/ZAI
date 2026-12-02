@@ -1701,6 +1701,42 @@
       }
     },
     "shop": {
+      "views": {
+        "products": "Produkte",
+        "orders": "Bestellungen"
+      },
+      "orders": {
+        "filters": {
+          "to_ship": "Zu versenden",
+          "shipped": "Versendet",
+          "pending": "Zahlung offen",
+          "expired": "Abgelaufen",
+          "cancelled": "Storniert",
+          "all": "Alle"
+        },
+        "empty": "Hier gibt es keine Bestellungen.",
+        "loadFailed": "Bestellungen konnten nicht geladen werden.",
+        "retry": "Erneut versuchen",
+        "status": {
+          "pending": "Zahlung offen",
+          "paid": "Bezahlt",
+          "expired": "Abgelaufen",
+          "cancelled": "Storniert",
+          "shipped": "Versendet"
+        },
+        "stockConflict": "Bestandskonflikt — vor dem Versand prüfen",
+        "member": "Mitglied",
+        "paidAt": "Bezahlt",
+        "total": "Total",
+        "delivery": "Lieferung",
+        "payment": "Zahlung",
+        "markShipped": "Als versendet markieren",
+        "undoShipped": "Versand rückgängig",
+        "notPaid": "Nur bezahlte Bestellungen können als versendet markiert werden.",
+        "refundHint": "Rückerstattungen und Stornierungen bezahlter Bestellungen erfolgen in Stripe; danach den Bestand beim Produkt korrigieren.",
+        "count_one": "{{count}} Bestellung",
+        "count_other": "{{count}} Bestellungen"
+      },
       "errors": {
         "conflict": "Dieser Slug, diese SKU oder Variantenkombination existiert bereits.",
         "belowZero": "Der Bestand kann nicht unter null fallen.",
