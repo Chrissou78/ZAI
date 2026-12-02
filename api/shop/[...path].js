@@ -7,6 +7,10 @@ import {
   validateProductInput, validateVariantInput, validateStockAdjustment, notifyMain,
   PRODUCT_GROUPS,
 } from '../_lib/shop.js';
+import {
+  validateCheckoutInput, adminListOrders, setOrderShipped, ORDER_FILTERS, getOrderForBuyer, buyerView,
+} from '../_lib/shopOrders.js';
+import { startCheckout, confirmOrder, expireStaleOrders } from '../_lib/shopCheckout.js';
 
 /*
  * Shop API for the main site. Public reads (no token) and admin writes under
@@ -29,6 +33,40 @@ async function rawBuffer(readable) {
 /** Fire and forget: notifyMain never throws, the catch is a belt for the unexpected. */
 function refreshMain(paths) {
   notifyMain(paths).catch(() => {});
+}
+
+// ── Checkout (public, never cached) ───────────────────────────────────────
+
+const CHECKOUT_STATUS = { unavailable: 409, too_many_pending: 409, invalid_total: 400, payment_unavailable: 502 };
+
+async function handleCheckout(req, res, segments, method, query) {
+  res.setHeader('Cache-Control', 'no-store');
+  const db = getPool();
+
+  if (segments.length === 1 && segments[0] === 'checkout' && method === 'POST') {
+    const v = validateCheckoutInput(req.body);
+    if (!v.ok) return res.status(400).json({ success: false, error: v.error, ...(v.fields ? { fields: v.fields } : {}) });
+    // Signed-in members get the order on their account; a bad token just means guest.
+    let decoded = null;
+    try { decoded = authenticate(req); } catch { decoded = null; }
+    const userId = decoded ? (decoded.userId || decoded.sub || null) : null;
+    const r = await startCheckout(db, v.value, userId);
+    if (r.status === 'ok') return ok(res, r.data);
+    return res.status(CHECKOUT_STATUS[r.status] || 500)
+      .json({ success: false, error: r.status, ...(r.variantIds ? { variantIds: r.variantIds } : {}) });
+  }
+
+  if (segments[0] === 'orders' && segments.length === 3 && segments[2] === 'confirm' && method === 'POST') {
+    const view = await confirmOrder(db, segments[1], req.body?.token);
+    return view ? ok(res, view) : notFound(res);
+  }
+
+  if (segments[0] === 'orders' && segments.length === 2 && method === 'GET') {
+    const o = await getOrderForBuyer(db, segments[1], query.get('t'));
+    return o ? ok(res, buyerView(o)) : notFound(res);
+  }
+
+  return notFound(res);
 }
 
 // ── Public ────────────────────────────────────────────────────────────────
@@ -158,6 +196,23 @@ async function handleAdmin(req, res, segments, method, decoded) {
     }
   }
 
+  if (resource === 'orders') {
+    if (segments.length === 1 && method === 'GET') {
+      const q = new URLSearchParams(req.url.split('?')[1] || '');
+      const filter = q.get('filter') || undefined;
+      if (filter !== undefined && !ORDER_FILTERS.includes(filter)) return fail(res, 400, 'invalid_filter');
+      // Clear out holds that ran out, so the list shows the truth.
+      await expireStaleOrders(db).catch(e => console.error('[shop] sweep on admin list failed:', e.message));
+      return ok(res, await adminListOrders(db, { filter }));
+    }
+    if (segments.length === 3 && sub === 'ship' && method === 'POST') {
+      const r = await setOrderShipped(db, id, req.body?.shipped !== false);
+      if (r.status === 'not_found') return notFound(res);
+      if (r.status === 'not_paid') return fail(res, 409, 'not_paid');
+      return ok(res, r.order);
+    }
+  }
+
   return notFound(res);
 }
 
@@ -191,6 +246,7 @@ export default async function handler(req, res) {
     let segments;
     try { segments = fullPath.split('/').filter(Boolean).map(decodeURIComponent); }
     catch { return fail(res, 400, 'invalid_path'); }
+    if (segments[0] === 'checkout' || segments[0] === 'orders') return await handleCheckout(req, res, segments, method, query);
     if (segments[0] !== 'admin') return await handlePublic(req, res, segments, method, query);
 
     let decoded;

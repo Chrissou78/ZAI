@@ -189,6 +189,12 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(distPath, 'index.html'));
 });
 
+// Main-site shop: every 5 minutes, give back stock held by checkouts nobody
+// paid (30-minute hold). Quiet until initDB has created the shop tables.
+setInterval(() => {
+  import('./api/_lib/shopCheckout.js').then(m => m.sweepIfReady()).catch(e => console.error('[shop] sweep load failed:', e.message));
+}, 5 * 60_000).unref();
+
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`[ZAI] Server running on port ${PORT}`);
   console.log(`[ZAI] API: http://0.0.0.0:${PORT}/api`);

@@ -1,5 +1,7 @@
 import { randomUUID } from 'crypto';
-import { getPool, initDB, requireAdmin, isAdmin, mediaMainColumns } from '../db.js';
+import { getPool, initDB, requireAdmin, isAdmin, mediaMainColumns, shopTablesReady } from '../db.js';
+import { onPaymentSucceeded } from '../_lib/shopCheckout.js';
+import { countOrdersToShip } from '../_lib/shopOrders.js';
 import { pointsForAmount, chfForPoints, categoryEarnsPoints, pointsToCoverCHF, TIERS, VOUCHER_VALID_YEARS, tierForPoints, effectivePriceCHF } from '../points.js';
 import { applyCors, authenticate } from '../middleware.js';
 import { notifyOrder, notifyMember, mailStatus, SALES_COPY_TO } from '../_lib/mailer.js';
@@ -612,7 +614,8 @@ async function handleStoreAdmin(req, res, segments, method, decoded) {
       `SELECT COUNT(*)::int AS count FROM deal_redemptions
         WHERE status = 'paid' AND COALESCE(fulfilment_status, 'to_process') = 'to_process'`
     );
-    return res.json({ success: true, count: r.rows[0].count });
+    const shopCount = shopTablesReady() ? await countOrdersToShip(getPool()) : 0;
+    return res.json({ success: true, count: r.rows[0].count + shopCount });
   }
 
   // GET /api/store/admin/orders — everything the fulfilment team needs.
@@ -1839,6 +1842,12 @@ async function handleStripe(req, res, segments) {
     // paid-but-unfulfilled order SHOULD keep alerting rather than be silently
     // swallowed with a 200).
     try {
+    // Main-site shop orders carry shopOrderId; they never reach the deal flow.
+    if (event.type === 'payment_intent.succeeded' && event.data.object?.metadata?.shopOrderId) {
+      if (shopTablesReady()) await onPaymentSucceeded(getPool(), event.data.object);
+      return res.json({ received: true });
+    }
+
     // ── Handle PaymentIntent succeeded (embedded payment flow) ──
     // Fulfillment logic lives in the shared fulfillDealRedemption() helper —
     // the exact same function the client-triggered /redemptions/:id/confirm
