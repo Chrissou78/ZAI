@@ -46,7 +46,7 @@ export default function BagDrawer() {
         </div>
         {lines.length > 0 && (
           <footer className="bag-drawer__foot">
-            <BagCheckout>
+            <BagCheckout onNavigate={close}>
               <Link href="/bag" className="btn" onClick={close}>
                 View bag
               </Link>

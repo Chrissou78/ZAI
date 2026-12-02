@@ -1,24 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
-import { formatChf, lineState, subtotal, variantLabel, type Bag, type Fresh } from '@/lib/bag'
+import { formatChf, lineState, subtotal, variantLabel } from '@/lib/bag'
 import { useBag } from './BagProvider'
 import './bag.css'
-
-const MAIL = 'info@zai.ch'
-
-/** A mailto prefilled with the bag contents (phase-1 checkout); lines no longer available are left out. */
-export function checkoutMailto(lines: Bag, fresh: Fresh): string {
-  const rows = lines.flatMap((l) => {
-    const st = lineState(l, fresh)
-    if (st.unavailable) return []
-    const label = variantLabel(st.label)
-    return [`${l.qty} x ${st.name}${label ? ` (${label})` : ''} - ${formatChf(st.price * l.qty)}`]
-  })
-  const body = ['Hello zai,', '', 'I would like to order:', '', ...rows, '', `Subtotal: ${formatChf(subtotal(lines, fresh))}`].join('\r\n')
-  return `mailto:${MAIL}?subject=${encodeURIComponent('Order enquiry')}&body=${encodeURIComponent(body)}`
-}
 
 export function BagList({ onNavigate }: { onNavigate?: () => void }) {
   const { lines, fresh, setQty, remove } = useBag()
@@ -79,10 +64,10 @@ export function BagEmpty({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-/** Subtotal row plus the Checkout button, which reveals the phase-1 note. */
-export function BagCheckout({ children }: { children?: React.ReactNode }) {
+/** Subtotal row plus the Checkout link (disabled while nothing in the bag can be bought). */
+export function BagCheckout({ children, onNavigate }: { children?: React.ReactNode; onNavigate?: () => void }) {
   const { lines, fresh } = useBag()
-  const [noted, setNoted] = useState(false)
+  const buyable = lines.some((l) => !lineState(l, fresh).unavailable)
   return (
     <div className="bag-sum">
       <div className="bag-sum__row">
@@ -91,15 +76,12 @@ export function BagCheckout({ children }: { children?: React.ReactNode }) {
       </div>
       <div className="bag-sum__btns">
         {children}
-        <button type="button" className="btn btn--accent" onClick={() => setNoted(true)} aria-expanded={noted}>
-          Checkout
-        </button>
+        {buyable ? (
+          <Link href="/checkout" className="btn btn--accent" onClick={onNavigate}>Checkout</Link>
+        ) : (
+          <span className="btn btn--accent is-disabled" aria-disabled="true">Checkout</span>
+        )}
       </div>
-      {noted && (
-        <p className="bag-sum__note" role="status">
-          Card payment opens soon — for an order now, write to <a href={checkoutMailto(lines, fresh)}>{MAIL}</a>.
-        </p>
-      )}
     </div>
   )
 }

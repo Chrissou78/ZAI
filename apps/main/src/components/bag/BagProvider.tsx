@@ -19,6 +19,8 @@ interface BagContextValue {
   add: (line: BagLine) => void
   setQty: (variantId: string, qty: number) => void
   remove: (variantId: string) => void
+  /** Empties the bag (after a paid order). */
+  clear: () => void
   open: () => void
   close: () => void
   isOpen: boolean
@@ -120,6 +122,7 @@ export default function BagProvider({ children }: { children: React.ReactNode })
   const add = useCallback((line: BagLine) => setLines((b) => addLine(b, line)), [])
   const setQty = useCallback((variantId: string, qty: number) => setLines((b) => setLineQty(b, variantId, qty)), [])
   const remove = useCallback((variantId: string) => setLines((b) => removeLine(b, variantId)), [])
+  const clear = useCallback(() => setLines([]), [])
   const open = useCallback(() => setIsOpen(true), [])
   const close = useCallback(() => {
     setIsOpen(false)
@@ -151,8 +154,8 @@ export default function BagProvider({ children }: { children: React.ReactNode })
   }, [])
 
   const value = useMemo<BagContextValue>(
-    () => ({ lines, count: bagCount(lines), add, setQty, remove, open, close, isOpen, ready, fresh, refresh, dragging, startDrag, endDrag, drop, pending: pendingDrop, clearPending }),
-    [lines, add, setQty, remove, open, close, isOpen, ready, fresh, refresh, dragging, startDrag, endDrag, drop, pendingDrop, clearPending],
+    () => ({ lines, count: bagCount(lines), add, setQty, remove, clear, open, close, isOpen, ready, fresh, refresh, dragging, startDrag, endDrag, drop, pending: pendingDrop, clearPending }),
+    [lines, add, setQty, remove, clear, open, close, isOpen, ready, fresh, refresh, dragging, startDrag, endDrag, drop, pendingDrop, clearPending],
   )
 
   return (

@@ -50,9 +50,7 @@
 .bag-sum__total { font-size: var(--step-2); font-weight: 300; letter-spacing: -0.02em; }
 .bag-sum__btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .bag-sum__btns .btn { flex: 1; justify-content: center; white-space: nowrap; }
-.bag-sum__note { margin: 16px 0 0; font-size: 0.86rem; line-height: 1.5; color: var(--fg-2); }
-.bag-sum__note a { color: var(--fg); border-bottom: 1px solid currentColor; }
-.bag-sum__note a:hover { color: var(--btn-fill); }
+.btn.is-disabled { opacity: .4; pointer-events: none; }
 
 @media (max-width: 480px) {
   .bag-line { grid-template-columns: 72px 1fr; }
