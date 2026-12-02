@@ -761,6 +761,37 @@ export async function initDB() {
           created_at TIMESTAMPTZ DEFAULT NOW()
         );
         CREATE INDEX IF NOT EXISTS idx_shop_moves_variant ON shop_stock_moves(variant_id, created_at DESC);
+        ALTER TABLE shop_stock_moves ADD COLUMN IF NOT EXISTS order_id TEXT;
+        CREATE SEQUENCE IF NOT EXISTS shop_order_ref_seq START 1001;
+        CREATE TABLE IF NOT EXISTS shop_orders (
+          id TEXT PRIMARY KEY,
+          order_ref TEXT UNIQUE NOT NULL,
+          token TEXT NOT NULL,
+          user_id TEXT,
+          email TEXT NOT NULL, first_name TEXT NOT NULL, family_name TEXT NOT NULL,
+          street TEXT NOT NULL, postcode TEXT NOT NULL, city TEXT NOT NULL, phone TEXT NOT NULL,
+          country TEXT NOT NULL DEFAULT 'CH',
+          subtotal_chf NUMERIC(10,2) NOT NULL, shipping_chf NUMERIC(10,2) NOT NULL DEFAULT 0,
+          total_chf NUMERIC(10,2) NOT NULL,
+          status TEXT NOT NULL CHECK (status IN ('pending','paid','expired','cancelled')),
+          fulfilment_status TEXT NOT NULL DEFAULT 'to_process' CHECK (fulfilment_status IN ('to_process','shipped')),
+          stock_conflict BOOLEAN NOT NULL DEFAULT false,
+          stripe_payment_intent TEXT,
+          expires_at TIMESTAMPTZ NOT NULL,
+          paid_at TIMESTAMPTZ, shipped_at TIMESTAMPTZ,
+          created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS idx_shop_orders_status ON shop_orders(status, expires_at);
+        CREATE INDEX IF NOT EXISTS idx_shop_orders_email ON shop_orders(email, status);
+        CREATE TABLE IF NOT EXISTS shop_order_lines (
+          id TEXT PRIMARY KEY,
+          order_id TEXT NOT NULL REFERENCES shop_orders(id) ON DELETE CASCADE,
+          variant_id TEXT NOT NULL REFERENCES shop_variants(id),
+          sku TEXT NOT NULL, product_name TEXT NOT NULL, label TEXT NOT NULL,
+          unit_price_chf NUMERIC(10,2) NOT NULL,
+          qty INT NOT NULL CHECK (qty BETWEEN 1 AND 9)
+        );
+        CREATE INDEX IF NOT EXISTS idx_shop_order_lines_order ON shop_order_lines(order_id);
       `);
       shopTables = true;
     } catch (err) {

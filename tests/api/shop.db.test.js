@@ -101,6 +101,8 @@ describe('validation', () => {
 describe.skipIf(!url)('shop data layer (database)', () => {
   beforeAll(async () => { await initDB(); }, 60_000);
   beforeEach(async () => {
+    await getPool().query('DELETE FROM shop_order_lines');
+    await getPool().query('DELETE FROM shop_orders');
     await getPool().query('DELETE FROM shop_products');
     await getPool().query("DELETE FROM events WHERE id LIKE 'shoptest-%'");
     await getPool().query("DELETE FROM media_stories WHERE id LIKE 'shoptest-%'");

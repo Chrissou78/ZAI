@@ -15,6 +15,8 @@ const data = loadCatalogData();
 
 async function wipe() {
   const db = getPool();
+  await db.query('DELETE FROM shop_order_lines');
+  await db.query('DELETE FROM shop_orders');
   await db.query('DELETE FROM shop_products');
   await db.query('DELETE FROM events WHERE title = ANY($1::text[])', [data.events.map(e => e.title)]);
   await db.query('DELETE FROM media_stories WHERE slug = ANY($1::text[])', [data.stories.map(s => s.slug)]);

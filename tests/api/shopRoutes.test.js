@@ -46,6 +46,8 @@ describe.skipIf(!url)('shop routes', () => {
   beforeEach(async () => {
     delete process.env.MAIN_SITE_URL;
     delete process.env.MAIN_REVALIDATE_SECRET;
+    await getPool().query('DELETE FROM shop_order_lines');
+    await getPool().query('DELETE FROM shop_orders');
     await getPool().query('DELETE FROM shop_stock_moves');
     await getPool().query('DELETE FROM shop_variants');
     await getPool().query('DELETE FROM shop_products');
