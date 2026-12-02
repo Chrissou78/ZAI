@@ -56,6 +56,49 @@ export function isShort(line: { variantId: string; qty: number }, short: ShortLi
   return short[line.variantId] === line.qty
 }
 
+/**
+ * Paid orders whose bag was already emptied, so it happens once per order: right
+ * after Stripe accepts the payment (PayStep), or on the order page after a bank
+ * redirect. Revisiting an old order page then never empties a newer bag. Kept in
+ * localStorage, like the bag itself, so another tab knows too.
+ */
+export const PAID_ORDER_KEY = 'zai_paid_order'
+const PAID_ORDER_KEEP = 20
+
+type KeyValue = Pick<Storage, 'getItem' | 'setItem'>
+
+/** The browser's localStorage, or null where it is unavailable. */
+export function paidOrderStore(): KeyValue | null {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Records that the bag is emptied for this paid order. True the first time for
+ * that order (empty the bag), false afterwards. Without storage it answers true:
+ * emptying once too often is better than keeping a paid bag.
+ */
+export function claimPaidOrder(store: KeyValue | null, orderId: string): boolean {
+  if (!store) return true
+  try {
+    let ids: string[] = []
+    try {
+      const v: unknown = JSON.parse(store.getItem(PAID_ORDER_KEY) ?? '[]')
+      if (Array.isArray(v)) ids = v.filter((x): x is string => typeof x === 'string')
+    } catch {
+      /* unreadable: start over */
+    }
+    if (ids.includes(orderId)) return false
+    store.setItem(PAID_ORDER_KEY, JSON.stringify([...ids, orderId].slice(-PAID_ORDER_KEEP)))
+    return true
+  } catch {
+    return true
+  }
+}
+
 /** The order page for a started checkout. */
 export function doneHref(s: Pick<CheckoutStart, 'orderId' | 'token'>): string {
   return `/checkout/done?order=${encodeURIComponent(s.orderId)}&t=${encodeURIComponent(s.token)}`

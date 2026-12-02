@@ -4,8 +4,9 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { loadStripe, type Appearance } from '@stripe/stripe-js'
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
+import { useBag } from '@/components/bag/BagProvider'
 import { formatChf } from '@/lib/bag'
-import { doneHref, type CheckoutStart } from '@/lib/checkout'
+import { claimPaidOrder, doneHref, paidOrderStore, type CheckoutStart } from '@/lib/checkout'
 
 // Tokens from src/styles/tokens.css: --ink, --paper, --btn-fill (burgundy), --line, --fg-2, Montserrat, square corners.
 const appearance: Appearance = {
@@ -34,6 +35,7 @@ function PayForm({ start, onBusy }: { start: CheckoutStart; onBusy?: (busy: bool
   const stripe = useStripe()
   const elements = useElements()
   const router = useRouter()
+  const { clear } = useBag()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const done = doneHref(start)
@@ -52,14 +54,21 @@ function PayForm({ start, onBusy }: { start: CheckoutStart; onBusy?: (busy: bool
         redirect: 'if_required',
       }))
     } catch {
-      err = {}
+      // No answer (network…): the payment may have gone through. The order page asks the shop.
+      setError('We could not tell whether the payment went through. Checking your order…')
+      router.push(done) // stays busy: the order must not be cancelled now
+      return
     }
     if (err) {
+      // Stripe refused the payment (card declined…).
       setError(err.message ?? 'The payment did not go through. Nothing was charged.')
       setBusy(false)
       onBusy?.(false)
       return
     }
+    // Paid: empty the bag now, so the buyer cannot pay for it a second time.
+    claimPaidOrder(paidOrderStore(), start.orderId)
+    clear()
     router.push(done) // stays busy while the order page loads
   }
 

@@ -614,7 +614,10 @@ async function handleStoreAdmin(req, res, segments, method, decoded) {
       `SELECT COUNT(*)::int AS count FROM deal_redemptions
         WHERE status = 'paid' AND COALESCE(fulfilment_status, 'to_process') = 'to_process'`
     );
-    const shopCount = shopTablesReady() ? await countOrdersToShip(getPool()) : 0;
+    // The shop count is extra: when it fails, the deal count still answers.
+    const shopCount = shopTablesReady()
+      ? await countOrdersToShip(getPool()).catch(e => { console.error('[store] shop pending count failed:', e.message); return 0; })
+      : 0;
     return res.json({ success: true, count: r.rows[0].count + shopCount });
   }
 

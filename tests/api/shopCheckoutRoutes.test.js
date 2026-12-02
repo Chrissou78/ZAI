@@ -14,7 +14,7 @@ let handler; let getPool;
 const admin = () => jwt.sign({ userId: 'test-checkout-admin' }, SECRET);
 const member = () => jwt.sign({ userId: 'test-checkout-member' }, SECRET);
 
-function call(method, path, { token, body } = {}) {
+function call(method, path, { token, body, headers: extra } = {}) {
   return new Promise((resolve, reject) => {
     const headers = {};
     const res = {
@@ -26,7 +26,7 @@ function call(method, path, { token, body } = {}) {
     };
     const req = {
       method, url: path, query: {},
-      headers: token ? { authorization: `Bearer ${token}` } : {},
+      headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...extra },
       body: method === 'GET' ? undefined : (body ?? {}),
     };
     handler(req, res).catch(reject);
@@ -71,6 +71,27 @@ describe.skipIf(!url)('checkout routes', () => {
     expect(r.status).toBe(200);
     expect(r.headers['cache-control']).toBe('no-store');
     expect(r.body.data).toMatchObject({ total: 80, clientSecret: 'cs_test', orderRef: expect.stringMatching(/^ZAI-M/) });
+  });
+
+  it('starts checkouts only for the main site when MAIN_REVALIDATE_SECRET is set', async () => {
+    process.env.MAIN_REVALIDATE_SECRET = 'main-site-shared-secret';
+    try {
+      const none = await checkout();
+      expect(none.status).toBe(403);
+      expect(none.body).toEqual({ success: false, error: 'forbidden' });
+      expect(none.headers['cache-control']).toBe('no-store');
+      expect((await checkout({ headers: { 'x-main-site-secret': 'wrong' } })).status).toBe(403);
+      expect((await checkout({ headers: { 'x-main-site-secret': '' } })).status).toBe(403);
+      expect(fake.create).not.toHaveBeenCalled();
+      expect((await getPool().query('SELECT COUNT(*)::int AS n FROM shop_orders')).rows[0].n).toBe(0);
+      const ok = await checkout({ headers: { 'x-main-site-secret': 'main-site-shared-secret' } });
+      expect(ok.status).toBe(200);
+      // The buyer's own calls carry the order token instead.
+      const c = await call('POST', `/api/shop/orders/${ok.body.data.orderId}/confirm`, { body: { token: ok.body.data.token } });
+      expect(c.status).toBe(200);
+    } finally {
+      delete process.env.MAIN_REVALIDATE_SECRET;
+    }
   });
 
   it('links a signed-in member and ignores a bad token', async () => {
@@ -144,5 +165,9 @@ describe('store webhook wiring', () => {
     const deal = src.indexOf("const { redemptionId, dealId, userId, pointsUsed } = pi.metadata");
     expect(shop).toBeGreaterThan(0);
     expect(shop).toBeLessThan(deal);
+  });
+  it('counts the shop as 0 in pending-count when its query fails, so the deal count still answers', async () => {
+    const src = (await import('node:fs')).readFileSync(new URL('../../api/store/[...path].js', import.meta.url), 'utf8');
+    expect(src).toMatch(/countOrdersToShip\(getPool\(\)\)\.catch\(e => \{[^}]*return 0; \}\)/);
   });
 });

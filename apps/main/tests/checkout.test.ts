@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
-import { contactErrors, checkoutLines, doneHref, isShort, keepShort, markShort, releaseHold, type Contact } from '@/lib/checkout'
+import {
+  claimPaidOrder, contactErrors, checkoutLines, doneHref, isShort, keepShort, markShort, PAID_ORDER_KEY, releaseHold, type Contact,
+} from '@/lib/checkout'
+import { clientIp, createRateLimiter } from '@/lib/rateLimit'
 import { POST as start } from '@/app/api/checkout/route'
 import { POST as confirm } from '@/app/api/checkout/confirm/route'
 import { POST as cancel } from '@/app/api/checkout/cancel/route'
@@ -9,10 +12,10 @@ import { GET as prefill } from '@/app/api/checkout/prefill/route'
 const API = 'http://club.test'
 const good: Contact = { email: 'a@b.ch', firstName: 'A', familyName: 'B', street: 'S 1', postcode: '8000', city: 'Z', phone: '079' }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
-const req = (url: string, init: { method?: string; body?: unknown; cookie?: string } = {}) =>
+const req = (url: string, init: { method?: string; body?: unknown; cookie?: string; headers?: Record<string, string> } = {}) =>
   new NextRequest(`http://localhost${url}`, {
     method: init.method ?? 'GET',
-    headers: { 'content-type': 'application/json', ...(init.cookie ? { cookie: `zai_member=${init.cookie}` } : {}) },
+    headers: { 'content-type': 'application/json', ...(init.cookie ? { cookie: `zai_member=${init.cookie}` } : {}), ...init.headers },
     ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
   })
 
@@ -67,6 +70,76 @@ describe('POST /api/checkout', () => {
     fetchMock.mockClear()
     expect((await start(req('/api/checkout', { method: 'POST', body: {} }))).status).toBe(502)
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+  it('sends the main-site secret to the club when REVALIDATE_SECRET is set, and none otherwise', async () => {
+    fetchMock.mockResolvedValue(json({ success: true, data: { orderId: 'o1' } }))
+    const from = { 'x-forwarded-for': '198.51.100.1' }
+    await start(req('/api/checkout', { method: 'POST', body: {}, headers: from }))
+    expect(fetchMock.mock.calls[0][1].headers['x-main-site-secret']).toBeUndefined()
+    vi.stubEnv('REVALIDATE_SECRET', 'shared-secret')
+    await start(req('/api/checkout', { method: 'POST', body: {}, headers: from }))
+    expect(fetchMock.mock.calls[1][1].headers['x-main-site-secret']).toBe('shared-secret')
+  })
+  it('allows 10 starts per address per 15 minutes, then answers 429 without calling the club', async () => {
+    fetchMock.mockImplementation(async () => json({ success: true, data: { orderId: 'o1' } }))
+    const from = (ip: string) => req('/api/checkout', { method: 'POST', body: {}, headers: { 'x-forwarded-for': `${ip}, 10.0.0.1` } })
+    for (let i = 0; i < 10; i++) expect((await start(from('203.0.113.7'))).status).toBe(200)
+    const r = await start(from('203.0.113.7'))
+    expect(r.status).toBe(429)
+    expect(await r.json()).toEqual({ success: false, error: 'too_many_requests' })
+    expect(r.headers.get('cache-control')).toBe('no-store')
+    expect(fetchMock).toHaveBeenCalledTimes(10)
+    // Another address is not affected.
+    expect((await start(from('203.0.113.8'))).status).toBe(200)
+  })
+})
+
+describe('rate limit', () => {
+  it('counts per key and starts again after the window', () => {
+    const l = createRateLimiter({ max: 2, windowMs: 1000 })
+    expect([l.hit('a', 0), l.hit('a', 10), l.hit('a', 20)]).toEqual([true, true, false])
+    expect(l.hit('b', 20)).toBe(true)
+    expect(l.hit('a', 1000)).toBe(true)
+  })
+  it('stays bounded: expired keys go, and the oldest go past the cap', () => {
+    const l = createRateLimiter({ max: 1, windowMs: 1000, maxKeys: 3 })
+    for (const k of ['a', 'b', 'c', 'd']) l.hit(k, 0)
+    expect(l.size()).toBe(3)
+    expect(l.hit('a', 1)).toBe(true) // 'a' was dropped for 'd': a fresh window
+    l.hit('e', 2000)
+    expect(l.size()).toBe(1)
+  })
+  it('reads the caller address from the proxy headers', () => {
+    expect(clientIp(new Headers({ 'x-forwarded-for': ' 1.2.3.4 , 5.6.7.8', 'x-real-ip': '9.9.9.9' }))).toBe('1.2.3.4')
+    expect(clientIp(new Headers({ 'x-real-ip': '9.9.9.9' }))).toBe('9.9.9.9')
+    expect(clientIp(new Headers())).toBe('unknown')
+  })
+})
+
+describe('claimPaidOrder', () => {
+  const memory = () => {
+    const m = new Map<string, string>()
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m }
+  }
+  it('answers true once per order, so an old order page never empties a newer bag', () => {
+    const s = memory()
+    expect(claimPaidOrder(s, 'o-1')).toBe(true)
+    expect(claimPaidOrder(s, 'o-1')).toBe(false)
+    expect(claimPaidOrder(s, 'o-2')).toBe(true)
+    expect(claimPaidOrder(s, 'o-1')).toBe(false)
+    expect(JSON.parse(s.m.get(PAID_ORDER_KEY)!)).toEqual(['o-1', 'o-2'])
+  })
+  it('keeps only the last 20 orders and survives unreadable data', () => {
+    const s = memory()
+    for (let i = 0; i < 25; i++) claimPaidOrder(s, `o-${i}`)
+    expect(JSON.parse(s.m.get(PAID_ORDER_KEY)!)).toHaveLength(20)
+    s.m.set(PAID_ORDER_KEY, '{broken')
+    expect(claimPaidOrder(s, 'o-x')).toBe(true)
+  })
+  it('answers true without storage, or when storage throws', () => {
+    expect(claimPaidOrder(null, 'o-1')).toBe(true)
+    const broken = { getItem: () => { throw new Error('denied') }, setItem: () => { throw new Error('denied') } }
+    expect(claimPaidOrder(broken, 'o-1')).toBe(true)
   })
 })
 

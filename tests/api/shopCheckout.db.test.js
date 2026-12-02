@@ -2,6 +2,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { testDatabaseUrl } from './testDb.js';
 
 vi.mock('../../api/_lib/shopOrderMail.js', () => ({ sendShopOrderMails: vi.fn() }));
+// The default payments (only sweepIfReady uses them here): never the real Stripe.
+const defaultPay = vi.hoisted(() => ({ create: vi.fn(), status: vi.fn(), cancel: vi.fn() }));
+vi.mock('../../api/_lib/shopPayments.js', () => ({ stripePayments: defaultPay }));
 
 const url = testDatabaseUrl();
 if (url) process.env.DATABASE_URL = url;
@@ -9,7 +12,9 @@ if (url) process.env.DATABASE_URL = url;
 const { getPool, initDB } = await import('../../api/db.js');
 const { createProduct, createVariant } = await import('../../api/_lib/shop.js');
 const { getOrder, releaseOrder } = await import('../../api/_lib/shopOrders.js');
-const { startCheckout, confirmOrder, cancelOrder, onPaymentSucceeded, expireStaleOrders } = await import('../../api/_lib/shopCheckout.js');
+const {
+  startCheckout, confirmOrder, cancelOrder, onPaymentSucceeded, expireStaleOrders, markPaid, sweepIfReady, CHECKOUT_SWEEP_LIMIT,
+} = await import('../../api/_lib/shopCheckout.js');
 const { sendShopOrderMails } = await import('../../api/_lib/shopOrderMail.js');
 
 const contact = { email: 'b@example.ch', firstName: 'Anna', familyName: 'Muster', street: 'Weg 1', postcode: '3000', city: 'Bern', phone: '079' };
@@ -167,6 +172,94 @@ describe.skipIf(!url)('checkout orchestration', () => {
     expect((await cancelOrder(db, r.data.orderId, r.data.token, pay)).status).toBe('paid');
     expect(pay.cancel).not.toHaveBeenCalled();
     expect(await stock()).toBe(1);
+  });
+
+  it('confirm: answers the order as pending when Stripe cannot be asked', async () => {
+    const pay = fakePayments({ status: vi.fn(async () => { throw new Error('stripe timeout'); }) });
+    const r = await start(pay);
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const view = await confirmOrder(db, r.data.orderId, r.data.token, pay);
+    err.mockRestore();
+    expect(view).toMatchObject({ id: r.data.orderId, status: 'pending' });
+    expect(view).not.toHaveProperty('token');
+    expect(sendShopOrderMails).not.toHaveBeenCalled();
+  });
+
+  it('markPaid: a failure after the paid commit is logged, never thrown', async () => {
+    const r = await start(fakePayments());
+    // Transactions work; the read after the commit (getOrder) fails.
+    const broken = { connect: () => db.connect(), query: async () => { throw new Error('read failed'); } };
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const f = await markPaid(broken, r.data.orderId, 'pi_after');
+    const logged = err.mock.calls.map(c => c.join(' '));
+    err.mockRestore();
+    expect(f).toMatchObject({ status: 'paid' });
+    expect((await getOrder(db, r.data.orderId)).status).toBe('paid');
+    expect(logged.some(l => l.includes(`[shop] ALERT paid order ${r.data.orderId} mails/refresh failed`))).toBe(true);
+  });
+
+  it('sweep: one order that fails does not stop the others', async () => {
+    const pay = fakePayments();
+    const a = await start(pay);
+    const b = await start(pay);
+    await db.query(`UPDATE shop_orders SET expires_at = NOW() - INTERVAL '2 minutes' WHERE id = $1`, [a.data.orderId]);
+    await db.query(`UPDATE shop_orders SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = $1`, [b.data.orderId]);
+    // The database refuses to lock order A (A comes first: oldest hold).
+    const pool = {
+      query: (...args) => db.query(...args),
+      connect: async () => {
+        const c = await db.connect();
+        return {
+          query: (sql, params) => (/FOR UPDATE/.test(sql) && params?.[0] === a.data.orderId
+            ? Promise.reject(new Error('db hiccup')) : c.query(sql, params)),
+          release: () => c.release(),
+        };
+      },
+    };
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await expireStaleOrders(pool, pay)).toEqual({ released: 1, paid: 0, skipped: 1 });
+    err.mockRestore();
+    expect((await getOrder(db, a.data.orderId)).status).toBe('pending');
+    expect((await getOrder(db, b.data.orderId)).status).toBe('expired');
+    expect(await stock()).toBe(1);
+  });
+
+  it('sweep: handles at most `limit` orders, oldest first', async () => {
+    await db.query('UPDATE shop_variants SET stock = 10 WHERE id = $1', [v.id]);
+    const pay = fakePayments();
+    const ids = [];
+    for (let i = 0; i < 3; i++) ids.push((await start(pay)).data.orderId);
+    for (let i = 0; i < 3; i++) await db.query(`UPDATE shop_orders SET expires_at = NOW() - make_interval(mins => $2) WHERE id = $1`, [ids[i], 10 - i]);
+    expect(await expireStaleOrders(db, pay, { limit: 2 })).toEqual({ released: 2, paid: 0, skipped: 0 });
+    expect((await getOrder(db, ids[0])).status).toBe('expired');
+    expect((await getOrder(db, ids[1])).status).toBe('expired');
+    expect((await getOrder(db, ids[2])).status).toBe('pending');
+  });
+
+  it('checkout: the sweep inside a buyer request is small', async () => {
+    expect(CHECKOUT_SWEEP_LIMIT).toBe(5);
+    await db.query('UPDATE shop_variants SET stock = 10 WHERE id = $1', [v.id]);
+    const pay = fakePayments();
+    for (let i = 0; i < 7; i++) {
+      await startCheckout(db, { lines: [{ variantId: v.id, qty: 1 }], contact: { ...contact, email: `s${i}@example.ch` } }, null, pay);
+    }
+    await db.query(`UPDATE shop_orders SET expires_at = NOW() - INTERVAL '1 minute'`);
+    expect(pay.cancel).not.toHaveBeenCalled();
+    expect((await start(pay)).status).toBe('ok');
+    expect(pay.cancel).toHaveBeenCalledTimes(5);
+    const left = (await db.query(`SELECT COUNT(*)::int AS n FROM shop_orders WHERE status = 'pending' AND expires_at <= NOW()`)).rows[0].n;
+    expect(left).toBe(2);
+  });
+
+  it('sweepIfReady: logs an ALERT line when orders were skipped', async () => {
+    await start(fakePayments());
+    await db.query(`UPDATE shop_orders SET expires_at = NOW() - INTERVAL '1 minute'`);
+    defaultPay.cancel.mockReset().mockRejectedValue(new Error('stripe down'));
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await sweepIfReady();
+    const logged = err.mock.calls.map(c => c.join(' '));
+    err.mockRestore();
+    expect(logged.some(l => l.startsWith('[shop] ALERT sweep skipped 1 expired order'))).toBe(true);
   });
 
   it('a payment that lands after the hold was released still becomes paid', async () => {

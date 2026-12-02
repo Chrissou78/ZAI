@@ -11,6 +11,8 @@ export async function clubJson(path: string, init: { method: 'GET' | 'POST'; bod
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (init.body !== undefined) headers['Content-Type'] = 'application/json'
   if (init.jwt) headers.Authorization = `Bearer ${init.jwt}`
+  // The club starts checkouts only for callers with this secret (its MAIN_REVALIDATE_SECRET).
+  if (process.env.REVALIDATE_SECRET) headers['x-main-site-secret'] = process.env.REVALIDATE_SECRET
   const res = await fetch(`${base}${path}`, {
     method: init.method,
     headers,

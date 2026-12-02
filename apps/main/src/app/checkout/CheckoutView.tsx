@@ -32,7 +32,8 @@ const FIELD: Record<Field, {
 
 const GENERIC = 'Payment could not start. Nothing was charged — please try again.'
 const SHORT = 'Some items sold out while you were choosing — they are marked below. Remove them or lower the quantity to continue.'
-const linesKey = (l: { variantId: string; qty: number }[]) => l.map((x) => `${x.variantId}:${x.qty}`).join(',')
+const TOO_MANY = 'Too many attempts. Please wait a few minutes and try again.'
+const linesKey =(l: { variantId: string; qty: number }[]) => l.map((x) => `${x.variantId}:${x.qty}`).join(',')
 
 export default function CheckoutView({ publishableKey }: { publishableKey: string }) {
   useRefreshLines(true)
@@ -117,6 +118,8 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
   }, [start])
 
   if (!ready) return null
+  // Paid: the payment step emptied the bag and is opening the order page.
+  if (!lines.length && payBusy) return <p className="co-msg" role="status">Payment received. Opening your order…</p>
   if (!lines.length) return <BagEmpty />
 
   const locked = start !== null
@@ -170,6 +173,8 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
         setShort(markShort(lines, ids))
         refresh(ids.length ? ids : lines.map((l) => l.variantId))
         setFormError(SHORT)
+      } else if (res.status === 429) {
+        setFormError(TOO_MANY)
       } else if (res.status === 409 && body?.error === 'too_many_pending') {
         setFormError('You have unfinished checkouts. Please wait 30 minutes or complete one of them.')
       } else if (res.status === 400 && body?.error === 'invalid_contact' && body.fields?.length) {

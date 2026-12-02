@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'crypto';
 import { getPool, initDB, requireAdmin, shopTablesReady } from '../db.js';
 import { applyCors, authenticate } from '../middleware.js';
 import {
@@ -39,11 +40,34 @@ function refreshMain(paths) {
 
 const CHECKOUT_STATUS = { unavailable: 409, too_many_pending: 409, invalid_total: 400, payment_unavailable: 502 };
 
+const digest = (s) => createHash('sha256').update(s).digest();
+let warnedNoMainSecret = false;
+
+/**
+ * Only the main site may start checkouts (each one holds stock for 30 minutes):
+ * it sends MAIN_REVALIDATE_SECRET in x-main-site-secret. Unset (local/dev):
+ * any caller, with a one-time warning.
+ */
+function fromMainSite(req) {
+  const secret = process.env.MAIN_REVALIDATE_SECRET;
+  if (!secret) {
+    if (!warnedNoMainSecret) {
+      warnedNoMainSecret = true;
+      console.warn('[shop] MAIN_REVALIDATE_SECRET is not set: checkouts are accepted from any caller (local/dev only)');
+    }
+    return true;
+  }
+  const given = req.headers?.['x-main-site-secret'];
+  if (typeof given !== 'string' || !given) return false;
+  return timingSafeEqual(digest(given), digest(secret));
+}
+
 async function handleCheckout(req, res, segments, method, query) {
   res.setHeader('Cache-Control', 'no-store');
   const db = getPool();
 
   if (segments.length === 1 && segments[0] === 'checkout' && method === 'POST') {
+    if (!fromMainSite(req)) return fail(res, 403, 'forbidden');
     const v = validateCheckoutInput(req.body);
     if (!v.ok) return res.status(400).json({ success: false, error: v.error, ...(v.fields ? { fields: v.fields } : {}) });
     // Signed-in members get the order on their account; a bad token just means guest.

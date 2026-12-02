@@ -15,8 +15,12 @@ import {
 
 const refreshMain = () => { notifyMain(['/']).catch(() => {}); };
 
+/** At most this many expired holds are cleared inside a buyer's request (each may be a Stripe call). */
+export const CHECKOUT_SWEEP_LIMIT = 5;
+
 export async function startCheckout(pool, { lines, contact }, userId, payments = stripePayments) {
-  await expireStaleOrders(pool, payments).catch(e => console.error('[shop] sweep before checkout failed:', e.message));
+  await expireStaleOrders(pool, payments, { limit: CHECKOUT_SWEEP_LIMIT })
+    .catch(e => console.error('[shop] sweep before checkout failed:', e.message));
   const r = await createPendingOrder(pool, { lines, contact, userId });
   if (r.status !== 'ok') return r;
   const { order } = r;
@@ -36,23 +40,40 @@ export async function startCheckout(pool, { lines, contact }, userId, payments =
   }
 }
 
-/** Paid transition + its side effects, only when the order newly became paid. */
+/**
+ * Paid transition + its side effects, only when the order newly became paid.
+ * Once the paid state is committed nothing may throw: a failed mail or refresh
+ * is logged as an alert (the order is paid either way, and the admin lists it).
+ */
 export async function markPaid(pool, orderId, paymentIntentId) {
   const f = await fulfilShopOrder(pool, orderId, paymentIntentId);
   if (f.status === 'paid') {
-    const o = await getOrder(pool, orderId);
-    if (o) sendShopOrderMails(o);
-    refreshMain();
+    try {
+      const o = await getOrder(pool, orderId);
+      if (o) sendShopOrderMails(o);
+      refreshMain();
+    } catch (e) {
+      console.error(`[shop] ALERT paid order ${orderId} mails/refresh failed:`, e.message);
+    }
   }
   return f;
 }
 
-/** The buyer's done page: asks Stripe when the order is not paid yet. */
+/**
+ * The buyer's done page: asks Stripe when the order is not paid yet. When Stripe
+ * cannot be asked the order is answered as it stands (pending: the page keeps
+ * waiting, the webhook or the sweep settles it).
+ */
 export async function confirmOrder(pool, id, token, payments = stripePayments) {
   const o = await getOrderForBuyer(pool, id, token);
   if (!o) return null;
   if (o.status !== 'paid' && o.paymentIntentId) {
-    const status = await payments.status(o.paymentIntentId);
+    let status;
+    try { status = await payments.status(o.paymentIntentId); }
+    catch (e) {
+      console.error(`[shop] could not ask Stripe about ${o.paymentIntentId} for ${o.orderRef}:`, e.message);
+      return buyerView(o);
+    }
     if (status === 'succeeded') await markPaid(pool, o.id, o.paymentIntentId);
   }
   return buyerView(await getOrder(pool, id));
@@ -90,23 +111,32 @@ export async function onPaymentSucceeded(pool, pi) {
   return true;
 }
 
-/** Gives back the stock of holds that ran out; pays the ones Stripe says were paid. */
-export async function expireStaleOrders(pool, payments = stripePayments) {
+/**
+ * Gives back the stock of holds that ran out; pays the ones Stripe says were paid.
+ * At most `limit` orders per run, oldest first. One order that fails (Stripe or
+ * the database) is counted as skipped and kept for the next run; the rest go on.
+ */
+export async function expireStaleOrders(pool, payments = stripePayments, { limit = 100 } = {}) {
   const out = { released: 0, paid: 0, skipped: 0 };
-  for (const o of await listStalePending(pool)) {
-    let outcome = 'none';
-    if (o.paymentIntentId) {
-      try { outcome = await payments.cancel(o.paymentIntentId); }
-      catch (e) {
-        console.error(`[shop] could not cancel payment ${o.paymentIntentId}; keeping the hold:`, e.message);
-        out.skipped++;
-        continue;
+  for (const o of await listStalePending(pool, limit)) {
+    try {
+      let outcome = 'none';
+      if (o.paymentIntentId) {
+        try { outcome = await payments.cancel(o.paymentIntentId); }
+        catch (e) {
+          console.error(`[shop] could not cancel payment ${o.paymentIntentId}; keeping the hold:`, e.message);
+          out.skipped++;
+          continue;
+        }
       }
-    }
-    if (outcome === 'succeeded') {
-      if ((await markPaid(pool, o.id, o.paymentIntentId)).status === 'paid') out.paid++;
-    } else if (await releaseOrder(pool, o.id, 'expired')) {
-      out.released++;
+      if (outcome === 'succeeded') {
+        if ((await markPaid(pool, o.id, o.paymentIntentId)).status === 'paid') out.paid++;
+      } else if (await releaseOrder(pool, o.id, 'expired')) {
+        out.released++;
+      }
+    } catch (e) {
+      console.error(`[shop] could not settle expired order ${o.id}; keeping it for the next sweep:`, e.message);
+      out.skipped++;
     }
   }
   if (out.released) refreshMain();
@@ -118,7 +148,8 @@ export async function sweepIfReady() {
   if (!shopTablesReady()) return;
   try {
     const r = await expireStaleOrders(getPool());
-    if (r.released || r.paid || r.skipped) console.log('[shop] sweep:', JSON.stringify(r));
+    if (r.skipped) console.error(`[shop] ALERT sweep skipped ${r.skipped} expired order(s); they stay held until a sweep succeeds:`, JSON.stringify(r));
+    else if (r.released || r.paid) console.log('[shop] sweep:', JSON.stringify(r));
   } catch (e) {
     console.error('[shop] sweep failed:', e.message);
   }

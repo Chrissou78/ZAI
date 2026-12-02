@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useBag } from '@/components/bag/BagProvider'
 import { formatChf, variantLabel } from '@/lib/bag'
-import type { BuyerOrder } from '@/lib/checkout'
+import { claimPaidOrder, paidOrderStore, type BuyerOrder } from '@/lib/checkout'
 
 type View =
   | { kind: 'loading' }
@@ -73,11 +73,12 @@ export default function DoneView() {
     }
   }, [orderId, token, missing, run])
 
-  // The order is paid: the bag has done its job.
+  // The order is paid: the bag has done its job. Once per order (usually already
+  // done by the payment step), so revisiting this page never empties a newer bag.
   useEffect(() => {
     if (view.kind === 'paid' && !cleared.current) {
       cleared.current = true
-      clear()
+      if (claimPaidOrder(paidOrderStore(), view.order.id)) clear()
     }
   }, [view, clear])
 
