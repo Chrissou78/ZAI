@@ -80,3 +80,27 @@ Main site service:
 - `STRIPE_PUBLISHABLE_KEY`: the publishable key of the same Stripe account
   (`pk_test_…` on a preview). Read when `/checkout` is served, so a change needs
   a restart, not a rebuild.
+
+Who may start a checkout:
+
+- The club starts checkouts only for callers sending `x-main-site-secret` equal
+  to its `MAIN_REVALIDATE_SECRET` (other callers get 403). The main site sends
+  its `REVALIDATE_SECRET`, so the two must match (see above). With
+  `MAIN_REVALIDATE_SECRET` unset the club accepts any caller and logs a warning
+  once: local and dev only.
+- The main site allows 10 checkout starts per visitor address per 15 minutes
+  (429 after that), so one visitor cannot hold the whole stock.
+
+Before taking real money:
+
+- One Stripe mode per database. Never point a club with test keys and a club
+  with live keys at the same database. Before going live, delete the test orders
+  (`shop_orders`, `shop_order_lines` and their `shop_stock_moves` rows) and check
+  the stock.
+- Run the checkout on the long-lived server (`server.js` on Dokploy), not on
+  Vercel functions: the 5-minute sweep and the order mails need a running
+  process.
+- Live keys need HTTPS on both sites, and `COOKIE_SECURE=false` removed from
+  the main site.
+- The logs mark what needs a person with `[shop] ALERT` (a paid order whose
+  mails failed, a sweep that could not release some holds): watch for it.
