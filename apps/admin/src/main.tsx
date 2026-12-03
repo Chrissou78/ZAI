@@ -1,8 +1,12 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client';
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import './i18n'
+import './styles/tokens.css'
+import './ui/ui.css'
+import App from './App'
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <h1>zai admin</h1>
+    <App />
   </React.StrictMode>,
-);
+)
