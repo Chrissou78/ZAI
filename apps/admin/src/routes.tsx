@@ -5,6 +5,8 @@ import ClubOrdersPage from './sections/club/ClubOrdersPage'
 import CollectiblesPage from './sections/club/CollectiblesPage'
 import DealsPage from './sections/club/DealsPage'
 import PointsPage from './sections/club/PointsPage'
+import PromosPage from './sections/club/PromosPage'
+import StoriesPage from './sections/content/StoriesPage'
 import EventsPage from './sections/main/EventsPage'
 import OrdersPage from './sections/main/OrdersPage'
 import ProductsPage from './sections/main/ProductsPage'
@@ -27,9 +29,9 @@ export function AppRoutes() {
       <Route path="/club/collectibles" element={<CollectiblesPage />} />
       <Route path="/club/orders" element={<ClubOrdersPage />} />
       <Route path="/club/points" element={<PointsPage />} />
-      <Route path="/club/promos" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.promos" />} />
+      <Route path="/club/promos" element={<PromosPage />} />
 
-      <Route path="/content/stories" element={<ComingSoon groupKey="admin.nav.content" titleKey="admin.nav.stories" />} />
+      <Route path="/content/stories" element={<StoriesPage />} />
 
       <Route path="/system/checks" element={<ComingSoon groupKey="admin.nav.system" titleKey="admin.nav.checks" />} />
 

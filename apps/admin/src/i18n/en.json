@@ -444,7 +444,13 @@
         "loadFailed": "The claims could not be loaded.",
         "edit": "Edit this promo",
         "done": "Done"
-      }
+      },
+      "removed": "Promo removed.",
+      "removeTitle": "Remove promo?",
+      "members": "Club members: {{n}}",
+      "colPromo": "Promo",
+      "colPoints": "Points",
+      "colClaimed": "Claims"
     },
     "shop": {
       "views": {
@@ -681,6 +687,18 @@
         "count_other": "{{count}} events, {{shown}} shown on the main site",
         "count_few": "{{count}} events, {{shown}} shown on the main site",
         "count_many": "{{count}} events, {{shown}} shown on the main site"
+      }
+    },
+    "stories": {
+      "loadFailed": "The stories could not be loaded.",
+      "removed": "Story removed.",
+      "scheduled": "Scheduled",
+      "scheduleHint": "A date in the future schedules the story: members see it from then on.",
+      "filterLabel": "Filter stories",
+      "filters": {
+        "all": "All",
+        "main": "On main site",
+        "club": "Club only"
       }
     }
   },

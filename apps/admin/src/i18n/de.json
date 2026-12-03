@@ -444,7 +444,13 @@
         "loadFailed": "Die Einlösungen konnten nicht geladen werden.",
         "edit": "Diese Promo bearbeiten",
         "done": "Fertig"
-      }
+      },
+      "removed": "Aktion entfernt.",
+      "removeTitle": "Aktion entfernen?",
+      "members": "Club-Mitglieder: {{n}}",
+      "colPromo": "Aktion",
+      "colPoints": "Punkte",
+      "colClaimed": "Einlösungen"
     },
     "shop": {
       "views": {
@@ -681,6 +687,18 @@
         "count_other": "{{count}} Events, {{shown}} auf der Hauptseite",
         "count_few": "{{count}} Events, {{shown}} auf der Hauptseite",
         "count_many": "{{count}} Events, {{shown}} auf der Hauptseite"
+      }
+    },
+    "stories": {
+      "loadFailed": "Die Stories konnten nicht geladen werden.",
+      "removed": "Story entfernt.",
+      "scheduled": "Geplant",
+      "scheduleHint": "Ein Datum in der Zukunft plant die Story ein: Mitglieder sehen sie ab dann.",
+      "filterLabel": "Stories filtern",
+      "filters": {
+        "all": "Alle",
+        "main": "Auf der Hauptseite",
+        "club": "Nur Club"
       }
     }
   },

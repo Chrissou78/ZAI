@@ -444,7 +444,13 @@
         "loadFailed": "无法加载领取记录。",
         "edit": "编辑此促销",
         "done": "完成"
-      }
+      },
+      "removed": "活动已移除。",
+      "removeTitle": "移除活动？",
+      "members": "俱乐部会员：{{n}}",
+      "colPromo": "活动",
+      "colPoints": "积分",
+      "colClaimed": "领取数"
     },
     "shop": {
       "views": {
@@ -681,6 +687,18 @@
         "count_other": "{{count}} 个活动，{{shown}} 个显示在主站",
         "count_few": "{{count}} 个活动，{{shown}} 个显示在主站",
         "count_many": "{{count}} 个活动，{{shown}} 个显示在主站"
+      }
+    },
+    "stories": {
+      "loadFailed": "无法加载故事。",
+      "removed": "故事已移除。",
+      "scheduled": "已排期",
+      "scheduleHint": "设置未来的日期即可排期：会员将从该时间起看到此故事。",
+      "filterLabel": "筛选故事",
+      "filters": {
+        "all": "全部",
+        "main": "主站展示",
+        "club": "仅俱乐部"
       }
     }
   },

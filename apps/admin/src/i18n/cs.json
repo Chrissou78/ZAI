@@ -444,7 +444,13 @@
         "loadFailed": "Uplatnění se nepodařilo načíst.",
         "edit": "Upravit tuto promo akci",
         "done": "Hotovo"
-      }
+      },
+      "removed": "Akce byla odstraněna.",
+      "removeTitle": "Odstranit akci?",
+      "members": "Členové klubu: {{n}}",
+      "colPromo": "Akce",
+      "colPoints": "Body",
+      "colClaimed": "Uplatnění"
     },
     "shop": {
       "views": {
@@ -681,6 +687,18 @@
         "count_other": "{{count}} akcí, {{shown}} na hlavním webu",
         "count_few": "{{count}} akce, {{shown}} na hlavním webu",
         "count_many": "{{count}} akce, {{shown}} na hlavním webu"
+      }
+    },
+    "stories": {
+      "loadFailed": "Příběhy se nepodařilo načíst.",
+      "removed": "Příběh byl odstraněn.",
+      "scheduled": "Naplánováno",
+      "scheduleHint": "Datum v budoucnosti příběh naplánuje: členové ho uvidí od tohoto okamžiku.",
+      "filterLabel": "Filtrovat příběhy",
+      "filters": {
+        "all": "Vše",
+        "main": "Na hlavním webu",
+        "club": "Jen klub"
       }
     }
   },

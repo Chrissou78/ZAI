@@ -444,7 +444,13 @@
         "loadFailed": "Les réclamations n’ont pas pu être chargées.",
         "edit": "Modifier cette promo",
         "done": "Terminé"
-      }
+      },
+      "removed": "Promotion supprimée.",
+      "removeTitle": "Supprimer la promotion ?",
+      "members": "Membres du club : {{n}}",
+      "colPromo": "Promotion",
+      "colPoints": "Points",
+      "colClaimed": "Utilisations"
     },
     "shop": {
       "views": {
@@ -681,6 +687,18 @@
         "count_other": "{{count}} événements, {{shown}} sur le site principal",
         "count_few": "{{count}} événements, {{shown}} sur le site principal",
         "count_many": "{{count}} événements, {{shown}} sur le site principal"
+      }
+    },
+    "stories": {
+      "loadFailed": "Les stories n’ont pas pu être chargées.",
+      "removed": "Story supprimée.",
+      "scheduled": "Programmée",
+      "scheduleHint": "Une date future programme la story : les membres la voient à partir de ce moment.",
+      "filterLabel": "Filtrer les stories",
+      "filters": {
+        "all": "Toutes",
+        "main": "Sur le site principal",
+        "club": "Club uniquement"
       }
     }
   },
