@@ -77,7 +77,8 @@
       "rejectionFailed": "Rejection failed",
       "mintStartFailed": "Could not start minting: {{error}}",
       "unknownError": "Unknown error",
-      "productsFailed": "Could not load the products to choose from."
+      "productsFailed": "Could not load the products to choose from.",
+      "cardFailed": "Could not load the Experience Card to mint."
     },
     "empty": {
       "noClaimsFiltered": "No {{status}} claim requests.",
@@ -124,7 +125,8 @@
       "noteHint": "Required to reject. Sent to the member with the rejection.",
       "confirmTitle": "Validate and mint?",
       "confirmBody": "This mints the NFT to the member's wallet: {{product}}. It cannot be undone.",
-      "statusHeader": "Status"
+      "statusHeader": "Status",
+      "productNotListed": "The product named in this claim is not in the list. Choose the product to mint."
     },
     "productOrder": {
       "button": "Product order",

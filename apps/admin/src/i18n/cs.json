@@ -77,7 +77,8 @@
       "rejectionFailed": "Zamítnutí se nezdařilo",
       "mintStartFailed": "Nepodařilo se zahájit vytváření: {{error}}",
       "unknownError": "Neznámá chyba",
-      "productsFailed": "Produkty k výběru se nepodařilo načíst."
+      "productsFailed": "Produkty k výběru se nepodařilo načíst.",
+      "cardFailed": "Kartu Experience ke mintování se nepodařilo načíst."
     },
     "empty": {
       "noClaimsFiltered": "Žádné žádosti se stavem {{status}}.",
@@ -124,7 +125,8 @@
       "noteHint": "Nutné pro zamítnutí. Odešle se členovi spolu se zamítnutím.",
       "confirmTitle": "Ověřit a mintovat?",
       "confirmBody": "Tím se NFT vytvoří v peněžence člena: {{product}}. Nelze vrátit zpět.",
-      "statusHeader": "Stav"
+      "statusHeader": "Stav",
+      "productNotListed": "Produkt uvedený v této žádosti není v seznamu. Vyberte produkt k mintování."
     },
     "productOrder": {
       "button": "Pořadí produktů",

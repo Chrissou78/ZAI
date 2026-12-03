@@ -171,7 +171,7 @@ export default function ClaimsPage() {
 
       {ready && claims.length > 0 && (
         <>
-          <Table columns={columns} rows={rows} rowKey={(c) => c.id} onRowClick={setReview} selectedKey={review?.id}maxHeight="none" />
+          <Table columns={columns} rows={rows} rowKey={(c) => c.id} onRowClick={setReview} selectedKey={review?.id} maxHeight="none" />
 
           {totalPages > 1 && (
             <nav className="c-pager" aria-label={t('admin.pagination.label')}>
@@ -206,7 +206,7 @@ export default function ClaimsPage() {
       {zoomId && (
         <Dialog wide title={t('admin.claim.proofOfPurchase')} onClose={() => setZoomId(null)}>
           <div className="c-zoom">
-            <ProofImage claimId={zoomId} alt={t('admin.claim.proofAlt')} className="c-zoom__img" />
+            <ProofImage claimId={zoomId} alt={t('admin.claim.proofAlt')} className="c-zoom__img" priority />
           </div>
         </Dialog>
       )}

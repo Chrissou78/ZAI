@@ -77,7 +77,8 @@
       "rejectionFailed": "拒绝操作失败",
       "mintStartFailed": "无法开始铸造：{{error}}",
       "unknownError": "未知错误",
-      "productsFailed": "无法加载可选择的产品。"
+      "productsFailed": "无法加载可选择的产品。",
+      "cardFailed": "无法加载要铸造的体验卡。"
     },
     "empty": {
       "noClaimsFiltered": "暂无{{status}}的认领申请。",
@@ -124,7 +125,8 @@
       "noteHint": "拒绝时必填，将随拒绝通知一并发送给会员。",
       "confirmTitle": "验证并铸造？",
       "confirmBody": "这将向会员的钱包铸造 NFT：{{product}}。此操作无法撤销。",
-      "statusHeader": "状态"
+      "statusHeader": "状态",
+      "productNotListed": "此申请中的产品不在列表中，请选择要铸造的产品。"
     },
     "productOrder": {
       "button": "产品排序",

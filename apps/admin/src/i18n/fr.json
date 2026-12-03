@@ -77,7 +77,8 @@
       "rejectionFailed": "Le refus a échoué",
       "mintStartFailed": "La création n'a pu être lancée : {{error}}",
       "unknownError": "Erreur inconnue",
-      "productsFailed": "Impossible de charger les produits à choisir."
+      "productsFailed": "Impossible de charger les produits à choisir.",
+      "cardFailed": "Impossible de charger l'Experience Card à créer."
     },
     "empty": {
       "noClaimsFiltered": "Aucune demande {{status}}.",
@@ -124,7 +125,8 @@
       "noteHint": "Obligatoire pour refuser. Envoyée au membre avec le refus.",
       "confirmTitle": "Valider et créer le NFT ?",
       "confirmBody": "Cela crée le NFT dans le portefeuille du membre : {{product}}. Cette action est irréversible.",
-      "statusHeader": "Statut"
+      "statusHeader": "Statut",
+      "productNotListed": "Le produit indiqué dans cette demande ne figure pas dans la liste. Choisissez le produit à créer."
     },
     "productOrder": {
       "button": "Ordre des produits",

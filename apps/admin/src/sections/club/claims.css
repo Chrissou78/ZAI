@@ -26,6 +26,7 @@
 .c-prod__name { font-weight: 600; word-break: break-word; }
 .c-strong { font-weight: 600; word-break: break-word; }
 .c-wrap { word-break: break-all; }
+.c-retry { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; }
 .c-foot-msg { flex: 1 1 200px; align-self: center; margin-right: auto; }
 .c-zoom { display: flex; justify-content: center; }
 .c-zoom__img { max-width: 100%; max-height: 72vh; width: auto; height: auto; border-radius: 6px; object-fit: contain; }

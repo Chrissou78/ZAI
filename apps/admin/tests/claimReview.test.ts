@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest'
+import { canValidate, initialRwaId } from '../src/sections/club/claimUtil'
+import { createJobQueue } from '../src/sections/club/jobQueue'
+
+const options = [{ rwaId: 'r1' }, { rwaId: 'r2' }]
+const plain = { productId: 'r2', productName: 'Ski jacket' }
+const cardClaim = { productId: 'stale', productName: 'zai Experience Club Card' }
+
+describe('initialRwaId', () => {
+  it('keeps the claim product when it is among the options', () => {
+    expect(initialRwaId(plain, options, null)).toBe('r2')
+  })
+  it('is empty when the claim product is not an option', () => {
+    expect(initialRwaId({ ...plain, productId: 'gone' }, options, null)).toBe('')
+    expect(initialRwaId({ ...plain, productId: null }, options, null)).toBe('')
+  })
+  it('is empty when no options loaded', () => {
+    expect(initialRwaId(plain, [], null)).toBe('')
+  })
+  it('uses the resolved card for an Experience Card claim, never the stale id', () => {
+    expect(initialRwaId(cardClaim, [], { rwaId: 'card1' })).toBe('card1')
+    expect(initialRwaId(cardClaim, [], null)).toBe('')
+  })
+})
+
+describe('canValidate', () => {
+  const base = { isCard: false, rwaId: 'r1', options, card: null, busy: false }
+  it('needs a selected product that is visible among the options', () => {
+    expect(canValidate(base)).toBe(true)
+    expect(canValidate({ ...base, rwaId: 'hidden' })).toBe(false)
+    expect(canValidate({ ...base, rwaId: '' })).toBe(false)
+    expect(canValidate({ ...base, options: [] })).toBe(false)
+  })
+  it('is off while busy', () => {
+    expect(canValidate({ ...base, busy: true })).toBe(false)
+  })
+  it('needs the resolved card for an Experience Card claim', () => {
+    expect(canValidate({ ...base, isCard: true, rwaId: 'card1', card: { rwaId: 'card1' } })).toBe(true)
+    expect(canValidate({ ...base, isCard: true, rwaId: 'card1', card: null })).toBe(false)
+  })
+})
+
+describe('job queue', () => {
+  const deferred = () => {
+    let resolve!: (v: string) => void
+    const promise = new Promise<string>((r) => (resolve = r))
+    return { promise, resolve }
+  }
+  const tick = () => new Promise((r) => setTimeout(r, 0))
+
+  it('runs at most max jobs, and a high-priority request jumps the waiting ones', async () => {
+    const q = createJobQueue(1)
+    const started: string[] = []
+    const jobs: Record<string, ReturnType<typeof deferred>> = {}
+    const run = (k: string) => () => {
+      started.push(k)
+      jobs[k] = deferred()
+      return jobs[k].promise
+    }
+    q.request('a', run('a'))
+    q.request('b', run('b'))
+    q.request('c', run('c'))
+    q.request('d', run('d'), true)
+    expect(started).toEqual(['a'])
+    jobs.a.resolve('a')
+    await tick()
+    expect(started).toEqual(['a', 'd'])
+    jobs.d.resolve('d')
+    await tick()
+    expect(started).toEqual(['a', 'd', 'b'])
+  })
+
+  it('bumps an already waiting job when it is requested with priority', async () => {
+    const q = createJobQueue(1)
+    const started: string[] = []
+    const jobs: Record<string, ReturnType<typeof deferred>> = {}
+    const run = (k: string) => () => {
+      started.push(k)
+      jobs[k] = deferred()
+      return jobs[k].promise
+    }
+    q.request('a', run('a'))
+    q.request('b', run('b'))
+    const c1 = q.request('c', run('c'))
+    const c2 = q.request('c', run('c'), true)
+    expect(c1.promise).toBe(c2.promise)
+    jobs.a.resolve('a')
+    await tick()
+    expect(started).toEqual(['a', 'c'])
+  })
+
+  it('drops a waiting job once all its consumers released, but keeps it while one remains', async () => {
+    const q = createJobQueue(1)
+    const started: string[] = []
+    const jobs: Record<string, ReturnType<typeof deferred>> = {}
+    const run = (k: string) => () => {
+      started.push(k)
+      jobs[k] = deferred()
+      return jobs[k].promise
+    }
+    q.request('a', run('a'))
+    const b = q.request('b', run('b'))
+    const c1 = q.request('c', run('c'))
+    const c2 = q.request('c', run('c'))
+    b.release()
+    c1.release()
+    await expect(b.promise).rejects.toThrow('cancelled')
+    expect(q.size()).toBe(1)
+    jobs.a.resolve('a')
+    await tick()
+    expect(started).toEqual(['a', 'c'])
+    jobs.c.resolve('c')
+    await expect(c2.promise).resolves.toBe('c')
+  })
+})

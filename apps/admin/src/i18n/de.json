@@ -77,7 +77,8 @@
       "rejectionFailed": "Ablehnung fehlgeschlagen",
       "mintStartFailed": "Prägung konnte nicht gestartet werden: {{error}}",
       "unknownError": "Unbekannter Fehler",
-      "productsFailed": "Die Produkte zur Auswahl konnten nicht geladen werden."
+      "productsFailed": "Die Produkte zur Auswahl konnten nicht geladen werden.",
+      "cardFailed": "Die zu mintende Experience Card konnte nicht geladen werden."
     },
     "empty": {
       "noClaimsFiltered": "Keine {{status}} Anspruchsanfragen.",
@@ -124,7 +125,8 @@
       "noteHint": "Zum Ablehnen erforderlich. Wird dem Mitglied mit der Ablehnung gesendet.",
       "confirmTitle": "Bestätigen und minten?",
       "confirmBody": "Dadurch wird das NFT in die Wallet des Mitglieds gemintet: {{product}}. Dies kann nicht rückgängig gemacht werden.",
-      "statusHeader": "Status"
+      "statusHeader": "Status",
+      "productNotListed": "Das im Antrag genannte Produkt ist nicht in der Liste. Bitte das zu mintende Produkt auswählen."
     },
     "productOrder": {
       "button": "Produktreihenfolge",

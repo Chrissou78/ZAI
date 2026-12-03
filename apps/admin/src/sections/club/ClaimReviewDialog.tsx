@@ -15,7 +15,7 @@ import {
   type ClaimRequest,
   type ExperienceCard,
 } from './claimsApi'
-import { claimTone, isExperienceCardClaim } from './claimUtil'
+import { canValidate, claimTone, initialRwaId, isExperienceCardClaim } from './claimUtil'
 import ProductThumb from './ProductThumb'
 import ProofImage from './ProofImage'
 import './claims.css'
@@ -38,7 +38,10 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
 
   const [products, setProducts] = useState<ClaimableProduct[]>([])
   const [card, setCard] = useState<ExperienceCard | null>(null)
-  const [rwaId, setRwaId] = useState(claim.productId || '')
+  const [optionsFailed, setOptionsFailed] = useState(false)
+  const [optionsLoading, setOptionsLoading] = useState(pending)
+  // Always a visible selection: set from the loaded options, never from the raw claim.
+  const [rwaId, setRwaId] = useState('')
   const [note, setNote] = useState(claim.adminNote || '')
   const [noteError, setNoteError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -46,31 +49,48 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
   const [confirming, setConfirming] = useState(false)
 
   // What can be minted: the Experience Card resolves by itself, anything else is picked.
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!pending) return
     let cancelled = false
+    setOptionsLoading(true)
+    setOptionsFailed(false)
     if (isCard) {
       fetchExperienceCard()
         .then((c) => {
-          if (cancelled || !c?.rwaId) return
+          if (cancelled) return
+          if (!c?.rwaId) {
+            setOptionsFailed(true)
+            return
+          }
           setCard(c)
-          setRwaId(c.rwaId)
+          setRwaId(initialRwaId(claim, [], c))
         })
-        .catch(() => {})
+        .catch(() => {
+          if (!cancelled) setOptionsFailed(true)
+        })
+        .finally(() => {
+          if (!cancelled) setOptionsLoading(false)
+        })
     } else {
       fetchClaimable()
         .then((list) => {
-          if (!cancelled) setProducts(list)
+          if (cancelled) return
+          setProducts(list)
+          setRwaId((current) => (list.some((o) => o.rwaId === current) ? current : initialRwaId(claim, list, null)))
         })
         .catch(() => {
-          if (!cancelled) setError(t('admin.errors.productsFailed'))
+          if (!cancelled) setOptionsFailed(true)
+        })
+        .finally(() => {
+          if (!cancelled) setOptionsLoading(false)
         })
     }
     return () => {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [claim.id])
+  }, [claim.id, attempt])
 
   const submitted = (() => {
     const d = new Date(claim.createdAt)
@@ -79,6 +99,8 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
 
   const picked = products.find((p) => p.rwaId === rwaId)
   const mintImage = isCard ? card?.image || productImage : picked?.image || ''
+  const mintName = isCard ? card?.name || '' : picked?.name || ''
+  const ready = canValidate({ isCard, rwaId, options: products, card, busy })
 
   const validate = async () => {
     setError(null)
@@ -140,7 +162,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
               <button type="button" className="btn" onClick={reject} disabled={busy}>
                 {t('admin.claim.reject')}
               </button>
-              <button type="button" className="btn btn--primary" onClick={() => setConfirming(true)} disabled={busy || !rwaId}>
+              <button type="button" className="btn btn--primary" onClick={() => setConfirming(true)} disabled={!ready}>
                 {busy ? t('admin.claim.processing') : t('admin.claim.validateAndMint')}
               </button>
             </>
@@ -150,7 +172,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
         <div className="c-review">
           <div className="c-review__side">
             <button type="button" className="c-proofbox" onClick={onZoom} aria-label={t('admin.claim.clickToZoom')}>
-              <ProofImage claimId={claim.id} alt={t('admin.claim.proofAlt')} className="c-proofbox__img" />
+              <ProofImage claimId={claim.id} alt={t('admin.claim.proofAlt')} className="c-proofbox__img" priority />
             </button>
             <p className="m-dim">{t('admin.claim.proofOfPurchase')} · {t('admin.claim.clickToZoom')}</p>
           </div>
@@ -199,14 +221,24 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
                     <div className="c-prod c-prod--flat">
                       <ProductThumb src={mintImage} name={card?.name} size={36} />
                       <div className="c-prod__text">
-                        <p className="c-strong">{card?.name || t('admin.claim.experienceCardName')}</p>
+                        <p className="c-strong">{card?.name || (optionsLoading ? t('admin.app.loading') : t('admin.claim.experienceCardName'))}</p>
                         <p className="m-dim">{t('admin.claim.membershipCardAuto')}</p>
                       </div>
                     </div>
+                    {optionsFailed && (
+                      <div className="c-retry">
+                        <p className="m-error" role="alert">
+                          {t('admin.errors.cardFailed')}
+                        </p>
+                        <button type="button" className="btn btn--sm" onClick={() => setAttempt((n) => n + 1)}>
+                          {t('admin.app.retry')}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <Field label={t('admin.claim.selectProductToMint')}>
-                    <select value={rwaId} onChange={(e) => setRwaId(e.target.value)} disabled={busy}>
+                    <select value={rwaId} onChange={(e) => setRwaId(e.target.value)} disabled={busy || optionsLoading}>
                       <option value="">{t('admin.claim.selectProductPlaceholder')}</option>
                       {products.map((p) => (
                         <option key={p.rwaId} value={p.rwaId}>
@@ -217,6 +249,19 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
                       ))}
                     </select>
                   </Field>
+                )}
+                {!isCard && optionsFailed && (
+                  <div className="c-retry">
+                    <p className="m-error" role="alert">
+                      {t('admin.errors.productsFailed')}
+                    </p>
+                    <button type="button" className="btn btn--sm" onClick={() => setAttempt((n) => n + 1)}>
+                      {t('admin.app.retry')}
+                    </button>
+                  </div>
+                )}
+                {!isCard && !optionsFailed && !optionsLoading && claim.productId && !products.some((o) => o.rwaId === claim.productId) && (
+                  <p className="m-dim">{t('admin.claim.productNotListed')}</p>
                 )}
                 {!isCard && picked && (
                   <div className="c-prod c-prod--flat">
@@ -252,7 +297,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
       {confirming && (
         <ConfirmDialog
           title={t('admin.claim.confirmTitle')}
-          body={t('admin.claim.confirmBody', { product: (isCard ? card?.name : picked?.name) || claim.productName || '' })}
+          body={t('admin.claim.confirmBody', { product: mintName })}
           confirmLabel={t('admin.claim.validateAndMint')}
           onConfirm={validate}
           onCancel={() => setConfirming(false)}
