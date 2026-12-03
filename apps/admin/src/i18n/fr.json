@@ -198,7 +198,11 @@
       "endsOn": "Fin le {{date}}",
       "spotsLeft": "{{left}}/{{total}} places",
       "pointsOnly": "Points uniquement",
-      "pointsCost": "{{points}} points"
+      "pointsCost": "{{points}} points",
+      "loadFailed": "Impossible de charger les offres.",
+      "removed": "Offre supprimée.",
+      "colPrice": "Prix",
+      "colAvailability": "Disponibilité"
     },
     "dealForm": {
       "editTitle": "Modifier l'offre",
@@ -245,7 +249,8 @@
       "pointsOff": "Les points sont désactivés pour cette offre — les membres paient uniquement en CHF.",
       "pointsCapValue": "Les membres peuvent déduire jusqu’à CHF {{chf}} en points.",
       "pointsCoverFull": "couvrir le prix complet ({{points}} pts)",
-      "pointsTurnOff": "désactiver les points"
+      "pointsTurnOff": "désactiver les points",
+      "removeTitle": "Supprimer l'offre"
     },
     "collectibles": {
       "infoText": "Les séries de collectibles sont créées via la base de données et liées aux NFT Engage. Ce panneau affiche l'état actuel de toutes les séries et cartes. Pour ajouter une série ou une carte, utilisez directement la base de données ou contactez l'équipe technique.",
@@ -257,7 +262,8 @@
       "claimedByYou": "{{count}} réclamées par vous",
       "pts": "{{count}} pts",
       "claimed": "✓ Réclamée",
-      "closed": "Close"
+      "closed": "Close",
+      "loadFailed": "Impossible de charger les objets de collection."
     },
     "mediaForm": {
       "editTitle": "Modifier le récit",
@@ -313,7 +319,17 @@
       "granted_few": "{{amount}} pts attribués à {{count}} membres.",
       "skippedDuplicate": "{{count}} ignoré(s) — attribution déjà soumise.",
       "loadFailed": "Les membres n'ont pu être chargés.",
-      "grantFailed": "L'attribution n'a pu être finalisée. Aucun point n'a été attribué."
+      "grantFailed": "L'attribution n'a pu être finalisée. Aucun point n'a été attribué.",
+      "history": {
+        "title": "Historique",
+        "hint": "Les 100 derniers points attribués ou retirés manuellement.",
+        "empty": "Aucune attribution manuelle pour le moment.",
+        "loadFailed": "Impossible de charger l'historique.",
+        "date": "Date",
+        "member": "Membre",
+        "amount": "Points",
+        "note": "Motif"
+      }
     },
     "orders": {
       "loadFailed": "Les commandes n'ont pu être chargées.",

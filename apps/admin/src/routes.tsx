@@ -1,6 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { ComingSoon } from './sections/ComingSoon'
 import ClaimsPage from './sections/club/ClaimsPage'
+import ClubOrdersPage from './sections/club/ClubOrdersPage'
+import CollectiblesPage from './sections/club/CollectiblesPage'
+import DealsPage from './sections/club/DealsPage'
+import PointsPage from './sections/club/PointsPage'
 import EventsPage from './sections/main/EventsPage'
 import OrdersPage from './sections/main/OrdersPage'
 import ProductsPage from './sections/main/ProductsPage'
@@ -19,10 +23,10 @@ export function AppRoutes() {
       <Route path="/main/events" element={<EventsPage />} />
 
       <Route path="/club/claims" element={<ClaimsPage />} />
-      <Route path="/club/deals" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.deals" />} />
-      <Route path="/club/collectibles" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.collectibles" />} />
-      <Route path="/club/orders" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.orders" />} />
-      <Route path="/club/points" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.points" />} />
+      <Route path="/club/deals" element={<DealsPage />} />
+      <Route path="/club/collectibles" element={<CollectiblesPage />} />
+      <Route path="/club/orders" element={<ClubOrdersPage />} />
+      <Route path="/club/points" element={<PointsPage />} />
       <Route path="/club/promos" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.promos" />} />
 
       <Route path="/content/stories" element={<ComingSoon groupKey="admin.nav.content" titleKey="admin.nav.stories" />} />

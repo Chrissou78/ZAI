@@ -198,7 +198,11 @@
       "endsOn": "Endet am {{date}}",
       "spotsLeft": "{{left}}/{{total}} Plätze",
       "pointsOnly": "Nur Punkte",
-      "pointsCost": "{{points}} Punkte"
+      "pointsCost": "{{points}} Punkte",
+      "loadFailed": "Die Deals konnten nicht geladen werden.",
+      "removed": "Deal entfernt.",
+      "colPrice": "Preis",
+      "colAvailability": "Verfügbarkeit"
     },
     "dealForm": {
       "editTitle": "Angebot bearbeiten",
@@ -245,7 +249,8 @@
       "pointsOff": "Punkte sind für dieses Angebot deaktiviert — Mitglieder zahlen nur in CHF.",
       "pointsCapValue": "Mitglieder können bis zu CHF {{chf}} mit Punkten abziehen.",
       "pointsCoverFull": "vollen Preis abdecken ({{points}} Pkt.)",
-      "pointsTurnOff": "Punkte deaktivieren"
+      "pointsTurnOff": "Punkte deaktivieren",
+      "removeTitle": "Deal entfernen"
     },
     "collectibles": {
       "infoText": "Sammelkarten-Drops werden über die Datenbank erstellt und mit Engage-NFTs verknüpft. Dieses Panel zeigt den aktuellen Status aller Serien und Karten. Um eine neue Serie oder Karte hinzuzufügen, verwenden Sie direkt die Datenbank oder wenden Sie sich an das Entwicklerteam.",
@@ -257,7 +262,8 @@
       "claimedByYou": "{{count}} von Ihnen eingelöst",
       "pts": "{{count}} Pkt.",
       "claimed": "✓ Eingelöst",
-      "closed": "Geschlossen"
+      "closed": "Geschlossen",
+      "loadFailed": "Die Sammelobjekte konnten nicht geladen werden."
     },
     "mediaForm": {
       "editTitle": "Beitrag bearbeiten",
@@ -313,7 +319,17 @@
       "granted_few": "{{amount}} Pkt. an {{count}} Mitglieder vergeben.",
       "skippedDuplicate": "{{count}} übersprungen — Vergabe wurde bereits übermittelt.",
       "loadFailed": "Mitglieder konnten nicht geladen werden.",
-      "grantFailed": "Die Vergabe konnte nicht abgeschlossen werden. Es wurden keine Punkte vergeben."
+      "grantFailed": "Die Vergabe konnte nicht abgeschlossen werden. Es wurden keine Punkte vergeben.",
+      "history": {
+        "title": "Verlauf",
+        "hint": "Die letzten 100 von Hand vergebenen oder abgezogenen Punkte.",
+        "empty": "Noch keine manuellen Gutschriften.",
+        "loadFailed": "Der Verlauf konnte nicht geladen werden.",
+        "date": "Datum",
+        "member": "Mitglied",
+        "amount": "Punkte",
+        "note": "Grund"
+      }
     },
     "orders": {
       "loadFailed": "Bestellungen konnten nicht geladen werden.",

@@ -198,7 +198,11 @@
       "endsOn": "截止于 {{date}}",
       "spotsLeft": "{{left}}/{{total}} 个名额",
       "pointsOnly": "仅限积分",
-      "pointsCost": "{{points}} 积分"
+      "pointsCost": "{{points}} 积分",
+      "loadFailed": "无法加载优惠。",
+      "removed": "优惠已移除。",
+      "colPrice": "价格",
+      "colAvailability": "可用情况"
     },
     "dealForm": {
       "editTitle": "编辑优惠",
@@ -245,7 +249,8 @@
       "pointsOff": "此优惠已关闭积分抵扣 — 会员仅以 CHF 支付。",
       "pointsCapValue": "会员最多可用积分抵扣 CHF {{chf}}。",
       "pointsCoverFull": "覆盖全额（{{points}} 分）",
-      "pointsTurnOff": "关闭积分"
+      "pointsTurnOff": "关闭积分",
+      "removeTitle": "移除优惠"
     },
     "collectibles": {
       "infoText": "收藏卡系列通过数据库创建，并与 Engage NFT 关联。此面板显示所有系列和卡片的当前状态。如需添加新系列或卡片，请直接使用数据库或联系开发团队。",
@@ -257,7 +262,8 @@
       "claimedByYou": "您已领取 {{count}} 张",
       "pts": "{{count}} 积分",
       "claimed": "✓ 已领取",
-      "closed": "已结束"
+      "closed": "已结束",
+      "loadFailed": "无法加载收藏品。"
     },
     "mediaForm": {
       "editTitle": "编辑报道",
@@ -313,7 +319,17 @@
       "granted_few": "已向 {{count}} 位会员发放 {{amount}} 分。",
       "skippedDuplicate": "{{count}} 位已跳过 — 该发放已提交过。",
       "loadFailed": "无法加载会员列表。",
-      "grantFailed": "发放未能完成，未发放任何积分。"
+      "grantFailed": "发放未能完成，未发放任何积分。",
+      "history": {
+        "title": "历史记录",
+        "hint": "最近 100 条手动发放或扣除的积分。",
+        "empty": "暂无手动发放记录。",
+        "loadFailed": "无法加载历史记录。",
+        "date": "日期",
+        "member": "会员",
+        "amount": "积分",
+        "note": "原因"
+      }
     },
     "orders": {
       "loadFailed": "无法加载订单。",

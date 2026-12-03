@@ -198,7 +198,11 @@
       "endsOn": "Ends {{date}}",
       "spotsLeft": "{{left}}/{{total}} spots",
       "pointsOnly": "Points only",
-      "pointsCost": "{{points}} points"
+      "pointsCost": "{{points}} points",
+      "loadFailed": "Deals could not be loaded.",
+      "removed": "Deal removed.",
+      "colPrice": "Price",
+      "colAvailability": "Availability"
     },
     "dealForm": {
       "editTitle": "Edit Deal",
@@ -245,7 +249,8 @@
       "pointsOff": "Points are off for this deal — members pay in CHF only.",
       "pointsCapValue": "Members can take up to CHF {{chf}} off with points.",
       "pointsCoverFull": "cover the full price ({{points}} pts)",
-      "pointsTurnOff": "turn points off"
+      "pointsTurnOff": "turn points off",
+      "removeTitle": "Remove deal"
     },
     "collectibles": {
       "infoText": "Collectible drops are created via the database and linked to Engage NFTs. This panel shows the current state of all series and cards. To add a new series or card, use the database directly or contact the dev team.",
@@ -257,7 +262,8 @@
       "claimedByYou": "{{count}} claimed by you",
       "pts": "{{count}} pts",
       "claimed": "✓ Claimed",
-      "closed": "Closed"
+      "closed": "Closed",
+      "loadFailed": "Collectibles could not be loaded."
     },
     "mediaForm": {
       "editTitle": "Edit Story",
@@ -313,7 +319,17 @@
       "granted_few": "Awarded {{amount}} pts to {{count}} members.",
       "skippedDuplicate": "{{count}} skipped as an already-submitted grant.",
       "loadFailed": "Members could not be loaded.",
-      "grantFailed": "The grant could not be completed. No points were awarded."
+      "grantFailed": "The grant could not be completed. No points were awarded.",
+      "history": {
+        "title": "History",
+        "hint": "The latest 100 points granted or deducted by hand.",
+        "empty": "No manual grants yet.",
+        "loadFailed": "The history could not be loaded.",
+        "date": "Date",
+        "member": "Member",
+        "amount": "Points",
+        "note": "Reason"
+      }
     },
     "orders": {
       "loadFailed": "Orders could not be loaded.",

@@ -198,7 +198,11 @@
       "endsOn": "Končí {{date}}",
       "spotsLeft": "{{left}}/{{total}} míst",
       "pointsOnly": "Pouze za body",
-      "pointsCost": "{{points}} bodů"
+      "pointsCost": "{{points}} bodů",
+      "loadFailed": "Nabídky se nepodařilo načíst.",
+      "removed": "Nabídka byla odstraněna.",
+      "colPrice": "Cena",
+      "colAvailability": "Dostupnost"
     },
     "dealForm": {
       "editTitle": "Upravit nabídku",
@@ -245,7 +249,8 @@
       "pointsOff": "Body jsou pro tuto nabídku vypnuté — členové platí pouze v CHF.",
       "pointsCapValue": "Členové mohou body snížit cenu až o {{chf}} CHF.",
       "pointsCoverFull": "pokrýt celou cenu ({{points}} b.)",
-      "pointsTurnOff": "vypnout body"
+      "pointsTurnOff": "vypnout body",
+      "removeTitle": "Odstranit nabídku"
     },
     "collectibles": {
       "infoText": "Sběratelské dropy se vytvářejí přes databázi a propojují s NFT Engage. Tento panel zobrazuje aktuální stav všech sérií a karet. Novou sérii nebo kartu přidejte přímo v databázi nebo kontaktujte vývojový tým.",
@@ -257,7 +262,8 @@
       "claimedByYou": "{{count}} získáno vámi",
       "pts": "{{count}} b.",
       "claimed": "✓ Získáno",
-      "closed": "Uzavřeno"
+      "closed": "Uzavřeno",
+      "loadFailed": "Sběratelské předměty se nepodařilo načíst."
     },
     "mediaForm": {
       "editTitle": "Upravit příběh",
@@ -313,7 +319,17 @@
       "granted_few": "Přiděleno {{amount}} b. {{count}} členům.",
       "skippedDuplicate": "{{count}} přeskočeno jako již odeslané přidělení.",
       "loadFailed": "Členy se nepodařilo načíst.",
-      "grantFailed": "Přidělení se nepodařilo dokončit. Žádné body nebyly přiděleny."
+      "grantFailed": "Přidělení se nepodařilo dokončit. Žádné body nebyly přiděleny.",
+      "history": {
+        "title": "Historie",
+        "hint": "Posledních 100 bodů připsaných nebo odečtených ručně.",
+        "empty": "Zatím žádná ruční připsání.",
+        "loadFailed": "Historii se nepodařilo načíst.",
+        "date": "Datum",
+        "member": "Člen",
+        "amount": "Body",
+        "note": "Důvod"
+      }
     },
     "orders": {
       "loadFailed": "Objednávky se nepodařilo načíst.",
