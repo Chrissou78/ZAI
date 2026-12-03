@@ -59,7 +59,8 @@
       "all": "alle",
       "count_one": "{{count}} Anspruch",
       "count_other": "{{count}} Ansprüche",
-      "count_few": "{{count}} Ansprüche"
+      "count_few": "{{count}} Ansprüche",
+      "label": "Nach Status filtern"
     },
     "status": {
       "pending": "ausstehend",
@@ -75,7 +76,8 @@
       "validationFailed": "Validierung fehlgeschlagen",
       "rejectionFailed": "Ablehnung fehlgeschlagen",
       "mintStartFailed": "Prägung konnte nicht gestartet werden: {{error}}",
-      "unknownError": "Unbekannter Fehler"
+      "unknownError": "Unbekannter Fehler",
+      "productsFailed": "Die Produkte zur Auswahl konnten nicht geladen werden."
     },
     "empty": {
       "noClaimsFiltered": "Keine {{status}} Anspruchsanfragen.",
@@ -85,11 +87,14 @@
       "product": "Produkt",
       "unnamedProduct": "Unbenanntes Produkt",
       "submitted": "Eingereicht am {{date}}",
-      "proofAlt": "Nachweis"
+      "proofAlt": "Nachweis",
+      "submittedHeader": "Eingereicht"
     },
     "pagination": {
       "prev": "← Zurück",
-      "next": "Weiter →"
+      "next": "Weiter →",
+      "label": "Seiten",
+      "pageOf": "Seite {{page}} von {{total}}"
     },
     "modal": {
       "reviewTitle": "Anspruchsanfrage prüfen"
@@ -112,7 +117,14 @@
       "notePlaceholder": "Notiz hinzufügen…",
       "reject": "Ablehnen",
       "validateAndMint": "Validieren & Prägen",
-      "processing": "Wird verarbeitet…"
+      "processing": "Wird verarbeitet…",
+      "mintQueued": "Das Minten wurde gestartet. Der Antrag wird als bestätigt markiert, sobald das NFT bestätigt ist.",
+      "rejectedToast": "Antrag abgelehnt. Das Mitglied wurde benachrichtigt.",
+      "noteRequired": "Bitte vor dem Ablehnen eine Notiz hinzufügen.",
+      "noteHint": "Zum Ablehnen erforderlich. Wird dem Mitglied mit der Ablehnung gesendet.",
+      "confirmTitle": "Bestätigen und minten?",
+      "confirmBody": "Dadurch wird das NFT in die Wallet des Mitglieds gemintet: {{product}}. Dies kann nicht rückgängig gemacht werden.",
+      "statusHeader": "Status"
     },
     "productOrder": {
       "button": "Produktreihenfolge",
@@ -132,7 +144,9 @@
       "discardConfirm": "Änderungen an der Reihenfolge verwerfen?",
       "disabledBadge": "Deaktiviert",
       "toggleLabel": "{{name}} in der Registrierungsliste anbieten",
-      "switchHint": "Schalten Sie ein Produkt aus, um es Mitgliedern nicht mehr anzubieten. Bereits registrierte Produkte sind davon nicht betroffen."
+      "switchHint": "Schalten Sie ein Produkt aus, um es Mitgliedern nicht mehr anzubieten. Bereits registrierte Produkte sind davon nicht betroffen.",
+      "discardTitle": "Änderungen verwerfen?",
+      "discard": "Verwerfen"
     }
   },
   "adminStore": {

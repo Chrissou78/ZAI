@@ -59,7 +59,8 @@
       "all": "全部",
       "count_one": "{{count}} 项申请",
       "count_other": "{{count}} 项申请",
-      "count_few": "{{count}} 项申请"
+      "count_few": "{{count}} 项申请",
+      "label": "按状态筛选"
     },
     "status": {
       "pending": "待处理",
@@ -75,7 +76,8 @@
       "validationFailed": "验证失败",
       "rejectionFailed": "拒绝操作失败",
       "mintStartFailed": "无法开始铸造：{{error}}",
-      "unknownError": "未知错误"
+      "unknownError": "未知错误",
+      "productsFailed": "无法加载可选择的产品。"
     },
     "empty": {
       "noClaimsFiltered": "暂无{{status}}的认领申请。",
@@ -85,11 +87,14 @@
       "product": "产品",
       "unnamedProduct": "未命名产品",
       "submitted": "提交于 {{date}}",
-      "proofAlt": "凭证"
+      "proofAlt": "凭证",
+      "submittedHeader": "提交时间"
     },
     "pagination": {
       "prev": "← 上一页",
-      "next": "下一页 →"
+      "next": "下一页 →",
+      "label": "分页",
+      "pageOf": "第 {{page}} 页，共 {{total}} 页"
     },
     "modal": {
       "reviewTitle": "审核认领申请"
@@ -112,7 +117,14 @@
       "notePlaceholder": "添加备注…",
       "reject": "拒绝",
       "validateAndMint": "验证并铸造",
-      "processing": "处理中…"
+      "processing": "处理中…",
+      "mintQueued": "已开始铸造。NFT 确认后，申请将变为已验证。",
+      "rejectedToast": "申请已拒绝，已通知会员。",
+      "noteRequired": "拒绝前请添加备注。",
+      "noteHint": "拒绝时必填，将随拒绝通知一并发送给会员。",
+      "confirmTitle": "验证并铸造？",
+      "confirmBody": "这将向会员的钱包铸造 NFT：{{product}}。此操作无法撤销。",
+      "statusHeader": "状态"
     },
     "productOrder": {
       "button": "产品排序",
@@ -132,7 +144,9 @@
       "discardConfirm": "放弃对排序的更改？",
       "disabledBadge": "已停用",
       "toggleLabel": "在认领列表中提供{{name}}",
-      "switchHint": "关闭某个产品后，会员将无法再选择它。已认领的产品不受影响。"
+      "switchHint": "关闭某个产品后，会员将无法再选择它。已认领的产品不受影响。",
+      "discardTitle": "放弃更改？",
+      "discard": "放弃"
     }
   },
   "adminStore": {

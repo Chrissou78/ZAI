@@ -59,7 +59,8 @@
       "all": "toutes",
       "count_one": "{{count}} demande",
       "count_other": "{{count}} demandes",
-      "count_few": "{{count}} demandes"
+      "count_few": "{{count}} demandes",
+      "label": "Filtrer par statut"
     },
     "status": {
       "pending": "en attente",
@@ -75,7 +76,8 @@
       "validationFailed": "La validation a échoué",
       "rejectionFailed": "Le refus a échoué",
       "mintStartFailed": "La création n'a pu être lancée : {{error}}",
-      "unknownError": "Erreur inconnue"
+      "unknownError": "Erreur inconnue",
+      "productsFailed": "Impossible de charger les produits à choisir."
     },
     "empty": {
       "noClaimsFiltered": "Aucune demande {{status}}.",
@@ -85,11 +87,14 @@
       "product": "Produit",
       "unnamedProduct": "Produit sans nom",
       "submitted": "Soumise le {{date}}",
-      "proofAlt": "Preuve"
+      "proofAlt": "Preuve",
+      "submittedHeader": "Soumise"
     },
     "pagination": {
       "prev": "← Précédent",
-      "next": "Suivant →"
+      "next": "Suivant →",
+      "label": "Pages",
+      "pageOf": "Page {{page}} sur {{total}}"
     },
     "modal": {
       "reviewTitle": "Examiner la demande"
@@ -112,7 +117,14 @@
       "notePlaceholder": "Ajouter une note…",
       "reject": "Refuser",
       "validateAndMint": "Valider et créer",
-      "processing": "Traitement…"
+      "processing": "Traitement…",
+      "mintQueued": "La création du NFT a démarré. La demande passera à validée une fois le NFT confirmé.",
+      "rejectedToast": "Demande refusée. Le membre a été informé.",
+      "noteRequired": "Ajoutez une note avant de refuser.",
+      "noteHint": "Obligatoire pour refuser. Envoyée au membre avec le refus.",
+      "confirmTitle": "Valider et créer le NFT ?",
+      "confirmBody": "Cela crée le NFT dans le portefeuille du membre : {{product}}. Cette action est irréversible.",
+      "statusHeader": "Statut"
     },
     "productOrder": {
       "button": "Ordre des produits",
@@ -132,7 +144,9 @@
       "discardConfirm": "Abandonner vos modifications de l’ordre ?",
       "disabledBadge": "Désactivé",
       "toggleLabel": "Proposer {{name}} dans la liste d’enregistrement",
-      "switchHint": "Désactivez un produit pour ne plus le proposer aux membres. Les produits déjà enregistrés ne sont pas concernés."
+      "switchHint": "Désactivez un produit pour ne plus le proposer aux membres. Les produits déjà enregistrés ne sont pas concernés.",
+      "discardTitle": "Abandonner les modifications ?",
+      "discard": "Abandonner"
     }
   },
   "adminStore": {

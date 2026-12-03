@@ -59,7 +59,8 @@
       "all": "all",
       "count_one": "{{count}} claim",
       "count_other": "{{count}} claims",
-      "count_few": "{{count}} claims"
+      "count_few": "{{count}} claims",
+      "label": "Filter by status"
     },
     "status": {
       "pending": "pending",
@@ -75,7 +76,8 @@
       "validationFailed": "Validation failed",
       "rejectionFailed": "Rejection failed",
       "mintStartFailed": "Could not start minting: {{error}}",
-      "unknownError": "Unknown error"
+      "unknownError": "Unknown error",
+      "productsFailed": "Could not load the products to choose from."
     },
     "empty": {
       "noClaimsFiltered": "No {{status}} claim requests.",
@@ -85,11 +87,14 @@
       "product": "Product",
       "unnamedProduct": "Unnamed product",
       "submitted": "Submitted {{date}}",
-      "proofAlt": "Proof"
+      "proofAlt": "Proof",
+      "submittedHeader": "Submitted"
     },
     "pagination": {
       "prev": "← Prev",
-      "next": "Next →"
+      "next": "Next →",
+      "label": "Pages",
+      "pageOf": "Page {{page}} of {{total}}"
     },
     "modal": {
       "reviewTitle": "Review Claim Request"
@@ -112,7 +117,14 @@
       "notePlaceholder": "Add a note…",
       "reject": "Reject",
       "validateAndMint": "Validate & Mint",
-      "processing": "Processing…"
+      "processing": "Processing…",
+      "mintQueued": "Minting started. The claim turns validated once the NFT is confirmed.",
+      "rejectedToast": "Claim rejected. The member has been notified.",
+      "noteRequired": "Add a note before rejecting.",
+      "noteHint": "Required to reject. Sent to the member with the rejection.",
+      "confirmTitle": "Validate and mint?",
+      "confirmBody": "This mints the NFT to the member's wallet: {{product}}. It cannot be undone.",
+      "statusHeader": "Status"
     },
     "productOrder": {
       "button": "Product order",
@@ -132,7 +144,9 @@
       "discardConfirm": "Discard your changes to the order?",
       "disabledBadge": "Disabled",
       "toggleLabel": "Offer {{name}} in the claim list",
-      "switchHint": "Switch a product off to stop offering it to members. Products already claimed are not affected."
+      "switchHint": "Switch a product off to stop offering it to members. Products already claimed are not affected.",
+      "discardTitle": "Discard changes?",
+      "discard": "Discard"
     }
   },
   "adminStore": {

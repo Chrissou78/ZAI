@@ -59,7 +59,8 @@
       "all": "vše",
       "count_one": "{{count}} žádost",
       "count_other": "{{count}} žádostí",
-      "count_few": "{{count}} žádosti"
+      "count_few": "{{count}} žádosti",
+      "label": "Filtrovat podle stavu"
     },
     "status": {
       "pending": "čeká",
@@ -75,7 +76,8 @@
       "validationFailed": "Ověření se nezdařilo",
       "rejectionFailed": "Zamítnutí se nezdařilo",
       "mintStartFailed": "Nepodařilo se zahájit vytváření: {{error}}",
-      "unknownError": "Neznámá chyba"
+      "unknownError": "Neznámá chyba",
+      "productsFailed": "Produkty k výběru se nepodařilo načíst."
     },
     "empty": {
       "noClaimsFiltered": "Žádné žádosti se stavem {{status}}.",
@@ -85,11 +87,14 @@
       "product": "Produkt",
       "unnamedProduct": "Produkt bez názvu",
       "submitted": "Odesláno {{date}}",
-      "proofAlt": "Doklad"
+      "proofAlt": "Doklad",
+      "submittedHeader": "Odesláno"
     },
     "pagination": {
       "prev": "← Předchozí",
-      "next": "Další →"
+      "next": "Další →",
+      "label": "Stránky",
+      "pageOf": "Strana {{page}} z {{total}}"
     },
     "modal": {
       "reviewTitle": "Posoudit žádost o registraci"
@@ -112,7 +117,14 @@
       "notePlaceholder": "Přidat poznámku…",
       "reject": "Zamítnout",
       "validateAndMint": "Ověřit a vytvořit",
-      "processing": "Zpracování…"
+      "processing": "Zpracování…",
+      "mintQueued": "Mintování bylo zahájeno. Žádost se označí jako ověřená, jakmile bude NFT potvrzeno.",
+      "rejectedToast": "Žádost byla zamítnuta. Člen byl informován.",
+      "noteRequired": "Před zamítnutím přidejte poznámku.",
+      "noteHint": "Nutné pro zamítnutí. Odešle se členovi spolu se zamítnutím.",
+      "confirmTitle": "Ověřit a mintovat?",
+      "confirmBody": "Tím se NFT vytvoří v peněžence člena: {{product}}. Nelze vrátit zpět.",
+      "statusHeader": "Stav"
     },
     "productOrder": {
       "button": "Pořadí produktů",
@@ -132,7 +144,9 @@
       "discardConfirm": "Zahodit změny pořadí?",
       "disabledBadge": "Vypnuto",
       "toggleLabel": "Nabízet {{name}} v seznamu k registraci",
-      "switchHint": "Vypnutím produktu ho přestanete nabízet členům. Již zaregistrované produkty to neovlivní."
+      "switchHint": "Vypnutím produktu ho přestanete nabízet členům. Již zaregistrované produkty to neovlivní.",
+      "discardTitle": "Zahodit změny?",
+      "discard": "Zahodit"
     }
   },
   "adminStore": {

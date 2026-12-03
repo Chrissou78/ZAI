@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { ComingSoon } from './sections/ComingSoon'
+import ClaimsPage from './sections/club/ClaimsPage'
 import EventsPage from './sections/main/EventsPage'
 import OrdersPage from './sections/main/OrdersPage'
 import ProductsPage from './sections/main/ProductsPage'
@@ -17,7 +18,7 @@ export function AppRoutes() {
       <Route path="/main/orders" element={<OrdersPage />} />
       <Route path="/main/events" element={<EventsPage />} />
 
-      <Route path="/club/claims" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.claims" />} />
+      <Route path="/club/claims" element={<ClaimsPage />} />
       <Route path="/club/deals" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.deals" />} />
       <Route path="/club/collectibles" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.collectibles" />} />
       <Route path="/club/orders" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.orders" />} />
