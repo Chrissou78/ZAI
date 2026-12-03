@@ -1,5 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { ComingSoon } from './sections/ComingSoon'
+import EventsPage from './sections/main/EventsPage'
+import OrdersPage from './sections/main/OrdersPage'
+import ProductsPage from './sections/main/ProductsPage'
 
 /*
  * One route per sidebar entry. Each ComingSoon is replaced by the real section
@@ -10,9 +13,9 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<ComingSoon titleKey="admin.nav.overview" />} />
 
-      <Route path="/main/products" element={<ComingSoon groupKey="admin.nav.mainSite" titleKey="admin.nav.products" />} />
-      <Route path="/main/orders" element={<ComingSoon groupKey="admin.nav.mainSite" titleKey="admin.nav.orders" />} />
-      <Route path="/main/events" element={<ComingSoon groupKey="admin.nav.mainSite" titleKey="admin.nav.events" />} />
+      <Route path="/main/products" element={<ProductsPage />} />
+      <Route path="/main/orders" element={<OrdersPage />} />
+      <Route path="/main/events" element={<EventsPage />} />
 
       <Route path="/club/claims" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.claims" />} />
       <Route path="/club/deals" element={<ComingSoon groupKey="admin.nav.club" titleKey="admin.nav.deals" />} />

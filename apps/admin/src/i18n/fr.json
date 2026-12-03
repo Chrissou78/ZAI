@@ -17,6 +17,7 @@
       "retry": "Réessayer",
       "loadFailed": "Impossible de charger.",
       "saved": "Enregistré",
+      "shopUnavailable": "La boutique du site principal n'est pas configurée sur ce serveur.",
       "preview": "Aperçu",
       "comingNext": "Bientôt disponible",
       "comingNextHint": "Cette rubrique est en cours de transfert vers la nouvelle administration.",

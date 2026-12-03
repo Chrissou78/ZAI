@@ -17,6 +17,7 @@
       "retry": "重试",
       "loadFailed": "无法加载。",
       "saved": "已保存",
+      "shopUnavailable": "此服务器上未设置主网站商店。",
       "preview": "预览",
       "comingNext": "即将推出",
       "comingNextHint": "此栏目正在迁移到新的管理后台。",

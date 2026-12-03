@@ -17,6 +17,7 @@
       "retry": "Zkusit znovu",
       "loadFailed": "Nepodařilo se načíst.",
       "saved": "Uloženo",
+      "shopUnavailable": "Obchod hlavního webu není na tomto serveru nastaven.",
       "preview": "Náhled",
       "comingNext": "Připravujeme",
       "comingNextHint": "Tato sekce se právě přesouvá do nové administrace.",

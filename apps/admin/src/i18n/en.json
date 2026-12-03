@@ -17,6 +17,7 @@
       "retry": "Retry",
       "loadFailed": "Could not load.",
       "saved": "Saved",
+      "shopUnavailable": "Main site shop is not set up on this server.",
       "preview": "Preview",
       "comingNext": "Coming next",
       "comingNextHint": "This section is being moved into the new admin.",

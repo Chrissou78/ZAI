@@ -17,6 +17,7 @@
       "retry": "Erneut versuchen",
       "loadFailed": "Konnte nicht geladen werden.",
       "saved": "Gespeichert",
+      "shopUnavailable": "Der Shop der Hauptseite ist auf diesem Server nicht eingerichtet.",
       "preview": "Vorschau",
       "comingNext": "Folgt in Kürze",
       "comingNextHint": "Dieser Bereich wird gerade in die neue Verwaltung übernommen.",
