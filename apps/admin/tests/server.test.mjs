@@ -69,6 +69,46 @@ describe('admin server', () => {
     expect(await r.json()).toEqual({ error: 'api_unreachable' });
     s.close();
   });
+  it('fails the browser request when the upstream body is cut short', async () => {
+    const cut = http.createServer((req, res) => {
+      res.writeHead(200, { 'content-type': 'application/json', 'content-length': '100' });
+      res.write('{"partial":');
+      setTimeout(() => req.socket.destroy(), 50);
+    });
+    const cutUrl = await listen(cut);
+    const s = http.createServer(createServer({ apiUrl: cutUrl, distDir: dist }));
+    const u = await listen(s);
+    let body = null, failed = false;
+    try {
+      const r = await fetch(`${u}/api/cut`);
+      body = await r.text();
+    } catch { failed = true; }
+    s.close(); cut.close();
+    expect(failed).toBe(true);
+    expect(body).toBeNull();
+  });
+  it('closes the upstream request when the client aborts', async () => {
+    let closedAt = 0;
+    let started;
+    const startedP = new Promise(r => { started = r; });
+    const slow = http.createServer((req, res) => {
+      res.on('close', () => { closedAt = Date.now(); });
+      started();   // never answers
+    });
+    const slowUrl = await listen(slow);
+    const s = http.createServer(createServer({ apiUrl: slowUrl, distDir: dist }));
+    const u = await listen(s);
+    const ac = new AbortController();
+    const p = fetch(`${u}/api/slow`, { signal: ac.signal }).catch(() => 'aborted');
+    await startedP;
+    const t0 = Date.now();
+    ac.abort();
+    expect(await p).toBe('aborted');
+    for (let i = 0; i < 40 && !closedAt; i++) await new Promise(r => setTimeout(r, 50));
+    s.close(); slow.closeAllConnections?.(); slow.close();
+    expect(closedAt).toBeGreaterThan(0);
+    expect(closedAt - t0).toBeLessThan(3000);
+  });
   it('refuses to start without an API URL', () => {
     expect(() => createServer({ apiUrl: '', distDir: dist })).toThrow(/ZAI_API_URL/);
   });

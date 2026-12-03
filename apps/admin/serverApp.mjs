@@ -38,13 +38,18 @@ export function createServer({ apiUrl, distDir }) {
       const h = { ...up.headers };
       delete h['transfer-encoding']; delete h['connection'];
       res.writeHead(up.statusCode || 502, h);
+      // A response cut short upstream must fail for the browser, never end cleanly.
+      up.on('aborted', () => res.destroy());
+      up.on('error', () => res.destroy());
       up.pipe(res);
     });
     out.on('timeout', () => out.destroy(new Error('timeout')));
     out.on('error', () => {
       if (!res.headersSent) res.status(502).json({ error: 'api_unreachable' });
-      else res.end();
+      else res.destroy();
     });
+    // Client went away before we finished: stop the upstream call too.
+    res.on('close', () => { if (!res.writableFinished) out.destroy(); });
     req.pipe(out);
   });
 
