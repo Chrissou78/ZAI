@@ -107,3 +107,39 @@ Before taking real money:
   the main site.
 - The logs mark what needs a person with `[shop] ALERT` (a paid order whose
   mails failed, a sweep that could not release some holds): watch for it.
+## Admin app (`apps/admin`)
+
+A standalone back office for both sites (overview, main-site shop and orders,
+club claims, deals, orders, points, promos, stories, and a checks page). It
+replaces the admin pages inside the club frontend once it is live; the club's
+own admin pages keep working until then.
+
+- Dokploy service: Dockerfile build, Dockerfile path `apps/admin/Dockerfile`,
+  build context the repository root (`.`), port 3000.
+- Runtime env `ZAI_API_URL`: the club API's internal URL (for example
+  `http://zai:3000`). The admin's own server serves the built files and forwards
+  `/api/*` to it, so the browser only talks to the admin's origin (no CORS, no
+  API address in the build). It refuses to start without it.
+- Optional build args: `VITE_COMPANY_ID`, `VITE_ENV_LABEL`.
+- Domain: add one for the service (only OS systems AG can create subdomains of
+  zai.ch). After a DNS change, add or change the domain in Dokploy so Traefik
+  retries the certificate.
+- WalletTwo: sign-in runs in WalletTwo's frame, so the admin's domain must be
+  added to WalletTwo's allowed sites for the company.
+- On the club API, set `ADMIN_URL` to the admin's address (for example
+  `https://zai-admin.example.com`). The claim-review email's "Review Claims"
+  button then opens `${ADMIN_URL}/club/claims`; unset, it opens the club's
+  `/admin` as before.
+- On the club frontend, set `VITE_ADMIN_URL` (build-time) to the same address.
+  The sidebar's "Claim requests" and "Store content" links then go to the admin
+  app (`/club/claims` and `/`) as plain links in the same tab; unset, they stay
+  the club's own pages.
+
+Client addresses and the club's per-IP limits: the admin's server forwards
+`X-Forwarded-For` with the connecting address appended (it adds its own hop to
+whatever it received). Traefik, with Dokploy's default of not trusting
+forwarded headers from clients, replaces any `X-Forwarded-For` a visitor sends
+with the real address, so the club's per-IP rate limits see real visitors and
+a visitor cannot spoof an address. Do not enable trusting forwarded headers
+from all IPs in Traefik: that would let anyone choose the address the club
+rate-limits on.

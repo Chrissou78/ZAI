@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { sendMail, ADMIN_INBOX } from '../_lib/mailer.js';
 import { claimReceivedEmail } from '../_lib/emails/claimReceived.js';
+import { adminReviewUrl } from '../_lib/adminUrl.js';
 import {
   applyCors,
   authenticate,
@@ -602,7 +603,7 @@ async function notifyClaimReceived(userEmail, userName, productName) {
       ['Product', safeProduct],
       ['Status', '<span style="color:#e6a817;font-weight:600;">Pending Review</span>'],
     ]) +
-    emailBtn('Review Claims', `${FRONTEND()}/admin`);
+    emailBtn('Review Claims', adminReviewUrl(FRONTEND()));
 
   // The member's copy is zai's own designed template; the team's stays in
   // the standard shell, with the review link.

@@ -1,11 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { ComingSoon } from './sections/ComingSoon'
+import Overview from './sections/Overview'
 import ClaimsPage from './sections/club/ClaimsPage'
 import ClubOrdersPage from './sections/club/ClubOrdersPage'
 import CollectiblesPage from './sections/club/CollectiblesPage'
 import DealsPage from './sections/club/DealsPage'
 import PointsPage from './sections/club/PointsPage'
 import PromosPage from './sections/club/PromosPage'
+import ChecksPage from './sections/system/ChecksPage'
 import StoriesPage from './sections/content/StoriesPage'
 import EventsPage from './sections/main/EventsPage'
 import OrdersPage from './sections/main/OrdersPage'
@@ -18,7 +19,7 @@ import ProductsPage from './sections/main/ProductsPage'
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<ComingSoon titleKey="admin.nav.overview" />} />
+      <Route path="/" element={<Overview />} />
 
       <Route path="/main/products" element={<ProductsPage />} />
       <Route path="/main/orders" element={<OrdersPage />} />
@@ -33,7 +34,7 @@ export function AppRoutes() {
 
       <Route path="/content/stories" element={<StoriesPage />} />
 
-      <Route path="/system/checks" element={<ComingSoon groupKey="admin.nav.system" titleKey="admin.nav.checks" />} />
+      <Route path="/system/checks" element={<ChecksPage />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
