@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { clubOrdersToShip } from '../layout/badgeMath'
 import { Badge } from '../ui/Badge'
 import { LoadError } from '../ui/LoadError'
 import { PageHeader } from '../ui/PageHeader'
@@ -31,11 +32,15 @@ const asCount = (v: unknown): number => {
 }
 
 const loadClaims = async () => asCount((await api.get('/products/admin/pending-count')).data?.count)
-const loadClubOrders = async () => asCount((await api.get('/store/admin/orders/pending-count')).data?.count)
 const loadMainOrders = async () => {
   const list = (await api.get('/shop/admin/orders', { params: { filter: 'to_ship' } })).data?.data
   if (!Array.isArray(list)) throw new Error('bad list')
   return list.length
+}
+// The club's pending count includes main-site orders; take them out (0 when the shop does not answer).
+const loadClubOrders = async () => {
+  const [pending, main] = await Promise.all([api.get('/store/admin/orders/pending-count'), loadMainOrders().catch(() => 0)])
+  return clubOrdersToShip(asCount(pending.data?.count), main)
 }
 
 export const isLowStock = (p: AdminProduct) => p.status === 'live' && (p.lowVariants > 0 || p.totalStock === 0)

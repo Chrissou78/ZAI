@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
+import { clubOrdersToShip } from './badgeMath'
 
 export type Badges = { claims: number; clubOrders: number; mainOrders: number }
 
@@ -32,13 +33,15 @@ export function useBadges(): Badges {
       setBadges((prev) => {
         const next = { ...prev }
         if (claims.status === 'fulfilled') next.claims = count(claims.value.data?.count) ?? prev.claims
-        if (clubOrders.status === 'fulfilled') next.clubOrders = count(clubOrders.value.data?.count) ?? prev.clubOrders
         if (mainOrders.status === 'fulfilled') {
           const list = mainOrders.value.data?.data
           if (Array.isArray(list)) next.mainOrders = list.length
         } else if ((mainOrders.reason as any)?.response?.status === 503) {
           next.mainOrders = 0
         }
+        // The club count includes main-site orders: take them out (last known main count if that call failed).
+        const pending = clubOrders.status === 'fulfilled' ? count(clubOrders.value.data?.count) : null
+        if (pending !== null) next.clubOrders = clubOrdersToShip(pending, next.mainOrders)
         return next.claims === prev.claims && next.clubOrders === prev.clubOrders && next.mainOrders === prev.mainOrders ? prev : next
       })
     }
