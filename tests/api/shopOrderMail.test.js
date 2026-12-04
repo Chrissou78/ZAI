@@ -10,7 +10,7 @@ const { sendShopOrderMails } = await import('../../api/_lib/shopOrderMail.js');
 
 const order = (over = {}) => ({
   orderRef: 'ZAI-M1001', email: 'anna@example.ch', firstName: 'Anna', familyName: 'Muster',
-  street: 'Bahnhofstrasse 1', postcode: '8001', city: 'ZÃ¼rich', phone: '079', total: 250,
+  street: 'Bahnhofstrasse 1', postcode: '8001', city: 'Zürich', phone: '079', total: 250,
   stockConflict: false, paymentIntentId: 'pi_1', includesCard: false,
   lines: [{ productName: 'zai Onza', label: '165 cm', unitPrice: 250, qty: 1 }],
   ...over,
