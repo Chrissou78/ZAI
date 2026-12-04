@@ -116,24 +116,29 @@ own admin pages keep working until then.
 
 - Dokploy service: Dockerfile build, Dockerfile path `apps/admin/Dockerfile`,
   build context the repository root (`.`), port 3000.
-- Runtime env `ZAI_API_URL`: the club API's internal URL (for example
-  `http://zai:3000`). The admin's own server serves the built files and forwards
-  `/api/*` to it, so the browser only talks to the admin's origin (no CORS, no
-  API address in the build). It refuses to start without it.
+- Runtime env `ZAI_API_URL`: the club service's internal URL on the Dokploy
+  network, `http://zai-zaiclub-dv1x8g:3000` (the club's Dokploy app name, port
+  3000). The admin's own server serves the built files and forwards `/api/*` to
+  it, so the browser only talks to the admin's origin (no CORS, no API address
+  in the build). It refuses to start without it.
 - Optional build args: `VITE_COMPANY_ID`, `VITE_ENV_LABEL`.
-- Domain: add one for the service (only OS systems AG can create subdomains of
-  zai.ch). After a DNS change, add or change the domain in Dokploy so Traefik
-  retries the certificate.
+- Domain: `zai-admin.qwilon.com`. Add an A record for `zai-admin` in the
+  `qwilon.com` zone at OVH pointing to `188.245.100.184`, then add the domain
+  to the service in Dokploy with HTTPS on and Let's Encrypt as the certificate
+  provider. If the certificate does not appear (the browser gets Traefik's
+  default certificate), save the domain again or reload Traefik in Dokploy so
+  it retries.
 - WalletTwo: sign-in runs in WalletTwo's frame, so the admin's domain must be
   added to WalletTwo's allowed sites for the company.
-- On the club API, set `ADMIN_URL` to the admin's address (for example
-  `https://zai-admin.example.com`). The claim-review email's "Review Claims"
-  button then opens `${ADMIN_URL}/club/claims`; unset, it opens the club's
-  `/admin` as before.
-- On the club frontend, set `VITE_ADMIN_URL` (build-time) to the same address.
-  The sidebar's "Claim requests" and "Store content" links then go to the admin
-  app (`/club/claims` and `/`) as plain links in the same tab; unset, they stay
-  the club's own pages.
+- On the club copy in Dokploy, set two environment variables to the admin's
+  address, `https://zai-admin.qwilon.com`:
+  - `ADMIN_URL` (read by the club API at run time): the claim-review email's
+    "Review Claims" button then opens `${ADMIN_URL}/club/claims`; unset, it
+    opens the club's `/admin` as before.
+  - `VITE_ADMIN_URL` (read when the club frontend is built, so redeploy the
+    club after setting it): the sidebar's "Claim requests" and "Store content"
+    links then go to the admin app (`/club/claims` and `/`) as plain links in
+    the same tab; unset, they stay the club's own pages.
 
 Client addresses and the club's per-IP limits: the admin's server forwards
 `X-Forwarded-For` with the connecting address appended (it adds its own hop to
