@@ -22,6 +22,8 @@ export interface ClaimRequest {
   status: ClaimStatus;
   adminNote: string | null;
   mintTx?: string | null;
+  /** Set once the mint service queued the mint (the webhook settles it by this id). */
+  nftId?: string | null;
   createdAt: string;
   updatedAt: string;
 }

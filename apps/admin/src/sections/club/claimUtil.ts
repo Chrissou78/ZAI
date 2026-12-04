@@ -1,4 +1,4 @@
-import { errorKey, errorText } from '../../lib/errors'
+import { apiError, errorKey, errorText } from '../../lib/errors'
 import type { Tone } from '../../ui/Badge'
 import type { ClaimRequest, ClaimStatus, ValidateResult } from './claimsApi'
 
@@ -37,16 +37,40 @@ export function canValidate(args: {
   return args.isCard ? args.card?.rwaId === args.rwaId : args.options.some((o) => o.rwaId === args.rwaId)
 }
 
+/** How long a claim must sit in 'minting' without an NFT id before it counts as stuck. */
+export const STUCK_MINTING_MS = 15 * 60 * 1000
+
 /**
- * What the review dialog offers for a claim in this status. A pending claim can be validated
- * or rejected. A claim stuck in 'minting' (e.g. the mint service never answered, so it has no
- * NFT id that the webhook or reconcile could resolve) can only be rejected, behind a warning.
+ * A 'minting' claim whose mint never started: no NFT id (the mint service never queued it,
+ * so neither the webhook nor reconcile can settle it) and unchanged for over 15 minutes.
+ * One with an NFT id, or a fresh one, may still land: rejecting it then would be overturned
+ * by the webhook validating it.
+ */
+export function isStuckMinting(claim: Pick<ClaimRequest, 'status' | 'nftId' | 'updatedAt'>, now: number = Date.now()): boolean {
+  if (claim.status !== 'minting' || claim.nftId) return false
+  const since = new Date(claim.updatedAt).getTime()
+  return Number.isFinite(since) && now - since > STUCK_MINTING_MS
+}
+
+/**
+ * What the review dialog offers for a claim. A pending claim can be validated or rejected.
+ * A 'minting' claim can only be rejected, behind a warning, and only when it is stuck
+ * (isStuckMinting); any other minting claim offers nothing until its mint finishes.
  * Validated, rejected and error claims offer nothing.
  */
-export function claimActions(status: ClaimStatus): { validate: boolean; reject: boolean } {
-  if (status === 'pending') return { validate: true, reject: true }
-  if (status === 'minting') return { validate: false, reject: true }
+export function claimActions(
+  claim: Pick<ClaimRequest, 'status' | 'nftId' | 'updatedAt'>,
+  now: number = Date.now(),
+): { validate: boolean; reject: boolean } {
+  if (claim.status === 'pending') return { validate: true, reject: true }
+  if (isStuckMinting(claim, now)) return { validate: false, reject: true }
   return { validate: false, reject: false }
+}
+
+/** Why a reject failed, in the admin's language; the server refuses a claim whose mint is queued. */
+export function rejectErrorText(err: unknown, t: Translate): string {
+  if (apiError(err) === 'mint_in_progress') return t('admin.errors.mintInProgress')
+  return errorText(err, t, 'admin.errors.rejectionFailed')
 }
 
 /**

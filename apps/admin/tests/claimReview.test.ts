@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { canRetryValidate, canValidate, claimActions, initialRwaId, mintFailureText, validateErrorText } from '../src/sections/club/claimUtil'
+import type { ClaimStatus } from '../src/sections/club/claimsApi'
+import {
+  canRetryValidate,
+  canValidate,
+  claimActions,
+  initialRwaId,
+  isStuckMinting,
+  mintFailureText,
+  rejectErrorText,
+  validateErrorText,
+} from '../src/sections/club/claimUtil'
 import { createJobQueue } from '../src/sections/club/jobQueue'
 
 const options = [{ rwaId: 'r1' }, { rwaId: 'r2' }]
@@ -45,14 +55,40 @@ describe('canValidate', () => {
 })
 
 describe('claimActions', () => {
+  const now = Date.parse('2026-12-04T12:00:00Z')
+  const ago = (min: number) => new Date(now - min * 60_000).toISOString()
+  const claimAt = (status: ClaimStatus, updatedAt: string, nftId: string | null = null) => ({ status, updatedAt, nftId })
+
   it('offers validate and reject for a pending claim', () => {
-    expect(claimActions('pending')).toEqual({ validate: true, reject: true })
+    expect(claimActions(claimAt('pending', ago(1)), now)).toEqual({ validate: true, reject: true })
   })
-  it('offers only reject for a claim stuck in minting', () => {
-    expect(claimActions('minting')).toEqual({ validate: false, reject: true })
+  it('offers nothing for a fresh minting claim: its mint may still land', () => {
+    expect(claimActions(claimAt('minting', ago(1)), now)).toEqual({ validate: false, reject: false })
+    expect(claimActions(claimAt('minting', ago(15)), now)).toEqual({ validate: false, reject: false })
+  })
+  it('offers only reject for a claim stuck in minting (no NFT id, over 15 minutes)', () => {
+    expect(claimActions(claimAt('minting', ago(16)), now)).toEqual({ validate: false, reject: true })
+    expect(isStuckMinting(claimAt('minting', ago(60)), now)).toBe(true)
+  })
+  it('offers nothing for a minting claim whose mint was queued (it has an NFT id), however old', () => {
+    expect(claimActions(claimAt('minting', ago(600), 'nft-1'), now)).toEqual({ validate: false, reject: false })
+  })
+  it('offers nothing when the minting time is unknown', () => {
+    expect(claimActions(claimAt('minting', 'not a date'), now)).toEqual({ validate: false, reject: false })
   })
   it('offers nothing for validated, rejected or error claims', () => {
-    for (const s of ['validated', 'rejected', 'error'] as const) expect(claimActions(s)).toEqual({ validate: false, reject: false })
+    for (const s of ['validated', 'rejected', 'error'] as const) expect(claimActions(claimAt(s, ago(600)), now)).toEqual({ validate: false, reject: false })
+  })
+})
+
+describe('rejectErrorText', () => {
+  const t = (key: string) => key
+  it('explains a reject refused because the mint is in progress', () => {
+    expect(rejectErrorText({ response: { status: 409, data: { error: 'mint_in_progress' } } }, t)).toBe('admin.errors.mintInProgress')
+  })
+  it('translates other failures with the rejection fallback', () => {
+    expect(rejectErrorText({ response: { status: 400, data: { error: 'Claim is already rejected' } } }, t)).toBe('admin.errors.rejectionFailed')
+    expect(rejectErrorText({ response: { status: 500 } }, t)).toBe('admin.errors.server')
   })
 })
 

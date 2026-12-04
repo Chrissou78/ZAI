@@ -88,7 +88,8 @@
       "removeFailed": "Odstranění se nezdařilo. Zkuste to znovu.",
       "mintMayBeRunning": "Vytváření už možná probíhá. Než to zkusíte znovu, zkontrolujte stav žádosti.",
       "mintRejected": "Služba pro vytváření požadavek odmítla.",
-      "noWallet": "Tento člen nemá uloženou peněženku."
+      "noWallet": "Tento člen nemá uloženou peněženku.",
+      "mintInProgress": "Vytváření pro tuto žádost stále probíhá. Počkejte, až skončí, a pak stránku obnovte."
     },
     "empty": {
       "noClaimsFiltered": "Žádné žádosti se stavem {{status}}.",
@@ -134,6 +135,7 @@
       "noteRequired": "Před zamítnutím přidejte poznámku.",
       "rejectMintingTitle": "Zamítnout žádost, která se právě vytváří?",
       "rejectMintingBody": "Zamítněte jen tehdy, když do peněženky člena nedorazilo žádné NFT. Nejdřív peněženku zkontrolujte – zamítnutí nevrátí vytvoření, které už proběhlo.",
+      "mintInProgress": "Vytváření probíhá – počkejte, až skončí.",
       "noteHint": "Nutné pro zamítnutí. Odešle se členovi spolu se zamítnutím.",
       "confirmTitle": "Ověřit a mintovat?",
       "confirmBody": "Tím se NFT vytvoří v peněžence člena: {{product}}. Nelze vrátit zpět.",

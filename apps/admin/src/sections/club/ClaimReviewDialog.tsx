@@ -6,7 +6,6 @@ import { Dialog } from '../../ui/Dialog'
 import { Field } from '../../ui/Field'
 import { useToast } from '../../ui/Toast'
 import {
-  claimError,
   fetchClaim,
   fetchClaimable,
   fetchExperienceCard,
@@ -14,7 +13,6 @@ import {
   validateClaim,
   type ClaimableProduct,
   type ClaimRequest,
-  type ClaimStatus,
   type ExperienceCard,
 } from './claimsApi'
 import {
@@ -25,6 +23,7 @@ import {
   initialRwaId,
   isExperienceCardClaim,
   mintFailureText,
+  rejectErrorText,
   validateErrorText,
 } from './claimUtil'
 import ProductThumb from './ProductThumb'
@@ -44,14 +43,18 @@ interface Props {
 export default function ClaimReviewDialog({ claim, productImage, onClose, onChanged, onZoom }: Props) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
-  // The claim's status as last seen: reloaded after a validate that did not queue a mint.
-  const [status, setStatus] = useState<ClaimStatus>(claim.status)
+  // The claim as last seen: reloaded after a validate that did not queue a mint, or a
+  // reject the server refused.
+  const [live, setLive] = useState<ClaimRequest>(claim)
+  const status = live.status
   // Validate stays off after such a validate until the reloaded claim is 'pending' again.
   const [held, setHeld] = useState(false)
   const pending = status === 'pending'
-  const actions = claimActions(status)
-  // A 'minting' claim can only be rejected, after a warning about checking the wallet.
+  const actions = claimActions(live)
+  // A stuck 'minting' claim can only be rejected, after a warning about checking the wallet.
   const stuck = actions.reject && !actions.validate
+  // Any other 'minting' claim offers nothing: its mint may still land.
+  const mintRunning = status === 'minting' && !actions.reject
   const isCard = isExperienceCardClaim(claim)
 
   const [products, setProducts] = useState<ClaimableProduct[]>([])
@@ -131,7 +134,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
     setHeld(true)
     try {
       const fresh = await fetchClaim(claim.id)
-      if (fresh) setStatus(fresh.status)
+      if (fresh) setLive(fresh)
       setHeld(!canRetryValidate(fresh?.status))
     } catch {
       // Stays held.
@@ -172,7 +175,17 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
       onChanged(true)
     } catch (e) {
       setConfirmingReject(false)
-      setError(claimError(e, t, 'admin.errors.rejectionFailed'))
+      setError(rejectErrorText(e, t))
+      // The server may know better (e.g. the mint was queued meanwhile): show the claim as it is.
+      if (stuck) {
+        try {
+          const fresh = await fetchClaim(claim.id)
+          if (fresh) setLive(fresh)
+        } catch {
+          // Keep what is shown.
+        }
+        onChanged(false)
+      }
     } finally {
       setBusy(false)
     }
@@ -258,6 +271,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
                   </p>
                 )}
                 {!claim.adminNote && !claim.mintTx && <p>{t('admin.claim.status', { status: t(`admin.status.${status}`) })}</p>}
+                {mintRunning && <p>{t('admin.claim.mintInProgress')}</p>}
               </div>
             )}
 

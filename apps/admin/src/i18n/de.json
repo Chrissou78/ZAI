@@ -88,7 +88,8 @@
       "removeFailed": "Entfernen fehlgeschlagen. Bitte erneut versuchen.",
       "mintMayBeRunning": "Die Prägung läuft möglicherweise bereits. Prüfen Sie den Status des Antrags, bevor Sie es erneut versuchen.",
       "mintRejected": "Der Präge-Dienst hat die Anfrage abgelehnt.",
-      "noWallet": "Für dieses Mitglied ist keine Wallet hinterlegt."
+      "noWallet": "Für dieses Mitglied ist keine Wallet hinterlegt.",
+      "mintInProgress": "Die Prägung für diesen Antrag läuft noch. Warten Sie, bis sie abgeschlossen ist, und laden Sie dann neu."
     },
     "empty": {
       "noClaimsFiltered": "Keine {{status}} Anspruchsanfragen.",
@@ -134,6 +135,7 @@
       "noteRequired": "Bitte vor dem Ablehnen eine Notiz hinzufügen.",
       "rejectMintingTitle": "Antrag in Prägung ablehnen?",
       "rejectMintingBody": "Nur ablehnen, wenn kein NFT in der Wallet des Mitglieds angekommen ist. Prüfen Sie zuerst die Wallet – das Ablehnen macht eine bereits erfolgte Prägung nicht rückgängig.",
+      "mintInProgress": "Prägung läuft – bitte warten, bis sie abgeschlossen ist.",
       "noteHint": "Zum Ablehnen erforderlich. Wird dem Mitglied mit der Ablehnung gesendet.",
       "confirmTitle": "Bestätigen und minten?",
       "confirmBody": "Dadurch wird das NFT in die Wallet des Mitglieds gemintet: {{product}}. Dies kann nicht rückgängig gemacht werden.",

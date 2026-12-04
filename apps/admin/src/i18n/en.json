@@ -88,7 +88,8 @@
       "removeFailed": "Could not remove this. Try again.",
       "mintMayBeRunning": "The mint may already be running. Check the claim's status before trying again.",
       "mintRejected": "The mint service refused the request.",
-      "noWallet": "The member has no wallet on file."
+      "noWallet": "The member has no wallet on file.",
+      "mintInProgress": "The mint for this claim is still in progress. Wait for it to finish, then reload."
     },
     "empty": {
       "noClaimsFiltered": "No {{status}} claim requests.",
@@ -134,6 +135,7 @@
       "noteRequired": "Add a note before rejecting.",
       "rejectMintingTitle": "Reject a claim that is minting?",
       "rejectMintingBody": "Only reject if no NFT reached the member's wallet. Check the wallet first — rejecting does not undo a mint that already happened.",
+      "mintInProgress": "Mint in progress — wait for it to finish.",
       "noteHint": "Required to reject. Sent to the member with the rejection.",
       "confirmTitle": "Validate and mint?",
       "confirmBody": "This mints the NFT to the member's wallet: {{product}}. It cannot be undone.",

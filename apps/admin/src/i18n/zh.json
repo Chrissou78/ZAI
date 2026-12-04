@@ -88,7 +88,8 @@
       "removeFailed": "移除失败，请重试。",
       "mintMayBeRunning": "铸造可能已在进行中。请先查看申请状态再重试。",
       "mintRejected": "铸造服务拒绝了该请求。",
-      "noWallet": "该会员没有登记钱包。"
+      "noWallet": "该会员没有登记钱包。",
+      "mintInProgress": "此申请的铸造仍在进行中。请等待完成后再刷新。"
     },
     "empty": {
       "noClaimsFiltered": "暂无{{status}}的认领申请。",
@@ -134,6 +135,7 @@
       "noteRequired": "拒绝前请添加备注。",
       "rejectMintingTitle": "拒绝正在铸造中的申请？",
       "rejectMintingBody": "仅在会员钱包中没有收到 NFT 时才拒绝。请先检查钱包——拒绝无法撤销已经完成的铸造。",
+      "mintInProgress": "铸造进行中——请等待完成。",
       "noteHint": "拒绝时必填，将随拒绝通知一并发送给会员。",
       "confirmTitle": "验证并铸造？",
       "confirmBody": "这将向会员的钱包铸造 NFT：{{product}}。此操作无法撤销。",

@@ -2,6 +2,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { testDatabaseUrl } from './testDb.js';
 import jwt from 'jsonwebtoken';
 
+// Rejecting mails the member: never send real mail from the tests.
+vi.mock('../../api/_lib/mailer.js', async (importOriginal) => ({ ...(await importOriginal()), sendMail: vi.fn(async () => false) }));
+
 const url = testDatabaseUrl();
 const SECRET = 'test-only-secret-for-claim-validate-tests-0123456789abcdef012345';
 const ADMIN_ID = 'test-validate-admin';
@@ -134,5 +137,47 @@ describe.skipIf(!url)('claim validation', () => {
     // A second try is refused: nothing can mint it twice.
     const again = await validate();
     expect(again.status).toBe(400);
+  });
+
+  it('keeps the claim minting when a 5xx answer has no body of the mint service saying it refused', async () => {
+    for (const [status, body] of [[502, ''], [503, '<html>Service Unavailable</html>'], [504, '']]) {
+      await getPool().query(`UPDATE product_claim_requests SET status = 'pending' WHERE id = $1`, [CLAIM_ID]);
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(body, { status }));
+      const r = await validate();
+      expect(r).toMatchObject({ status: 202, body: { status: 'minting', queued: false, mintResult: { uncertain: true, status } } });
+      expect(await claimRow()).toMatchObject({ status: 'minting' });
+    }
+  });
+
+  it('gives the claim back to pending when a 5xx answer says the mint service refused', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => answer(500, { success: false, error: 'contract paused' }));
+    const r = await validate();
+    expect(r).toMatchObject({ status: 200, body: { status: 'pending', queued: false, mintResult: { status: 500, error: 'contract paused' } } });
+    expect(r.body.mintResult.uncertain).toBeUndefined();
+    expect(await claimRow()).toMatchObject({ status: 'pending' });
+  });
+
+  describe('reject', () => {
+    const reject = () =>
+      call('POST', `/api/products/claim-requests/${CLAIM_ID}/reject`, { token: admin(), body: { adminNote: 'no NFT arrived' } });
+
+    it('refuses a minting claim whose mint was queued (it has an NFT id), changing nothing', async () => {
+      await getPool().query(
+        `UPDATE product_claim_requests SET status = 'minting', nft_id = 'nft-9', admin_note = 'before' WHERE id = $1`,
+        [CLAIM_ID]
+      );
+      expect(await reject()).toEqual({ status: 409, body: { error: 'mint_in_progress' } });
+      expect(await claimRow()).toMatchObject({ status: 'minting', nft_id: 'nft-9', admin_note: 'before' });
+    });
+
+    it('rejects a minting claim that never got an NFT id, as before', async () => {
+      await getPool().query(`UPDATE product_claim_requests SET status = 'minting', nft_id = NULL WHERE id = $1`, [CLAIM_ID]);
+      expect(await reject()).toEqual({ status: 200, body: { success: true, status: 'rejected' } });
+      expect(await claimRow()).toMatchObject({ status: 'rejected', admin_note: 'no NFT arrived' });
+    });
+
+    it('still rejects a pending claim', async () => {
+      expect(await reject()).toEqual({ status: 200, body: { success: true, status: 'rejected' } });
+    });
   });
 });

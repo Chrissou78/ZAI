@@ -88,7 +88,8 @@
       "removeFailed": "La suppression a échoué. Réessayez.",
       "mintMayBeRunning": "La création est peut-être déjà en cours. Vérifiez le statut de la demande avant de réessayer.",
       "mintRejected": "Le service de création a refusé la demande.",
-      "noWallet": "Ce membre n'a pas de wallet enregistré."
+      "noWallet": "Ce membre n'a pas de wallet enregistré.",
+      "mintInProgress": "La création pour cette demande est encore en cours. Attendez qu'elle se termine, puis rechargez."
     },
     "empty": {
       "noClaimsFiltered": "Aucune demande {{status}}.",
@@ -134,6 +135,7 @@
       "noteRequired": "Ajoutez une note avant de refuser.",
       "rejectMintingTitle": "Refuser une demande en cours de création ?",
       "rejectMintingBody": "Ne refusez que si aucun NFT n'est arrivé dans le wallet du membre. Vérifiez d'abord le wallet : refuser n'annule pas une création déjà effectuée.",
+      "mintInProgress": "Création en cours — attendez qu'elle se termine.",
       "noteHint": "Obligatoire pour refuser. Envoyée au membre avec le refus.",
       "confirmTitle": "Valider et créer le NFT ?",
       "confirmBody": "Cela crée le NFT dans le portefeuille du membre : {{product}}. Cette action est irréversible.",

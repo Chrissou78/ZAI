@@ -1800,6 +1800,9 @@ export default async function handler(req, res) {
           adminNote: row.admin_note,
           createdAt: row.created_at,
           updatedAt: row.updated_at,
+          // Set once the mint service queued the mint; lets the admin tell a
+          // running mint from one that never started.
+          nftId: row.nft_id || null,
           proofImageUrl: resolveProofImageUrl(row),
         };
 
@@ -1991,9 +1994,13 @@ export default async function handler(req, res) {
             );
 
             const queuedOk = mintStatus >= 200 && mintStatus < 300 && mintData?.success !== false;
-            // No answer at all, or a gateway timeout with no body of the mint
-            // service's own: the request may have gone through.
-            mintUncertain = !queuedOk && (!!networkError || (mintStatus === 504 && !mintData));
+            // Only an answer that says the mint service refused rolls the claim
+            // back. No answer at all, or a 5xx without a body of the mint
+            // service's own saying so (a gateway's empty or HTML page), may mean
+            // the request went through.
+            const saysRefused = mintData && typeof mintData === 'object'
+              && (mintData.success === false || typeof mintData.error === 'string' || typeof mintData.message === 'string');
+            mintUncertain = !queuedOk && (!!networkError || (mintStatus >= 500 && !saysRefused));
             nftId = mintData?.nft?.id || null;
             mintResult = {
               success: queuedOk,
@@ -2116,7 +2123,7 @@ export default async function handler(req, res) {
       const adminNote = sanitizeString(body.adminNote || body.reason || '');
 
       const result = await pool.query(
-        `SELECT status, user_email, user_name, product_name FROM product_claim_requests WHERE id = $1`,
+        `SELECT status, nft_id, user_email, user_name, product_name FROM product_claim_requests WHERE id = $1`,
         [requestId]
       );
 
@@ -2128,12 +2135,22 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Claim is already rejected' });
       }
 
-      await pool.query(
+      // A queued mint (it has an NFT id) settles through the webhook, which would
+      // turn a rejection into a validation if the mint lands. Wait for it.
+      if (result.rows[0].status === 'minting' && result.rows[0].nft_id) {
+        return res.status(409).json({ error: 'mint_in_progress' });
+      }
+
+      const updated = await pool.query(
         `UPDATE product_claim_requests
          SET status = 'rejected', admin_note = $1, updated_at = NOW()
-         WHERE id = $2`,
+         WHERE id = $2 AND NOT (status = 'minting' AND nft_id IS NOT NULL)`,
         [adminNote, requestId]
       );
+      // The mint was queued between the read and the update.
+      if (updated.rowCount === 0) {
+        return res.status(409).json({ error: 'mint_in_progress' });
+      }
 
       // Notify user + info@zai.ch
       const row = result.rows[0];
