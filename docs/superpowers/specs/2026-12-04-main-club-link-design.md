@@ -27,9 +27,9 @@ The main site has no discounts, so the total is the amount paid.
 **Club API (`api/_lib/shopOrders.js`, `api/_lib/shopOrderMail.js`)**
 - Order payloads (buyer `confirm` / `GET`, admin list) carry `includesCard: boolean`.
 - Buyer mail: when `includesCard`, a row `Experience Card` → `Included in your parcel`. The
-  foot note for every buyer becomes: "Join the zai Experience Club for members' deals, events
+  foot note for every buyer adds: "Discover the zai Experience Club, members' deals, events
   and rewards: <club URL>" (plus, with the card: "Activate your Experience Card there when it
-  arrives."). Club URL = the club's existing `FRONTEND()` resolution (`PUBLIC_APP_URL` →
+  arrives."). Worded so it also reads right for a buyer who is already a member. Club URL = the club's existing `FRONTEND()` resolution (`PUBLIC_APP_URL` →
   `VITE_APP_URL` → `https://experience.zai.ch`), moved to a shared helper so the products API
   and the shop mail use the same one.
 - Team mail: when `includesCard`, a row `Experience Card` → `Put an Experience Card in the
@@ -37,8 +37,8 @@ The main site has no discounts, so the total is the amount paid.
 
 **Main site (`apps/main/src/app/checkout/done/DoneView.tsx`, `lib/checkout`)**
 - `BuyerOrder` gains `includesCard`.
-- Paid view: a short club block under the order — "Join the zai Experience Club" with a link
-  to `NEXT_PUBLIC_CLUB_URL` (already used by the nav). With the card: "Your Experience Card is
+- Paid view: a short club block under the order — "Discover the Experience Club" with a link
+  to `NEXT_PUBLIC_CLUB_URL` (already used by the nav; read through one `clubUrl()` helper). With the card: "Your Experience Card is
   in the parcel. Activate it in the Experience Club." Same look as the existing done page.
 
 **Admin app (`apps/admin/src/sections/main/OrdersPage.tsx`, `shopApi.ts`)**
