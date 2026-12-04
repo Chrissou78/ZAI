@@ -85,7 +85,10 @@
       "conflict": "Dies wurde inzwischen geändert oder existiert bereits. Bitte neu laden und erneut versuchen.",
       "tooMany": "Zu viele Anfragen. Bitte kurz warten und erneut versuchen.",
       "server": "Auf dem Server ist ein Fehler aufgetreten. Bitte gleich erneut versuchen.",
-      "removeFailed": "Entfernen fehlgeschlagen. Bitte erneut versuchen."
+      "removeFailed": "Entfernen fehlgeschlagen. Bitte erneut versuchen.",
+      "mintMayBeRunning": "Die Prägung läuft möglicherweise bereits. Prüfen Sie den Status des Antrags, bevor Sie es erneut versuchen.",
+      "mintRejected": "Der Präge-Dienst hat die Anfrage abgelehnt.",
+      "noWallet": "Für dieses Mitglied ist keine Wallet hinterlegt."
     },
     "empty": {
       "noClaimsFiltered": "Keine {{status}} Anspruchsanfragen.",

@@ -56,6 +56,10 @@ export interface ValidateResult {
   /** True when the mint was queued; false when the claim was recorded but minting did not start. */
   queued: boolean;
   mintError?: string;
+  /** The mint service's HTTP status, when it answered. */
+  mintStatus?: number;
+  /** The mint service did not answer: the mint may be running, the claim stays 'minting'. */
+  uncertain?: boolean;
 }
 
 /** The claim list has no envelope-free form: every endpoint answers `{ success, data }`. */
@@ -92,7 +96,20 @@ export async function validateClaim(id: string, body: { rwaId: string; adminNote
   const data = res.data as any;
   if (!data?.success) throw new Error(data?.error || 'Validation failed');
   if (data.queued) return { queued: true };
-  return { queued: false, mintError: data.mintResult?.error || undefined };
+  const mintStatus = typeof data.mintResult?.status === 'number' ? data.mintResult.status : undefined;
+  const uncertain = Boolean(data.mintResult?.uncertain) || data.status === 'minting';
+  return {
+    queued: false,
+    mintError: data.mintResult?.error || undefined,
+    ...(mintStatus !== undefined ? { mintStatus } : {}),
+    ...(uncertain ? { uncertain: true } : {}),
+  };
+}
+
+/** One claim as it is now (there is no single-claim endpoint: it is looked up in the full list). */
+export async function fetchClaim(id: string): Promise<ClaimRequest | null> {
+  const all = await fetchClaims('all');
+  return all.find((c) => c.id === id) ?? null;
 }
 
 export async function rejectClaim(id: string, body: { adminNote: string }): Promise<void> {

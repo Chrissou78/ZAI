@@ -85,7 +85,10 @@
       "conflict": "This was changed in the meantime or already exists. Reload and try again.",
       "tooMany": "Too many requests. Wait a moment and try again.",
       "server": "The server had a problem. Try again in a moment.",
-      "removeFailed": "Could not remove this. Try again."
+      "removeFailed": "Could not remove this. Try again.",
+      "mintMayBeRunning": "The mint may already be running. Check the claim's status before trying again.",
+      "mintRejected": "The mint service refused the request.",
+      "noWallet": "The member has no wallet on file."
     },
     "empty": {
       "noClaimsFiltered": "No {{status}} claim requests.",

@@ -85,7 +85,10 @@
       "conflict": "Cet élément a été modifié entre-temps ou existe déjà. Rechargez et réessayez.",
       "tooMany": "Trop de requêtes. Patientez un instant et réessayez.",
       "server": "Le serveur a rencontré un problème. Réessayez dans un instant.",
-      "removeFailed": "La suppression a échoué. Réessayez."
+      "removeFailed": "La suppression a échoué. Réessayez.",
+      "mintMayBeRunning": "La création est peut-être déjà en cours. Vérifiez le statut de la demande avant de réessayer.",
+      "mintRejected": "Le service de création a refusé la demande.",
+      "noWallet": "Ce membre n'a pas de wallet enregistré."
     },
     "empty": {
       "noClaimsFiltered": "Aucune demande {{status}}.",

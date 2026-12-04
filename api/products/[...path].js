@@ -356,7 +356,9 @@ async function apiFetch(base, path, opts = {}) {
   } catch (err) {
     clearTimeout(timeout);
     console.error(`[API] ${base}${path} FAILED:`, err.message);
-    return { status: 503, data: null };
+    // networkError: no answer came back (timeout, connection lost), so the
+    // other side may still have acted on the request.
+    return { status: 503, data: null, networkError: true };
   }
 }
 
@@ -1937,7 +1939,7 @@ export default async function handler(req, res) {
 
       if (rwaIdToMint && rwaIdToMint !== claimReq.product_id) {
         await pool.query(
-          `UPDATE product_claim_requests SET product_id = $1 WHERE id = $2`,
+          `UPDATE product_claim_requests SET product_id = $1 WHERE id = $2 AND status = 'pending'`,
           [rwaIdToMint, requestId]
         );
       }
@@ -1945,6 +1947,11 @@ export default async function handler(req, res) {
       let mintResult = null;
       let queued = false;
       let nftId = null;
+      // Set once this request has taken the claim out of 'pending' to mint it.
+      let claimedForMint = false;
+      // The mint service gave no answer (timeout, connection lost): the mint may
+      // be running, so the claim must not go back to 'pending'.
+      let mintUncertain = false;
       if (rwaIdToMint) {
         try {
           let userWallet = claimReq.wallet;
@@ -1957,11 +1964,24 @@ export default async function handler(req, res) {
           }
 
           if (userWallet) {
+            // Take the claim before minting, atomically: of two validations of
+            // the same claim (double click, two admins) only one gets the row,
+            // so the NFT can never be minted twice.
+            const claimed = await pool.query(
+              `UPDATE product_claim_requests SET status = 'minting', updated_at = NOW()
+               WHERE id = $1 AND status = 'pending' RETURNING id`,
+              [requestId]
+            );
+            if (claimed.rows.length === 0) {
+              return res.status(409).json({ error: 'already_processing' });
+            }
+            claimedForMint = true;
+
             // Queue the mint and return immediately. The blockchain tx can take
             // longer than this function is allowed to run, so waiting inline
             // reports failures for mints that actually succeed. wt-rwa calls
             // /mint-webhook when the job settles.
-            const { status: mintStatus, data: mintData } = await apiFetch(
+            const { status: mintStatus, data: mintData, networkError } = await apiFetch(
               RWA_BASE,
               `/rwa/${rwaIdToMint}/mint`,
               {
@@ -1971,6 +1991,9 @@ export default async function handler(req, res) {
             );
 
             const queuedOk = mintStatus >= 200 && mintStatus < 300 && mintData?.success !== false;
+            // No answer at all, or a gateway timeout with no body of the mint
+            // service's own: the request may have gone through.
+            mintUncertain = !queuedOk && (!!networkError || (mintStatus === 504 && !mintData));
             nftId = mintData?.nft?.id || null;
             mintResult = {
               success: queuedOk,
@@ -1978,7 +2001,10 @@ export default async function handler(req, res) {
               data: mintData,
               error: queuedOk
                 ? undefined
-                : (mintData?.message || mintData?.error || `Mint request failed (HTTP ${mintStatus})`),
+                : mintUncertain
+                  ? 'Mint service did not answer; the mint may still be running'
+                  : (mintData?.message || mintData?.error || `Mint request failed (HTTP ${mintStatus})`),
+              ...(mintUncertain ? { uncertain: true } : {}),
             };
 
             await logMintAttempt(pool, {
@@ -2000,6 +2026,11 @@ export default async function handler(req, res) {
         } catch (mintErr) {
           console.error('[PRODUCTS] Auto-mint after validation failed:', mintErr.message);
           mintResult = { success: false, error: mintErr.message };
+          // Once the claim was taken the mint may have been sent: do not release it.
+          if (claimedForMint) {
+            mintUncertain = true;
+            mintResult.uncertain = true;
+          }
         }
       } else {
         mintResult = { success: false, error: 'No product selected to mint' };
@@ -2013,6 +2044,30 @@ export default async function handler(req, res) {
            SET status = 'minting', admin_note = $1, nft_id = $2, updated_at = NOW()
            WHERE id = $3`,
           [adminNote, nftId, requestId]
+        );
+      } else if (mintUncertain) {
+        // Unknown outcome: the claim stays 'minting' so nobody mints it again;
+        // an admin checks it (and rejects it if the mint never happened).
+        await pool.query(
+          `UPDATE product_claim_requests
+           SET admin_note = $1, updated_at = NOW()
+           WHERE id = $2`,
+          [adminNote, requestId]
+        );
+        return res.status(202).json({
+          success: true,
+          status: 'minting',
+          queued: false,
+          nftId,
+          mintResult,
+        });
+      } else if (claimedForMint) {
+        // The mint service refused: give the claim back so it can be retried.
+        await pool.query(
+          `UPDATE product_claim_requests
+           SET status = 'pending', admin_note = $1, updated_at = NOW()
+           WHERE id = $2 AND status = 'minting'`,
+          [adminNote, requestId]
         );
       } else {
         await pool.query(

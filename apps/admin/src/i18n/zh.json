@@ -85,7 +85,10 @@
       "conflict": "该项目已被修改或已存在。请重新加载后重试。",
       "tooMany": "请求过多。请稍候再试。",
       "server": "服务器出现问题。请稍后重试。",
-      "removeFailed": "移除失败，请重试。"
+      "removeFailed": "移除失败，请重试。",
+      "mintMayBeRunning": "铸造可能已在进行中。请先查看申请状态再重试。",
+      "mintRejected": "铸造服务拒绝了该请求。",
+      "noWallet": "该会员没有登记钱包。"
     },
     "empty": {
       "noClaimsFiltered": "暂无{{status}}的认领申请。",

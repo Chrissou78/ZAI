@@ -9,6 +9,7 @@ import { api } from '../src/lib/api'
 import {
   claimError,
   fetchCatalog,
+  fetchClaim,
   fetchClaimable,
   fetchClaims,
   fetchExperienceCard,
@@ -63,6 +64,20 @@ describe('claimsApi requests', () => {
   it('validateClaim reports a mint that did not start', async () => {
     mocked.post.mockResolvedValue({ data: { success: true, queued: false, mintResult: { error: 'wallet missing' } } })
     await expect(validateClaim('c1', { rwaId: 'r9', adminNote: '' })).resolves.toEqual({ queued: false, mintError: 'wallet missing' })
+  })
+
+  it('validateClaim passes on the mint service status and an unanswered (uncertain) mint', async () => {
+    mocked.post.mockResolvedValue({ data: { success: true, status: 'pending', queued: false, mintResult: { status: 400, error: 'sold out' } } })
+    await expect(validateClaim('c1', { rwaId: 'r9', adminNote: '' })).resolves.toEqual({ queued: false, mintError: 'sold out', mintStatus: 400 })
+    mocked.post.mockResolvedValue({ data: { success: true, status: 'minting', queued: false, mintResult: { status: 503, uncertain: true, error: 'x' } } })
+    await expect(validateClaim('c1', { rwaId: 'r9', adminNote: '' })).resolves.toEqual({ queued: false, mintError: 'x', mintStatus: 503, uncertain: true })
+  })
+
+  it('fetchClaim finds one claim in the full list, or null', async () => {
+    mocked.get.mockResolvedValue(ok([{ id: 'c1', status: 'pending' }, { id: 'c2', status: 'minting' }]))
+    await expect(fetchClaim('c2')).resolves.toEqual({ id: 'c2', status: 'minting' })
+    expect(mocked.get).toHaveBeenLastCalledWith('/products/claim-requests')
+    await expect(fetchClaim('gone')).resolves.toBeNull()
   })
 
   it('validateClaim rejects when the server refuses', async () => {

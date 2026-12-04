@@ -7,15 +7,25 @@ import { Field } from '../../ui/Field'
 import { useToast } from '../../ui/Toast'
 import {
   claimError,
+  fetchClaim,
   fetchClaimable,
   fetchExperienceCard,
   rejectClaim,
   validateClaim,
   type ClaimableProduct,
   type ClaimRequest,
+  type ClaimStatus,
   type ExperienceCard,
 } from './claimsApi'
-import { canValidate, claimTone, initialRwaId, isExperienceCardClaim } from './claimUtil'
+import {
+  canRetryValidate,
+  canValidate,
+  claimTone,
+  initialRwaId,
+  isExperienceCardClaim,
+  mintFailureText,
+  validateErrorText,
+} from './claimUtil'
 import ProductThumb from './ProductThumb'
 import ProofImage from './ProofImage'
 import './claims.css'
@@ -33,7 +43,11 @@ interface Props {
 export default function ClaimReviewDialog({ claim, productImage, onClose, onChanged, onZoom }: Props) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
-  const pending = claim.status === 'pending'
+  // The claim's status as last seen: reloaded after a validate that did not queue a mint.
+  const [status, setStatus] = useState<ClaimStatus>(claim.status)
+  // Validate stays off after such a validate until the reloaded claim is 'pending' again.
+  const [held, setHeld] = useState(false)
+  const pending = status === 'pending'
   const isCard = isExperienceCardClaim(claim)
 
   const [products, setProducts] = useState<ClaimableProduct[]>([])
@@ -100,7 +114,25 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
   const picked = products.find((p) => p.rwaId === rwaId)
   const mintImage = isCard ? card?.image || productImage : picked?.image || ''
   const mintName = isCard ? card?.name || '' : picked?.name || ''
-  const ready = canValidate({ isCard, rwaId, options: products, card, busy })
+  const ready = canValidate({ isCard, rwaId, options: products, card, busy, held })
+
+  /**
+   * After a validate that did not queue a mint, the outcome on the server is not known for
+   * sure (a timeout, a conflict, a refusal). Validate stays off and the claim is reloaded:
+   * only a claim that is 'pending' again may be validated again. If the reload fails it
+   * stays off, and the admin reopens the claim later.
+   */
+  const recheck = async () => {
+    setHeld(true)
+    try {
+      const fresh = await fetchClaim(claim.id)
+      if (fresh) setStatus(fresh.status)
+      setHeld(!canRetryValidate(fresh?.status))
+    } catch {
+      // Stays held.
+    }
+    onChanged(false)
+  }
 
   const validate = async () => {
     setError(null)
@@ -113,12 +145,13 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
         toast(t('admin.claim.mintQueued'))
         onChanged(true)
       } else {
-        setError(t('admin.errors.mintStartFailed', { error: result.mintError || t('admin.errors.unknownError') }))
-        onChanged(false)
+        setError(mintFailureText(result, t))
+        await recheck()
       }
     } catch (e) {
       setConfirming(false)
-      setError(claimError(e, t, 'admin.errors.validationFailed'))
+      setError(validateErrorText(e, t))
+      await recheck()
     } finally {
       setBusy(false)
     }
@@ -187,7 +220,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
                   {t('admin.claim.claimId')} <span className="m-mono">{claim.id}</span>
                 </p>
               </div>
-              <Badge tone={claimTone(claim.status)}>{t(`admin.status.${claim.status}`)}</Badge>
+              <Badge tone={claimTone(status)}>{t(`admin.status.${status}`)}</Badge>
             </div>
 
             <div>
@@ -209,7 +242,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
                     {t('admin.claim.mintTx')} {claim.mintTx}
                   </p>
                 )}
-                {!claim.adminNote && !claim.mintTx && <p>{t('admin.claim.status', { status: t(`admin.status.${claim.status}`) })}</p>}
+                {!claim.adminNote && !claim.mintTx && <p>{t('admin.claim.status', { status: t(`admin.status.${status}`) })}</p>}
               </div>
             )}
 

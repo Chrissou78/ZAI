@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canValidate, initialRwaId } from '../src/sections/club/claimUtil'
+import { canRetryValidate, canValidate, initialRwaId, mintFailureText, validateErrorText } from '../src/sections/club/claimUtil'
 import { createJobQueue } from '../src/sections/club/jobQueue'
 
 const options = [{ rwaId: 'r1' }, { rwaId: 'r2' }]
@@ -37,6 +37,45 @@ describe('canValidate', () => {
   it('needs the resolved card for an Experience Card claim', () => {
     expect(canValidate({ ...base, isCard: true, rwaId: 'card1', card: { rwaId: 'card1' } })).toBe(true)
     expect(canValidate({ ...base, isCard: true, rwaId: 'card1', card: null })).toBe(false)
+  })
+  it('is off while held after a validate that did not queue a mint', () => {
+    expect(canValidate({ ...base, held: true })).toBe(false)
+    expect(canValidate({ ...base, held: false })).toBe(true)
+  })
+})
+
+describe('after a validate that did not queue a mint', () => {
+  const t = (key: string, opts?: Record<string, unknown>) => (opts ? `${key}(${opts.error})` : key)
+
+  it('allows another validate only when the reloaded claim is pending', () => {
+    expect(canRetryValidate('pending')).toBe(true)
+    expect(canRetryValidate('minting')).toBe(false)
+    expect(canRetryValidate('validated')).toBe(false)
+    expect(canRetryValidate(null)).toBe(false)
+    expect(canRetryValidate(undefined)).toBe(false)
+  })
+
+  it('says the mint may be running after a timeout, a lost connection, a gateway timeout or a conflict', () => {
+    expect(validateErrorText({ isAxiosError: true, code: 'ECONNABORTED' }, t)).toBe('admin.errors.mintMayBeRunning')
+    expect(validateErrorText({ isAxiosError: true, code: 'ERR_NETWORK' }, t)).toBe('admin.errors.mintMayBeRunning')
+    expect(validateErrorText({ response: { status: 502, data: { error: 'api_unreachable' } } }, t)).toBe('admin.errors.mintMayBeRunning')
+    expect(validateErrorText({ response: { status: 504 } }, t)).toBe('admin.errors.mintMayBeRunning')
+    expect(validateErrorText({ response: { status: 409, data: { error: 'already_processing' } } }, t)).toBe('admin.errors.mintMayBeRunning')
+  })
+
+  it('translates other validate failures, never showing the raw server text', () => {
+    expect(validateErrorText({ response: { status: 500, data: { error: 'Failed to validate claim request' } } }, t)).toBe('admin.errors.server')
+    expect(validateErrorText({ response: { status: 400, data: { error: 'Claim is already minting' } } }, t)).toBe('admin.errors.validationFailed')
+  })
+
+  it('describes a mint that did not start in the admin language, never the mint service text', () => {
+    expect(mintFailureText({ uncertain: true, mintError: 'Mint service did not answer' }, t)).toBe('admin.errors.mintMayBeRunning')
+    expect(mintFailureText({ mintError: 'No wallet on file for this user' }, t)).toBe('admin.errors.mintStartFailed(admin.errors.noWallet)')
+    expect(mintFailureText({ mintError: 'RWA sold out', mintStatus: 400 }, t)).toBe('admin.errors.mintStartFailed(admin.errors.mintRejected)')
+    expect(mintFailureText({ mintError: 'Unauthorized', mintStatus: 401 }, t)).toBe('admin.errors.mintStartFailed(admin.errors.mintRejected)')
+    expect(mintFailureText({ mintError: 'busy', mintStatus: 429 }, t)).toBe('admin.errors.mintStartFailed(admin.errors.tooMany)')
+    expect(mintFailureText({ mintError: 'Mint request failed (HTTP 500)', mintStatus: 500 }, t)).toBe('admin.errors.mintStartFailed(admin.errors.server)')
+    expect(mintFailureText({}, t)).toBe('admin.errors.mintStartFailed(admin.errors.mintRejected)')
   })
 })
 
