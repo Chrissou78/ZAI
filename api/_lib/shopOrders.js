@@ -17,6 +17,14 @@ export const MAX_QTY = 9;
 export const MAX_PENDING_PER_EMAIL = 3;
 export const ORDER_FILTERS = ['to_ship', 'shipped', 'pending', 'expired', 'cancelled'];
 
+/** Orders from this total ship with a physical Experience Card (owner, 2026-12-04). */
+export const EXPERIENCE_CARD_MIN_CHF = 500;
+
+export function includesCard(total) {
+  const n = Number(total);
+  return Number.isFinite(n) && n >= EXPERIENCE_CARD_MIN_CHF;
+}
+
 const ID_RE = /^[A-Za-z0-9-]{1,64}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const POSTCODE_RE = /^\d{4}$/;
@@ -228,6 +236,7 @@ async function withLines(db, rows) {
   }
   return rows.map(o => ({
     ...o, subtotal: Number(o.subtotal), shipping: Number(o.shipping), total: Number(o.total),
+    includesCard: includesCard(o.total),
     lines: byOrder.get(o.id) || [],
   }));
 }
@@ -242,6 +251,7 @@ export async function getOrder(db, id) {
 export function buyerView(o) {
   return {
     id: o.id, orderRef: o.orderRef, status: o.status, total: o.total, shipping: o.shipping,
+    includesCard: o.includesCard,
     lines: o.lines.map(({ productName, label, unitPrice, qty }) => ({ productName, label, unitPrice, qty })),
     contact: { firstName: o.firstName, familyName: o.familyName, street: o.street, postcode: o.postcode, city: o.city, email: o.email },
   };

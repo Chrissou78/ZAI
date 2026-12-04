@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { sendMail, ADMIN_INBOX } from '../_lib/mailer.js';
 import { claimReceivedEmail } from '../_lib/emails/claimReceived.js';
 import { adminReviewUrl } from '../_lib/adminUrl.js';
+import { clubUrl } from '../_lib/clubUrl.js';
 import {
   applyCors,
   authenticate,
@@ -534,11 +535,7 @@ async function fetchSasMakes() {
 // email link at the Vercel fallback. PUBLIC_APP_URL names the canonical
 // public address on its own, with the trailing slash stripped so links never
 // come out with a double slash.
-const FRONTEND = () => (
-  process.env.PUBLIC_APP_URL
-  || process.env.VITE_APP_URL
-  || 'https://experience.zai.ch'
-).replace(/\/+$/, '');
+const FRONTEND = clubUrl;
 
 function emailWrap(title, body) {
   return `<!DOCTYPE html>

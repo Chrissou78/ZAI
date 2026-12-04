@@ -5,7 +5,7 @@ import { createProduct, createVariant } from '../../api/_lib/shop.js';
 import {
   validateCheckoutInput, createPendingOrder, attachPayment, releaseOrder, fulfilShopOrder,
   getOrder, getOrderForBuyer, buyerView, listStalePending, adminListOrders, setOrderShipped,
-  countOrdersToShip, MAX_PENDING_PER_EMAIL,
+  countOrdersToShip, MAX_PENDING_PER_EMAIL, includesCard, EXPERIENCE_CARD_MIN_CHF,
 } from '../../api/_lib/shopOrders.js';
 
 const url = testDatabaseUrl();
@@ -39,6 +39,18 @@ describe('validateCheckoutInput', () => {
   });
   it('rejects a missing contact', () => {
     expect(validateCheckoutInput({ lines: good().lines }).fields.length).toBe(7);
+  });
+});
+
+describe('includesCard', () => {
+  it('starts at CHF 500', () => {
+    expect(EXPERIENCE_CARD_MIN_CHF).toBe(500);
+    expect(includesCard(499.99)).toBe(false);
+    expect(includesCard(500)).toBe(true);
+    expect(includesCard('500.00')).toBe(true);
+    expect(includesCard(1950)).toBe(true);
+    expect(includesCard(0)).toBe(false);
+    expect(includesCard(undefined)).toBe(false);
   });
 });
 
@@ -182,6 +194,19 @@ describe.skipIf(!url)('order data layer', () => {
     expect(view).not.toHaveProperty('token');
     expect(view).not.toHaveProperty('paymentIntentId');
     expect(view.contact).toEqual({ firstName: 'Anna', familyName: 'Muster', street: 'Bahnhofstrasse 1', postcode: '8001', city: 'Zürich', email: 'buyer@example.ch' });
+  });
+
+  it('flags orders from CHF 500 for the Experience Card on every read', async () => {
+    const big = await variant({ price: 500, slug: 'big' });
+    const small = await variant({ price: 499.99, slug: 'small' });
+    const yes = await order([{ variantId: big.id, qty: 1 }]);
+    const no = await order([{ variantId: small.id, qty: 1 }], { email: 'z@example.ch' });
+    expect((await getOrder(db, yes.order.id)).includesCard).toBe(true);
+    expect((await getOrder(db, no.order.id)).includesCard).toBe(false);
+    expect(buyerView(await getOrderForBuyer(db, yes.order.id, yes.order.token)).includesCard).toBe(true);
+    expect(buyerView(await getOrder(db, no.order.id)).includesCard).toBe(false);
+    const listed = Object.fromEntries((await adminListOrders(db, {})).map(o => [o.id, o.includesCard]));
+    expect(listed).toEqual({ [yes.order.id]: true, [no.order.id]: false });
   });
 
   it('lists stale pending orders, admin filters, shipping and the to-ship count', async () => {
