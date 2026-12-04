@@ -141,6 +141,8 @@ export interface BuyerOrder {
   status: 'pending' | 'paid' | 'expired' | 'cancelled'
   total: number
   shipping: number
+  /** Orders from CHF 500 ship with a physical Experience Card. */
+  includesCard: boolean
   lines: { productName: string; label: string; unitPrice: number; qty: number }[]
   contact: { firstName: string; familyName: string; street: string; postcode: string; city: string; email: string }
 }

@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { AccountState, Member } from './AccountProvider'
+import { clubUrl as clubAddress } from '@/lib/club'
 import { useDialogFocus } from '@/lib/useDialogFocus'
 import './account.css'
 
-const clubUrl = process.env.NEXT_PUBLIC_CLUB_URL || 'https://zai.onchainlabs.ch'
+const clubUrl = clubAddress()
 const companyId = process.env.NEXT_PUBLIC_WALLETTWO_COMPANY_ID || 'p7IH5cVirHbWy1a0hPxeKro5j9bRSJtt'
 const iframeSrc = `https://wallet.wallettwo.com/auth/login?action=session&iframe=true&companyId=${encodeURIComponent(companyId)}`
 

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { useBagDrop } from '@/components/bag/BagDropTarget'
 import { useBag } from '@/components/bag/BagProvider'
 import AccountButton from '@/components/account/AccountButton'
+import { clubUrl } from '@/lib/club'
 
 type NavId = 'home' | 'ski' | 'events' | 'about' | 'story' | 'experience'
 
@@ -20,7 +21,7 @@ const mainLinks: { id: NavId; label: string; href: string }[] = [
 const experience = {
   id: 'experience' as const,
   label: 'zai Experience Club',
-  href: process.env.NEXT_PUBLIC_CLUB_URL || 'https://zai.onchainlabs.ch',
+  href: clubUrl(),
 }
 
 function currentFor(pathname: string): NavId | null {

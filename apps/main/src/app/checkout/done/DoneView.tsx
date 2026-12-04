@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useBag } from '@/components/bag/BagProvider'
 import { formatChf, variantLabel } from '@/lib/bag'
 import { claimPaidOrder, paidOrderStore, type BuyerOrder } from '@/lib/checkout'
+import { clubUrl } from '@/lib/club'
 
 type View =
   | { kind: 'loading' }
@@ -191,6 +192,15 @@ function Paid({ order }: { order: BuyerOrder }) {
           <Link href="/collection" className="btn btn--accent">Continue browsing</Link>
         </section>
       </div>
+
+      <section className="co-club" aria-labelledby="co-done-club">
+        <h2 id="co-done-club" className="eyebrow co-h2">zai Experience Club</h2>
+        {order.includesCard && (
+          <p className="co-msg">Your zai Experience Card is in the parcel. Activate it in the Experience Club when it arrives.</p>
+        )}
+        <p className="co-msg">Members&rsquo; deals, events and rewards.</p>
+        <a href={clubUrl()} className="btn">Discover the Experience Club</a>
+      </section>
     </div>
   )
 }
