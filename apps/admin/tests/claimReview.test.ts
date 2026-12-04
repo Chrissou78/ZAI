@@ -111,6 +111,10 @@ describe('after a validate that did not queue a mint', () => {
     expect(validateErrorText({ response: { status: 409, data: { error: 'already_processing' } } }, t)).toBe('admin.errors.mintMayBeRunning')
   })
 
+  it('says the claim changed when the mint was queued for a claim rejected meanwhile', () => {
+    expect(validateErrorText({ response: { status: 409, data: { error: 'claim_changed' } } }, t)).toBe('admin.errors.claimChanged')
+  })
+
   it('translates other validate failures, never showing the raw server text', () => {
     expect(validateErrorText({ response: { status: 500, data: { error: 'Failed to validate claim request' } } }, t)).toBe('admin.errors.server')
     expect(validateErrorText({ response: { status: 400, data: { error: 'Claim is already minting' } } }, t)).toBe('admin.errors.validationFailed')

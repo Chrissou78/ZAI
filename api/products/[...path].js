@@ -2046,12 +2046,21 @@ export default async function handler(req, res) {
       if (queued) {
         // Park the request in 'minting'. finalizeValidatedClaim() runs when the
         // webhook confirms the mint — that is what awards points and emails.
-        await pool.query(
+        const parked = await pool.query(
           `UPDATE product_claim_requests
            SET status = 'minting', admin_note = $1, nft_id = $2, updated_at = NOW()
-           WHERE id = $3`,
+           WHERE id = $3 AND status = 'minting'`,
           [adminNote, nftId, requestId]
         );
+        if (parked.rowCount === 0) {
+          // Rejected (or otherwise changed) while the mint call was in flight:
+          // never put it back, the member has been told. The mint is queued anyway.
+          console.error(
+            `[claims] ALERT: mint queued for claim ${requestId} (nft ${nftId || '-'}, rwa ${rwaIdToMint}) ` +
+            'but the claim changed meanwhile (e.g. rejected) — needs a person'
+          );
+          return res.status(409).json({ error: 'claim_changed' });
+        }
       } else if (mintUncertain) {
         // Unknown outcome: the claim stays 'minting' so nobody mints it again;
         // an admin checks it (and rejects it if the mint never happened).

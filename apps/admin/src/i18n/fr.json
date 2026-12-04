@@ -89,7 +89,8 @@
       "mintMayBeRunning": "La création est peut-être déjà en cours. Vérifiez le statut de la demande avant de réessayer.",
       "mintRejected": "Le service de création a refusé la demande.",
       "noWallet": "Ce membre n'a pas de wallet enregistré.",
-      "mintInProgress": "La création pour cette demande est encore en cours. Attendez qu'elle se termine, puis rechargez."
+      "mintInProgress": "La création pour cette demande est encore en cours. Attendez qu'elle se termine, puis rechargez.",
+      "claimChanged": "Cette demande a changé pendant le lancement de sa création (par exemple, elle a été refusée). Le NFT peut tout de même arriver chez le membre : vérifiez son wallet et la demande."
     },
     "empty": {
       "noClaimsFiltered": "Aucune demande {{status}}.",

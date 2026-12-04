@@ -89,7 +89,8 @@
       "mintMayBeRunning": "Die Prägung läuft möglicherweise bereits. Prüfen Sie den Status des Antrags, bevor Sie es erneut versuchen.",
       "mintRejected": "Der Präge-Dienst hat die Anfrage abgelehnt.",
       "noWallet": "Für dieses Mitglied ist keine Wallet hinterlegt.",
-      "mintInProgress": "Die Prägung für diesen Antrag läuft noch. Warten Sie, bis sie abgeschlossen ist, und laden Sie dann neu."
+      "mintInProgress": "Die Prägung für diesen Antrag läuft noch. Warten Sie, bis sie abgeschlossen ist, und laden Sie dann neu.",
+      "claimChanged": "Dieser Antrag wurde geändert, während seine Prägung startete (zum Beispiel abgelehnt). Das NFT kann das Mitglied trotzdem erreichen: Prüfen Sie seine Wallet und den Antrag."
     },
     "empty": {
       "noClaimsFiltered": "Keine {{status}} Anspruchsanfragen.",

@@ -107,6 +107,19 @@ describe.skipIf(!url)('claim validation', () => {
     expect(await claimRow()).toMatchObject({ status: 'minting', nft_id: 'nft-1' });
   });
 
+  it('does not put back a claim rejected while its mint call was in flight', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      // An admin rejects the claim while the mint service is answering.
+      await getPool().query(`UPDATE product_claim_requests SET status = 'rejected', admin_note = 'rejected meanwhile' WHERE id = $1`, [CLAIM_ID]);
+      return answer(200, { success: true, nft: { id: 'nft-race' } });
+    });
+    const r = await validate();
+    expect(r).toEqual({ status: 409, body: { error: 'claim_changed' } });
+    expect(await claimRow()).toMatchObject({ status: 'rejected', nft_id: null, admin_note: 'rejected meanwhile' });
+    expect(errors.mock.calls.some(([m]) => String(m).startsWith('[claims] ALERT'))).toBe(true);
+  });
+
   it('refuses a claim that is already minting without calling the mint service', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => answer(200, { success: true, nft: { id: 'nft-1' } }));
     await getPool().query(`UPDATE product_claim_requests SET status = 'minting' WHERE id = $1`, [CLAIM_ID]);

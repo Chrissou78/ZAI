@@ -89,7 +89,8 @@
       "mintMayBeRunning": "Vytváření už možná probíhá. Než to zkusíte znovu, zkontrolujte stav žádosti.",
       "mintRejected": "Služba pro vytváření požadavek odmítla.",
       "noWallet": "Tento člen nemá uloženou peněženku.",
-      "mintInProgress": "Vytváření pro tuto žádost stále probíhá. Počkejte, až skončí, a pak stránku obnovte."
+      "mintInProgress": "Vytváření pro tuto žádost stále probíhá. Počkejte, až skončí, a pak stránku obnovte.",
+      "claimChanged": "Tato žádost se změnila, zatímco se spouštělo její vytváření (například byla zamítnuta). NFT může členovi přesto dorazit: zkontrolujte jeho peněženku a žádost."
     },
     "empty": {
       "noClaimsFiltered": "Žádné žádosti se stavem {{status}}.",

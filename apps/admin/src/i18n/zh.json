@@ -89,7 +89,8 @@
       "mintMayBeRunning": "铸造可能已在进行中。请先查看申请状态再重试。",
       "mintRejected": "铸造服务拒绝了该请求。",
       "noWallet": "该会员没有登记钱包。",
-      "mintInProgress": "此申请的铸造仍在进行中。请等待完成后再刷新。"
+      "mintInProgress": "此申请的铸造仍在进行中。请等待完成后再刷新。",
+      "claimChanged": "此申请在铸造启动期间已被更改（例如已被拒绝）。NFT 仍可能到达会员钱包：请检查其钱包和该申请。"
     },
     "empty": {
       "noClaimsFiltered": "暂无{{status}}的认领申请。",

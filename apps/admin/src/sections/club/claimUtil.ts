@@ -89,6 +89,8 @@ export function canRetryValidate(reloaded: ClaimStatus | null | undefined): bool
  */
 export function validateErrorText(err: unknown, t: Translate): string {
   const status: number | undefined = (err as any)?.response?.status
+  // The mint was queued but the claim was rejected meanwhile: it needs a person.
+  if (apiError(err) === 'claim_changed') return t('admin.errors.claimChanged')
   if (status === 409 || status === 504 || errorKey(err) === 'admin.errors.unreachable') return t('admin.errors.mintMayBeRunning')
   return errorText(err, t, 'admin.errors.validationFailed')
 }
