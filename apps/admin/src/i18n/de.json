@@ -569,6 +569,7 @@
           "shipped": "Versendet"
         },
         "stockConflict": "Bestandskonflikt — vor dem Versand prüfen",
+        "experienceCard": "Experience Card ins Paket",
         "member": "Mitglied",
         "paidAt": "Bezahlt",
         "total": "Total",

@@ -569,6 +569,7 @@
           "shipped": "Expédiée"
         },
         "stockConflict": "Conflit de stock — à vérifier avant l'expédition",
+        "experienceCard": "Carte Experience dans le colis",
         "member": "Membre",
         "paidAt": "Payée le",
         "total": "Total",

@@ -569,6 +569,7 @@
           "shipped": "Odesláno"
         },
         "stockConflict": "Konflikt zásob — před odesláním zkontrolujte",
+        "experienceCard": "Experience Card do balíku",
         "member": "Člen",
         "paidAt": "Zaplaceno",
         "total": "Celkem",

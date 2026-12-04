@@ -569,6 +569,7 @@
           "shipped": "Shipped"
         },
         "stockConflict": "Stock conflict — check before shipping",
+        "experienceCard": "Experience Card in parcel",
         "member": "Member",
         "paidAt": "Paid",
         "total": "Total",

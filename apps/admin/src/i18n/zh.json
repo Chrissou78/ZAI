@@ -569,6 +569,7 @@
           "shipped": "已发货"
         },
         "stockConflict": "库存冲突 — 发货前请核对",
+        "experienceCard": "包裹内附 Experience Card",
         "member": "会员",
         "paidAt": "付款时间",
         "total": "合计",

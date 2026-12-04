@@ -183,7 +183,7 @@ export interface ShopOrder {
   street: string; postcode: string; city: string; phone: string; country: string;
   subtotal: number; shipping: number; total: number;
   status: 'pending' | 'paid' | 'expired' | 'cancelled'; fulfilmentStatus: 'to_process' | 'shipped';
-  stockConflict: boolean; paymentIntentId: string | null;
+  stockConflict: boolean; includesCard: boolean; paymentIntentId: string | null;
   expiresAt: string; paidAt: string | null; shippedAt: string | null; createdAt: string;
   lines: ShopOrderLine[];
 }
