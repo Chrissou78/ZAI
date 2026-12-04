@@ -62,6 +62,13 @@ same Stripe account and with the same fee as club purchases. Every 5 minutes the
 club gives back the stock of holds nobody paid (and on each checkout and admin
 order list). Paid orders appear in Admin → Store & Content → Shop → Orders.
 
+Orders from CHF 500 (`EXPERIENCE_CARD_MIN_CHF` in `api/_lib/shopOrders.js`) ship with a
+physical Experience Card: the admin's Orders page shows an "Experience Card" badge, the team
+mail says to put a card in the parcel, and the buyer's mail and done page say it is included.
+Every buyer's mail and done page link to the Experience Club (mail: the club's
+`PUBLIC_APP_URL`; main site: `NEXT_PUBLIC_CLUB_URL`), where the card is activated and members'
+features live. The main site itself awards no points and links no accounts.
+
 Payment is one setup for both sites: the same Stripe variables, values and
 behaviour as the club (direct charges on zai's connected account, OnChain Labs'
 fee as an application fee).
