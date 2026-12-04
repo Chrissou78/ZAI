@@ -38,6 +38,18 @@ export function canValidate(args: {
 }
 
 /**
+ * What the review dialog offers for a claim in this status. A pending claim can be validated
+ * or rejected. A claim stuck in 'minting' (e.g. the mint service never answered, so it has no
+ * NFT id that the webhook or reconcile could resolve) can only be rejected, behind a warning.
+ * Validated, rejected and error claims offer nothing.
+ */
+export function claimActions(status: ClaimStatus): { validate: boolean; reject: boolean } {
+  if (status === 'pending') return { validate: true, reject: true }
+  if (status === 'minting') return { validate: false, reject: true }
+  return { validate: false, reject: false }
+}
+
+/**
  * After a validate that did not queue a mint, Validate may be pressed again only when the
  * reloaded claim is still 'pending'. Anything else (minting, a status that could not be
  * reloaded) keeps it off, so a mint that may be running is never started twice.

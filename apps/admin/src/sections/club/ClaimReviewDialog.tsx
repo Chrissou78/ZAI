@@ -20,6 +20,7 @@ import {
 import {
   canRetryValidate,
   canValidate,
+  claimActions,
   claimTone,
   initialRwaId,
   isExperienceCardClaim,
@@ -48,6 +49,9 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
   // Validate stays off after such a validate until the reloaded claim is 'pending' again.
   const [held, setHeld] = useState(false)
   const pending = status === 'pending'
+  const actions = claimActions(status)
+  // A 'minting' claim can only be rejected, after a warning about checking the wallet.
+  const stuck = actions.reject && !actions.validate
   const isCard = isExperienceCardClaim(claim)
 
   const [products, setProducts] = useState<ClaimableProduct[]>([])
@@ -61,6 +65,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const [confirmingReject, setConfirmingReject] = useState(false)
 
   // What can be minted: the Experience Card resolves by itself, anything else is picked.
   const [attempt, setAttempt] = useState(0)
@@ -157,23 +162,31 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
     }
   }
 
+  const doReject = async () => {
+    setError(null)
+    setBusy(true)
+    try {
+      await rejectClaim(claim.id, { adminNote: note.trim() })
+      setConfirmingReject(false)
+      toast(t('admin.claim.rejectedToast'))
+      onChanged(true)
+    } catch (e) {
+      setConfirmingReject(false)
+      setError(claimError(e, t, 'admin.errors.rejectionFailed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** A note is required. A pending claim is rejected at once; a 'minting' one after a warning. */
   const reject = async () => {
     if (!note.trim()) {
       setNoteError(t('admin.claim.noteRequired'))
       return
     }
     setNoteError(null)
-    setError(null)
-    setBusy(true)
-    try {
-      await rejectClaim(claim.id, { adminNote: note.trim() })
-      toast(t('admin.claim.rejectedToast'))
-      onChanged(true)
-    } catch (e) {
-      setError(claimError(e, t, 'admin.errors.rejectionFailed'))
-    } finally {
-      setBusy(false)
-    }
+    if (stuck) setConfirmingReject(true)
+    else await doReject()
   }
 
   return (
@@ -185,7 +198,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
           if (!busy) onClose()
         }}
         footer={
-          pending ? (
+          actions.reject ? (
             <>
               {error && (
                 <p className="m-error c-foot-msg" role="alert">
@@ -195,9 +208,11 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
               <button type="button" className="btn" onClick={reject} disabled={busy}>
                 {t('admin.claim.reject')}
               </button>
-              <button type="button" className="btn btn--primary" onClick={() => setConfirming(true)} disabled={!ready}>
-                {busy ? t('admin.claim.processing') : t('admin.claim.validateAndMint')}
-              </button>
+              {actions.validate && (
+                <button type="button" className="btn btn--primary" onClick={() => setConfirming(true)} disabled={!ready}>
+                  {busy ? t('admin.claim.processing') : t('admin.claim.validateAndMint')}
+                </button>
+              )}
             </>
           ) : undefined
         }
@@ -302,23 +317,25 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
                     <p className="c-strong">{picked.name}</p>
                   </div>
                 )}
-
-                <Field label={t('admin.claim.adminNoteLabel')} hint={t('admin.claim.noteHint')} error={noteError}>
-                  <textarea
-                    value={note}
-                    onChange={(e) => {
-                      setNote(e.target.value)
-                      if (noteError) setNoteError(null)
-                    }}
-                    placeholder={t('admin.claim.notePlaceholder')}
-                    maxLength={500}
-                    disabled={busy}
-                  />
-                </Field>
               </>
             )}
 
-            {!pending && error && (
+            {actions.reject && (
+              <Field label={t('admin.claim.adminNoteLabel')} hint={t('admin.claim.noteHint')} error={noteError}>
+                <textarea
+                  value={note}
+                  onChange={(e) => {
+                    setNote(e.target.value)
+                    if (noteError) setNoteError(null)
+                  }}
+                  placeholder={t('admin.claim.notePlaceholder')}
+                  maxLength={500}
+                  disabled={busy}
+                />
+              </Field>
+            )}
+
+            {!actions.reject && error && (
               <p className="m-error" role="alert">
                 {error}
               </p>
@@ -334,6 +351,17 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
           confirmLabel={t('admin.claim.validateAndMint')}
           onConfirm={validate}
           onCancel={() => setConfirming(false)}
+        />
+      )}
+
+      {confirmingReject && (
+        <ConfirmDialog
+          danger
+          title={t('admin.claim.rejectMintingTitle')}
+          body={t('admin.claim.rejectMintingBody')}
+          confirmLabel={t('admin.claim.reject')}
+          onConfirm={doReject}
+          onCancel={() => setConfirmingReject(false)}
         />
       )}
     </>

@@ -132,6 +132,8 @@
       "mintQueued": "Mintování bylo zahájeno. Žádost se označí jako ověřená, jakmile bude NFT potvrzeno.",
       "rejectedToast": "Žádost byla zamítnuta. Člen byl informován.",
       "noteRequired": "Před zamítnutím přidejte poznámku.",
+      "rejectMintingTitle": "Zamítnout žádost, která se právě vytváří?",
+      "rejectMintingBody": "Zamítněte jen tehdy, když do peněženky člena nedorazilo žádné NFT. Nejdřív peněženku zkontrolujte – zamítnutí nevrátí vytvoření, které už proběhlo.",
       "noteHint": "Nutné pro zamítnutí. Odešle se členovi spolu se zamítnutím.",
       "confirmTitle": "Ověřit a mintovat?",
       "confirmBody": "Tím se NFT vytvoří v peněžence člena: {{product}}. Nelze vrátit zpět.",

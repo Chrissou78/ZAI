@@ -132,6 +132,8 @@
       "mintQueued": "La création du NFT a démarré. La demande passera à validée une fois le NFT confirmé.",
       "rejectedToast": "Demande refusée. Le membre a été informé.",
       "noteRequired": "Ajoutez une note avant de refuser.",
+      "rejectMintingTitle": "Refuser une demande en cours de création ?",
+      "rejectMintingBody": "Ne refusez que si aucun NFT n'est arrivé dans le wallet du membre. Vérifiez d'abord le wallet : refuser n'annule pas une création déjà effectuée.",
       "noteHint": "Obligatoire pour refuser. Envoyée au membre avec le refus.",
       "confirmTitle": "Valider et créer le NFT ?",
       "confirmBody": "Cela crée le NFT dans le portefeuille du membre : {{product}}. Cette action est irréversible.",

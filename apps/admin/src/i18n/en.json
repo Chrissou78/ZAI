@@ -132,6 +132,8 @@
       "mintQueued": "Minting started. The claim turns validated once the NFT is confirmed.",
       "rejectedToast": "Claim rejected. The member has been notified.",
       "noteRequired": "Add a note before rejecting.",
+      "rejectMintingTitle": "Reject a claim that is minting?",
+      "rejectMintingBody": "Only reject if no NFT reached the member's wallet. Check the wallet first — rejecting does not undo a mint that already happened.",
       "noteHint": "Required to reject. Sent to the member with the rejection.",
       "confirmTitle": "Validate and mint?",
       "confirmBody": "This mints the NFT to the member's wallet: {{product}}. It cannot be undone.",

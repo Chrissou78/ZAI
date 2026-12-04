@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canRetryValidate, canValidate, initialRwaId, mintFailureText, validateErrorText } from '../src/sections/club/claimUtil'
+import { canRetryValidate, canValidate, claimActions, initialRwaId, mintFailureText, validateErrorText } from '../src/sections/club/claimUtil'
 import { createJobQueue } from '../src/sections/club/jobQueue'
 
 const options = [{ rwaId: 'r1' }, { rwaId: 'r2' }]
@@ -41,6 +41,18 @@ describe('canValidate', () => {
   it('is off while held after a validate that did not queue a mint', () => {
     expect(canValidate({ ...base, held: true })).toBe(false)
     expect(canValidate({ ...base, held: false })).toBe(true)
+  })
+})
+
+describe('claimActions', () => {
+  it('offers validate and reject for a pending claim', () => {
+    expect(claimActions('pending')).toEqual({ validate: true, reject: true })
+  })
+  it('offers only reject for a claim stuck in minting', () => {
+    expect(claimActions('minting')).toEqual({ validate: false, reject: true })
+  })
+  it('offers nothing for validated, rejected or error claims', () => {
+    for (const s of ['validated', 'rejected', 'error'] as const) expect(claimActions(s)).toEqual({ validate: false, reject: false })
   })
 })
 

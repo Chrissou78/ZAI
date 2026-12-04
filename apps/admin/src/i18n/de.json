@@ -132,6 +132,8 @@
       "mintQueued": "Das Minten wurde gestartet. Der Antrag wird als bestätigt markiert, sobald das NFT bestätigt ist.",
       "rejectedToast": "Antrag abgelehnt. Das Mitglied wurde benachrichtigt.",
       "noteRequired": "Bitte vor dem Ablehnen eine Notiz hinzufügen.",
+      "rejectMintingTitle": "Antrag in Prägung ablehnen?",
+      "rejectMintingBody": "Nur ablehnen, wenn kein NFT in der Wallet des Mitglieds angekommen ist. Prüfen Sie zuerst die Wallet – das Ablehnen macht eine bereits erfolgte Prägung nicht rückgängig.",
       "noteHint": "Zum Ablehnen erforderlich. Wird dem Mitglied mit der Ablehnung gesendet.",
       "confirmTitle": "Bestätigen und minten?",
       "confirmBody": "Dadurch wird das NFT in die Wallet des Mitglieds gemintet: {{product}}. Dies kann nicht rückgängig gemacht werden.",
