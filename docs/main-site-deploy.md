@@ -67,7 +67,7 @@ physical Experience Card: the admin's Orders page shows an "Experience Card" bad
 mail says to put a card in the parcel, and the buyer's mail and done page say it is included.
 Every buyer's mail and done page link to the Experience Club (mail: the club's
 `PUBLIC_APP_URL`; main site: `NEXT_PUBLIC_CLUB_URL`), where the card is activated and members'
-features live. The main site itself awards no points and links no accounts.
+features live. The main site itself awards no points and links no accounts. Keep the club's `PUBLIC_APP_URL` and the main site's `NEXT_PUBLIC_CLUB_URL` pointing at the same club, or the mail and the done page send buyers to different places.
 
 Payment is one setup for both sites: the same Stripe variables, values and
 behaviour as the club (direct charges on zai's connected account, OnChain Labs'

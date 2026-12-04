@@ -122,7 +122,7 @@ export default function OrdersPage() {
                 {o.status === 'paid' && o.fulfilmentStatus === 'shipped' && <Badge tone="ok">{t('adminStore.shop.orders.status.shipped')}</Badge>}
                 {o.userId && <Badge tone="accent">{t('adminStore.shop.orders.member')}</Badge>}
                 {o.stockConflict && <Badge tone="danger">{t('adminStore.shop.orders.stockConflict')}</Badge>}
-                {o.includesCard && <Badge tone="accent">{t('adminStore.shop.orders.experienceCard')}</Badge>}
+                {o.status === 'paid' && o.includesCard && <Badge tone="accent">{t('adminStore.shop.orders.experienceCard')}</Badge>}
               </div>
               <div>
                 {o.firstName} {o.familyName}
