@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorText } from '../../lib/errors'
+import { mainAsset } from '../../lib/mainAsset'
 import { Badge } from '../../ui/Badge'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { EmptyState } from '../../ui/EmptyState'
@@ -121,7 +122,7 @@ export default function StoriesPage() {
                   <div className="s-dealcell">
                     {s.thumbnail_url && (
                       <span className="s-thumb">
-                        <img src={s.thumbnail_url} alt="" />
+                        <img src={mainAsset(s.thumbnail_url)} alt="" />
                       </span>
                     )}
                     <div style={{ minWidth: 0 }}>

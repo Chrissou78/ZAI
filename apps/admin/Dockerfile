@@ -12,6 +12,8 @@ RUN corepack pnpm@8.15.9 install --frozen-lockfile --filter zai-admin... \
 COPY apps/admin apps/admin
 ARG VITE_COMPANY_ID
 ARG VITE_ENV_LABEL
+# Main site's public address: product images are stored as main-site paths (/assets/...).
+ARG VITE_MAIN_SITE_URL
 RUN corepack pnpm@8.15.9 --filter zai-admin build
 
 FROM node:24-bookworm-slim AS runtime

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { mainAsset } from '../../lib/mainAsset'
 import { Badge, type Tone } from '../../ui/Badge'
 import { EmptyState } from '../../ui/EmptyState'
 import { LoadError } from '../../ui/LoadError'
@@ -154,7 +155,7 @@ export default function ProductsPage() {
                       </thead>
                       <tbody>
                         {rows.map((p) => {
-                          const thumb = p.imageUrl || p.card?.img || ''
+                          const thumb = mainAsset(p.imageUrl || p.card?.img || '')
                           const classes = [dragId === p.id && 'is-dragging', overId === p.id && dragId !== p.id && 'is-over'].filter(Boolean).join(' ')
                           return (
                             <tr

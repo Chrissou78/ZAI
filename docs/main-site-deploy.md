@@ -122,6 +122,10 @@ own admin pages keep working until then.
   it, so the browser only talks to the admin's origin (no CORS, no API address
   in the build). It refuses to start without it.
 - Optional build args: `VITE_COMPANY_ID`, `VITE_ENV_LABEL`.
+- Build arg `VITE_MAIN_SITE_URL`: the main site's public address
+  (`https://zai-main.qwilon.com`). Product (and some story) images are stored
+  as main-site paths such as `/assets/ski-onza.png`; the admin loads them from
+  this address. Unset, those thumbnails stay blank.
 - Domain: `zai-admin.qwilon.com`. Add an A record for `zai-admin` in the
   `qwilon.com` zone at OVH pointing to `188.245.100.184`, then add the domain
   to the service in Dokploy with HTTPS on and Let's Encrypt as the certificate

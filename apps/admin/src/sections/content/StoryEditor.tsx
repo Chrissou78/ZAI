@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiError, errorText } from '../../lib/errors'
+import { mainAsset } from '../../lib/mainAsset'
 import { Dialog } from '../../ui/Dialog'
 import { Field } from '../../ui/Field'
 import { imageProblem } from '../club/dealUtil'
@@ -212,7 +213,7 @@ export default function StoryEditor({
             </span>
             <span className="s-dim">{t('adminStore.dealForm.imageUploadHint')}</span>
           </div>
-          {d.thumbnail_url && <img className="s-preview" src={d.thumbnail_url} alt="" />}
+          {d.thumbnail_url && <img className="s-preview" src={mainAsset(d.thumbnail_url)} alt="" />}
         </div>
 
         <div className="s-grid2">

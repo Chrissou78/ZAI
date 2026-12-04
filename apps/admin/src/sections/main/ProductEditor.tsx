@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { mainAsset } from '../../lib/mainAsset'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { Dialog } from '../../ui/Dialog'
 import { EmptyState } from '../../ui/EmptyState'
@@ -284,7 +285,7 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
 
       <Section title={L('image')}>
         <div className="m-imgrow">
-          <div className="m-imgprev">{imageUrl ? <img src={imageUrl} alt="" /> : <span>{L('noImage')}</span>}</div>
+          <div className="m-imgprev">{imageUrl ? <img src={mainAsset(imageUrl)} alt="" /> : <span>{L('noImage')}</span>}</div>
           <div className="m-imgfields">
             {text(L('imageUrl'), imageUrl, setImageUrl)}
             <input
@@ -336,7 +337,7 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
           {text(L('cardTone'), card.tone ?? '', (v) => setCardField('tone', v), { max: CARD_MAX })}
         </div>
         <div className="m-imgrow">
-          <div className="m-imgprev m-imgprev--sm">{card.img ? <img src={card.img} alt="" /> : <span>{L('noImage')}</span>}</div>
+          <div className="m-imgprev m-imgprev--sm">{card.img ? <img src={mainAsset(card.img)} alt="" /> : <span>{L('noImage')}</span>}</div>
           <div className="m-imgfields">
             {text(L('cardImage'), card.img ?? '', (v) => setCardField('img', v), { max: CARD_MAX })}
             <input
