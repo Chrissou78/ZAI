@@ -78,7 +78,14 @@
       "mintStartFailed": "Prägung konnte nicht gestartet werden: {{error}}",
       "unknownError": "Unbekannter Fehler",
       "productsFailed": "Die Produkte zur Auswahl konnten nicht geladen werden.",
-      "cardFailed": "Die zu mintende Experience Card konnte nicht geladen werden."
+      "cardFailed": "Die zu mintende Experience Card konnte nicht geladen werden.",
+      "unreachable": "Der Server ist nicht erreichbar. Bitte Verbindung prüfen und erneut versuchen.",
+      "forbidden": "Dazu fehlt die Berechtigung. Bitte erneut als Admin anmelden.",
+      "notFound": "Dieser Eintrag existiert nicht mehr. Liste neu laden.",
+      "conflict": "Dies wurde inzwischen geändert oder existiert bereits. Bitte neu laden und erneut versuchen.",
+      "tooMany": "Zu viele Anfragen. Bitte kurz warten und erneut versuchen.",
+      "server": "Auf dem Server ist ein Fehler aufgetreten. Bitte gleich erneut versuchen.",
+      "removeFailed": "Entfernen fehlgeschlagen. Bitte erneut versuchen."
     },
     "empty": {
       "noClaimsFiltered": "Keine {{status}} Anspruchsanfragen.",

@@ -51,7 +51,7 @@ export default function ClaimsPage() {
       const rows = await fetchClaims(f)
       if (mine === seq.current && f === filterRef.current) setClaims(rows)
     } catch (e) {
-      if (mine === seq.current && !quiet) setLoadError(claimError(e, t('admin.errors.failedToLoadClaims')))
+      if (mine === seq.current && !quiet) setLoadError(claimError(e, t, 'admin.errors.failedToLoadClaims'))
     } finally {
       if (mine === seq.current && !quiet) setLoading(false)
     }

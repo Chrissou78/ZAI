@@ -56,9 +56,12 @@ describe('describeError', () => {
     expect(describeError(fail('forbidden'), t)).toBe('adminStore.shop.errors.forbidden')
   })
 
-  it('shows other server messages as sent and falls back when there is none', () => {
-    expect(describeError(fail('something odd'), t)).toBe('something odd')
+  it('never shows raw server text: other codes fall back, common failures are translated', () => {
+    expect(describeError(fail('something odd'), t)).toBe('adminStore.common.saveFailed')
     expect(describeError(new Error('x'), t)).toBe('adminStore.common.saveFailed')
+    expect(describeError(fail('something odd'), t, 'admin.errors.removeFailed')).toBe('admin.errors.removeFailed')
+    expect(describeError({ isAxiosError: true, code: 'ERR_NETWORK', message: 'Network Error' }, t)).toBe('admin.errors.unreachable')
+    expect(describeError(new Error('conflict'), t)).toBe('adminStore.shop.errors.conflict')
   })
 })
 

@@ -78,7 +78,14 @@
       "mintStartFailed": "Nepodařilo se zahájit vytváření: {{error}}",
       "unknownError": "Neznámá chyba",
       "productsFailed": "Produkty k výběru se nepodařilo načíst.",
-      "cardFailed": "Kartu Experience ke mintování se nepodařilo načíst."
+      "cardFailed": "Kartu Experience ke mintování se nepodařilo načíst.",
+      "unreachable": "Server není dostupný. Zkontrolujte připojení a zkuste to znovu.",
+      "forbidden": "K tomu nemáte oprávnění. Přihlaste se znovu jako správce.",
+      "notFound": "Tato položka už neexistuje. Načtěte seznam znovu.",
+      "conflict": "Položka se mezitím změnila nebo už existuje. Načtěte ji znovu a zkuste to znovu.",
+      "tooMany": "Příliš mnoho požadavků. Chvíli počkejte a zkuste to znovu.",
+      "server": "Na serveru nastala chyba. Zkuste to za chvíli znovu.",
+      "removeFailed": "Odstranění se nezdařilo. Zkuste to znovu."
     },
     "empty": {
       "noClaimsFiltered": "Žádné žádosti se stavem {{status}}.",

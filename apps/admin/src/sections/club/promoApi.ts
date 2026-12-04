@@ -32,12 +32,6 @@ interface Envelope<T> { success?: boolean; data?: T; error?: string }
 
 const enc = encodeURIComponent
 
-/** The server's own message for a refused request, if it sent one. */
-export function serverError(err: any): string | null {
-  const data = err?.response?.data
-  return data?.error || data?.detail || null
-}
-
 export async function fetchPromos(): Promise<{ promos: AdminPromo[]; memberCount: number }> {
   const r = await api.get<Envelope<{ promos: AdminPromo[]; memberCount: number }>>('/store/admin/promos')
   if (!r.data?.success || !r.data.data) throw new Error(r.data?.error || 'load failed')

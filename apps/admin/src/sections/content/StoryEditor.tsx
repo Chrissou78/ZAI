@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { apiError } from '../../lib/api'
+import { apiError, errorText } from '../../lib/errors'
 import { Dialog } from '../../ui/Dialog'
 import { Field } from '../../ui/Field'
 import { imageProblem } from '../club/dealUtil'
@@ -115,7 +115,7 @@ export default function StoryEditor({
     } catch (e) {
       if (!mounted.current) return
       const code = apiError(e)
-      setError(code === 'conflict' ? t('adminStore.mainSite.story.slugTaken') : code || t('adminStore.common.saveFailed'))
+      setError(code === 'conflict' ? t('adminStore.mainSite.story.slugTaken') : errorText(e, t, 'adminStore.common.saveFailed'))
     } finally {
       if (mounted.current) setSaving(false)
     }
@@ -133,7 +133,7 @@ export default function StoryEditor({
       const url = await uploadStoryImage(await readAsDataUri(file))
       if (mounted.current) set('thumbnail_url', url)
     } catch (e) {
-      if (mounted.current) setError(apiError(e) || t('adminStore.dealForm.imageUploadFailed'))
+      if (mounted.current) setError(errorText(e, t, 'adminStore.dealForm.imageUploadFailed'))
     } finally {
       if (mounted.current) setUploading(false)
     }

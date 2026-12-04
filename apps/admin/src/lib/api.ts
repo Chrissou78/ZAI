@@ -1,4 +1,4 @@
-import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { readSession, refreshAccessToken } from './session'
 
 /*
@@ -14,7 +14,24 @@ export const api = axios.create({
 // A bare client for the refresh call itself, so it never runs through the
 // interceptors below (no stale Authorization, no recursive refresh).
 const bare = axios.create({ baseURL: '/api', timeout: 20_000, validateStatus: () => true })
-const postRefresh = (url: string, body: unknown) => bare.post(url, body).then((r) => ({ status: r.status, data: r.data }))
+
+// Why the last refresh failed, when the club did not answer with a refusal (restart, rate
+// limit, network): the original request is rejected with this so the section shows its
+// normal error instead of a sign-out.
+let refreshFailure: unknown = null
+const postRefresh = async (url: string, body: unknown) => {
+  refreshFailure = null
+  try {
+    const r = await bare.post(url, body)
+    if (r.status !== 200) {
+      refreshFailure = new AxiosError(`Refresh failed with status code ${r.status}`, undefined, r.config, r.request, r)
+    }
+    return { status: r.status, data: r.data }
+  } catch (e) {
+    refreshFailure = e
+    throw e
+  }
+}
 
 type RetryConfig = InternalAxiosRequestConfig & { _retried?: boolean }
 
@@ -42,6 +59,9 @@ api.interceptors.response.use(
           config.headers.Authorization = `Bearer ${token}`
           return api(config)
         }
+        // The refresh token is still stored: the club could not answer (restart, 429,
+        // network), it did not refuse us. Stay signed in and let the section show the error.
+        if (readSession().refresh) return Promise.reject(refreshFailure ?? error)
       }
       // Refresh failed, or the fresh token was refused too: the session is over.
       window.dispatchEvent(new Event(SIGNED_OUT_EVENT))
@@ -55,14 +75,4 @@ api.interceptors.response.use(
   },
 )
 
-/** The server's error code or message, if the failure carried one. */
-export function apiError(err: unknown): string | null {
-  const e = err as AxiosError<any> | undefined
-  const data = e?.response?.data
-  if (data && typeof data === 'object') {
-    if (typeof data.error === 'string' && data.error) return data.error
-    if (typeof data.message === 'string' && data.message) return data.message
-  }
-  if (e && typeof (e as any).message === 'string' && (e as any).message) return (e as any).message
-  return null
-}
+export { apiError, errorText } from './errors'

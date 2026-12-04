@@ -1,4 +1,5 @@
-import { api, apiError } from '../../lib/api';
+import { api } from '../../lib/api';
+import { errorText } from '../../lib/errors';
 
 /*
  * The club's claim-request review: members claim a physical product with a proof of
@@ -111,7 +112,7 @@ export async function fetchProofBlob(id: string): Promise<Blob> {
   return res.data as Blob;
 }
 
-/** Server message for a failed call, else the fallback text. */
-export function claimError(err: unknown, fallback: string): string {
-  return apiError(err) || fallback;
+/** A localized message for a failed claims call: the common failures, else the fallback key. */
+export function claimError(err: unknown, t: (key: string) => string, fallbackKey: string): string {
+  return errorText(err, t, fallbackKey);
 }

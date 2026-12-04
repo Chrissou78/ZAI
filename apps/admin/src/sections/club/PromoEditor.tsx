@@ -5,7 +5,8 @@ import { Field } from '../../ui/Field'
 import { readAsDataUri } from '../main/shopApi'
 import { imageProblem } from './dealUtil'
 import PromoPreview from './PromoPreview'
-import { savePromo, serverError, uploadBanner, type AdminPromo } from './promoApi'
+import { errorText } from '../../lib/errors'
+import { savePromo, uploadBanner, type AdminPromo } from './promoApi'
 import { formatPoints, formatPromoDay, promoStatus, zurichToday } from './promoUtil'
 import './store.css'
 import './promos.css'
@@ -70,7 +71,7 @@ export default function PromoEditor({
       await savePromo(promo?.id ?? null, { title: title.trim(), message: message.trim(), startsOn, endsOn, points: pointsNumber, bannerUrl })
       onSaved()
     } catch (err) {
-      if (mounted.current) setError(serverError(err) || t('adminStore.promos.form.errors.saveFailed'))
+      if (mounted.current) setError(errorText(err, t, 'adminStore.promos.form.errors.saveFailed'))
     } finally {
       if (mounted.current) setSaving(false)
     }
@@ -97,7 +98,7 @@ export default function PromoEditor({
       const url = await uploadBanner(await readAsDataUri(file))
       if (mounted.current) setBannerUrl(url)
     } catch (err) {
-      if (mounted.current) setError(serverError(err) || t('adminStore.dealForm.imageUploadFailed'))
+      if (mounted.current) setError(errorText(err, t, 'adminStore.dealForm.imageUploadFailed'))
     } finally {
       if (mounted.current) setUploading(false)
     }

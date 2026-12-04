@@ -93,7 +93,7 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
     try {
       apply(await uploadImage(await readAsDataUri(file)))
     } catch (e) {
-      setError((e as any)?.response?.data?.detail || describeError(e, t) || t('adminStore.dealForm.imageUploadFailed'))
+      setError(describeError(e, t, 'adminStore.dealForm.imageUploadFailed'))
     } finally {
       busy(false)
     }
@@ -197,7 +197,7 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
       onChanged(true)
     } catch (e) {
       setArchiving(false)
-      setError(describeError(e, t))
+      setError(describeError(e, t, 'admin.errors.removeFailed'))
       setSaving(false)
     }
   }

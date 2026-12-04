@@ -129,7 +129,7 @@ export default function VariantGrid({ productId, productName, variants, onChange
       }
       onChanged()
     } catch (e) {
-      patch(r.key, { busy: false, error: describeError(e, t) })
+      patch(r.key, { busy: false, error: describeError(e, t, 'admin.errors.removeFailed') })
     }
   }
 

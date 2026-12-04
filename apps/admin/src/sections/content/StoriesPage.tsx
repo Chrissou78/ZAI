@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { apiError } from '../../lib/api'
+import { errorText } from '../../lib/errors'
 import { Badge } from '../../ui/Badge'
 import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { EmptyState } from '../../ui/EmptyState'
@@ -60,7 +60,7 @@ export default function StoriesPage() {
       toast(t('adminStore.stories.removed'))
       load(true)
     } catch (e) {
-      toast(apiError(e) || t('adminStore.common.saveFailed'), 'error')
+      toast(errorText(e, t, 'admin.errors.removeFailed'), 'error')
     } finally {
       setRemoving(null)
     }

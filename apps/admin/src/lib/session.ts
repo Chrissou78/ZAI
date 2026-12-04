@@ -67,8 +67,11 @@ let inflight: Promise<string | null> | null = null
 
 /**
  * Trades the refresh token for a new access token. Concurrent callers (several
- * requests hitting 401 at once) share one request. On any failure the session
- * is cleared and null is returned, which the caller treats as signed out.
+ * requests hitting 401 at once) share one request. Returns null when no token
+ * came back. The session is cleared only when the club refused the refresh
+ * token (400/401) or there is none; a club restart, rate limit or network
+ * failure keeps it, so the caller can tell the two apart by whether a refresh
+ * token is still stored.
  */
 export function refreshAccessToken(post: PostFn, storage: KeyStore = defaultStorage()): Promise<string | null> {
   if (inflight) return inflight
@@ -85,10 +88,10 @@ export function refreshAccessToken(post: PostFn, storage: KeyStore = defaultStor
         saveSession({ token }, storage)
         return token
       }
+      if (res.status === 400 || res.status === 401) clearSession(storage)
     } catch {
-      /* treated as a failed refresh below */
+      /* network failure: the club may be restarting, keep the session */
     }
-    clearSession(storage)
     return null
   })().finally(() => {
     inflight = null

@@ -78,7 +78,14 @@
       "mintStartFailed": "无法开始铸造：{{error}}",
       "unknownError": "未知错误",
       "productsFailed": "无法加载可选择的产品。",
-      "cardFailed": "无法加载要铸造的体验卡。"
+      "cardFailed": "无法加载要铸造的体验卡。",
+      "unreachable": "无法连接服务器。请检查网络连接后重试。",
+      "forbidden": "没有权限。请以管理员身份重新登录。",
+      "notFound": "该项目已不存在。请重新加载列表。",
+      "conflict": "该项目已被修改或已存在。请重新加载后重试。",
+      "tooMany": "请求过多。请稍候再试。",
+      "server": "服务器出现问题。请稍后重试。",
+      "removeFailed": "移除失败，请重试。"
     },
     "empty": {
       "noClaimsFiltered": "暂无{{status}}的认领申请。",

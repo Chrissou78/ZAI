@@ -41,4 +41,25 @@ describe('session', () => {
     expect(await refreshAccessToken(post, s2)).toBeNull()
     expect(post).not.toHaveBeenCalled()
   })
+  it('clears the session when the club refuses the refresh token (400 / 401)', async () => {
+    for (const status of [400, 401]) {
+      const s = mem(); saveSession({ token: 'old', refresh: 'r', user: { id: 'u', name: 'A', email: 'a@z.ch', role: 'admin' } }, s)
+      expect(await refreshAccessToken(async () => ({ status, data: { error: 'invalid_refresh' } }), s)).toBeNull()
+      expect(readSession(s)).toEqual({ token: null, refresh: null, user: null })
+    }
+  })
+  it('keeps the session when the club cannot answer (502, 503, 500, 429)', async () => {
+    for (const [status, data] of [[502, { error: 'api_unreachable' }], [503, {}], [500, { error: 'internal_error' }], [429, {}]] as const) {
+      const s = mem(); saveSession({ token: 'old', refresh: 'r', user: { id: 'u', name: 'A', email: 'a@z.ch', role: 'admin' } }, s)
+      expect(await refreshAccessToken(async () => ({ status, data }), s)).toBeNull()
+      expect(readSession(s)).toEqual({ token: 'old', refresh: 'r', user: { id: 'u', name: 'A', email: 'a@z.ch', role: 'admin' } })
+    }
+  })
+  it('keeps the session on a network error during refresh', async () => {
+    const s = mem(); saveSession({ token: 'old', refresh: 'r' }, s)
+    const post = vi.fn(async () => { throw Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK' }) })
+    expect(await refreshAccessToken(post, s)).toBeNull()
+    expect(readSession(s).token).toBe('old')
+    expect(readSession(s).refresh).toBe('r')
+  })
 })

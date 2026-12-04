@@ -9,7 +9,8 @@ import { useToast } from '../../ui/Toast'
 import PromoClaims from './PromoClaims'
 import PromoEditor from './PromoEditor'
 import PromoStatusBadge from './PromoStatusBadge'
-import { fetchPromos, removePromo, serverError, type AdminPromo } from './promoApi'
+import { errorText } from '../../lib/errors'
+import { fetchPromos, removePromo, type AdminPromo } from './promoApi'
 import { formatPoints, formatPromoDay } from './promoUtil'
 import './store.css'
 import './promos.css'
@@ -59,7 +60,7 @@ export default function PromosPage() {
       toast(t('adminStore.promos.removed'))
       load(true)
     } catch (e) {
-      toast(serverError(e) || t('adminStore.promos.removeFailed'), 'error')
+      toast(errorText(e, t, 'adminStore.promos.removeFailed'), 'error')
     } finally {
       setRemoving(null)
     }

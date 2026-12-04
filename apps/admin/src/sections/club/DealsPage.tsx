@@ -54,7 +54,7 @@ export default function DealsPage() {
       toast(t('adminStore.list.removed'))
       load(true)
     } catch (e) {
-      toast(storeError(e, t('adminStore.common.saveFailed')), 'error')
+      toast(storeError(e, t, 'admin.errors.removeFailed'), 'error')
     } finally {
       setRemoving(null)
     }

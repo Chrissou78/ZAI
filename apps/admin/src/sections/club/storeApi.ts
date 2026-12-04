@@ -1,4 +1,5 @@
 import { api } from '../../lib/api';
+import { errorText } from '../../lib/errors';
 import { readAsDataUri } from '../main/shopApi';
 
 /*
@@ -18,10 +19,9 @@ function unwrap<T>(r: { data?: Envelope<T> }, fallback: string): T {
 
 const enc = encodeURIComponent;
 
-/** The server's detail or error text for a refused request, else the fallback. */
-export function storeError(err: any, fallback: string): string {
-  const d = err?.response?.data;
-  return d?.detail || d?.error || fallback;
+/** A localized message for a failed store call: the common failures, else the fallback key. */
+export function storeError(err: unknown, t: (key: string) => string, fallbackKey: string): string {
+  return errorText(err, t, fallbackKey);
 }
 
 /* ── Deals ──────────────────────────────────────────────── */

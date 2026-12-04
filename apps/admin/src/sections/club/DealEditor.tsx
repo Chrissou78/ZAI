@@ -171,7 +171,7 @@ export default function DealEditor({
       onSaved()
     } catch (e) {
       // The raw server detail (for example a database message) is shown inline, never in an alert.
-      if (mounted.current) setFormError(storeError(e, t('adminStore.common.saveFailed')))
+      if (mounted.current) setFormError(storeError(e, t, 'adminStore.common.saveFailed'))
     } finally {
       if (mounted.current) setSaving(false)
     }
@@ -195,7 +195,7 @@ export default function DealEditor({
       const url = await uploadDealImage(await readAsDataUri(file))
       if (mounted.current) set('image_url', url)
     } catch (err: any) {
-      if (mounted.current) setUploadError(storeError(err, err?.message || t('adminStore.dealForm.imageUploadFailed')))
+      if (mounted.current) setUploadError(storeError(err, t, 'adminStore.dealForm.imageUploadFailed'))
     } finally {
       if (mounted.current) setUploading(false)
     }

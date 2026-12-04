@@ -122,7 +122,7 @@ export default function PointsPage() {
       loadHistory()
     } catch (e) {
       // The attempt is kept on purpose: retrying the same grant must not award twice.
-      setError(storeError(e, t('adminStore.points.grantFailed')))
+      setError(storeError(e, t, 'adminStore.points.grantFailed'))
     } finally {
       setConfirming(false)
     }

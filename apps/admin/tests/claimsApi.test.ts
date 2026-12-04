@@ -89,8 +89,10 @@ describe('claimsApi requests', () => {
     expect(mocked.get).toHaveBeenCalledWith('/products/claim-proof/c1', { responseType: 'blob' })
   })
 
-  it('claimError prefers the server message and falls back to the given text', () => {
-    expect(claimError({ response: { data: { error: 'Forbidden' } } }, 'fallback')).toBe('Forbidden')
-    expect(claimError(undefined, 'fallback')).toBe('fallback')
+  it('claimError translates the common failures and falls back to the given key, never raw server text', () => {
+    const t = (key: string) => key
+    expect(claimError({ response: { status: 403, data: { error: 'Forbidden' } } }, t, 'fallback')).toBe('admin.errors.forbidden')
+    expect(claimError({ response: { status: 400, data: { error: 'Claim is not pending' } } }, t, 'fallback')).toBe('fallback')
+    expect(claimError(undefined, t, 'fallback')).toBe('fallback')
   })
 })

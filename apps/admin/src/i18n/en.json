@@ -78,7 +78,14 @@
       "mintStartFailed": "Could not start minting: {{error}}",
       "unknownError": "Unknown error",
       "productsFailed": "Could not load the products to choose from.",
-      "cardFailed": "Could not load the Experience Card to mint."
+      "cardFailed": "Could not load the Experience Card to mint.",
+      "unreachable": "Could not reach the server. Check your connection and try again.",
+      "forbidden": "You are not allowed to do this. Sign in again as an admin.",
+      "notFound": "This item no longer exists. Reload the list.",
+      "conflict": "This was changed in the meantime or already exists. Reload and try again.",
+      "tooMany": "Too many requests. Wait a moment and try again.",
+      "server": "The server had a problem. Try again in a moment.",
+      "removeFailed": "Could not remove this. Try again."
     },
     "empty": {
       "noClaimsFiltered": "No {{status}} claim requests.",

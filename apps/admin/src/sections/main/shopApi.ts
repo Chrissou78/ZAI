@@ -1,4 +1,5 @@
 import { api } from '../../lib/api';
+import { apiError, errorText } from '../../lib/errors';
 
 export type ShopGroup = 'ski' | 'apparel' | 'acc';
 export type ShopStatus = 'draft' | 'live' | 'soon' | 'archived';
@@ -75,12 +76,6 @@ export interface StockMove {
   reason: string;
   adminId: string | null;
   createdAt: string;
-}
-
-/** The server's error code for a refused request, if it sent one. */
-export function serverError(err: any): string | null {
-  const data = err?.response?.data;
-  return data?.error || null;
 }
 
 /** The club API wraps every answer as { success, data } or { success: false, error }. */
@@ -202,16 +197,23 @@ export async function setShipped(id: string, shipped: boolean): Promise<void> {
   unwrap(await api.post(`/shop/admin/orders/${enc(id)}/ship`, { shipped }), 'save failed');
 }
 
-/** A message for an admin: known codes are translated, other server messages shown as sent. */
-export function describeError(err: any, t: (key: string) => string): string {
-  const code = serverError(err);
+/**
+ * A message for an admin: the shop's own codes first, then the common failures (offline,
+ * timeout, 5xx …), else the given fallback. Never the server's raw code or English text.
+ */
+export function describeError(
+  err: any,
+  t: (key: string) => string,
+  fallbackKey = 'adminStore.common.saveFailed',
+): string {
+  const code = apiError(err);
   if (code === 'conflict') return t('adminStore.shop.errors.conflict');
   if (code === 'below_zero') return t('adminStore.shop.errors.belowZero');
   if (code === 'forbidden' || code === 'unauthorized') return t('adminStore.shop.errors.forbidden');
   if (code === 'not_found') return t('adminStore.shop.errors.notFound');
   if (code === 'not_paid') return t('adminStore.shop.orders.notPaid');
   if (code === 'internal_error') return t('adminStore.shop.errors.server');
-  return code || t('adminStore.common.saveFailed');
+  return errorText(err, t, fallbackKey);
 }
 
 /** The club API answers 503 shop_unavailable when the main-site shop is not set up on this server. */

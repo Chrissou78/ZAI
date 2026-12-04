@@ -78,7 +78,14 @@
       "mintStartFailed": "La création n'a pu être lancée : {{error}}",
       "unknownError": "Erreur inconnue",
       "productsFailed": "Impossible de charger les produits à choisir.",
-      "cardFailed": "Impossible de charger l'Experience Card à créer."
+      "cardFailed": "Impossible de charger l'Experience Card à créer.",
+      "unreachable": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+      "forbidden": "Vous n'y êtes pas autorisé. Reconnectez-vous en tant qu'administrateur.",
+      "notFound": "Cet élément n'existe plus. Rechargez la liste.",
+      "conflict": "Cet élément a été modifié entre-temps ou existe déjà. Rechargez et réessayez.",
+      "tooMany": "Trop de requêtes. Patientez un instant et réessayez.",
+      "server": "Le serveur a rencontré un problème. Réessayez dans un instant.",
+      "removeFailed": "La suppression a échoué. Réessayez."
     },
     "empty": {
       "noClaimsFiltered": "Aucune demande {{status}}.",

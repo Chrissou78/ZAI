@@ -118,7 +118,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
       }
     } catch (e) {
       setConfirming(false)
-      setError(claimError(e, t('admin.errors.validationFailed')))
+      setError(claimError(e, t, 'admin.errors.validationFailed'))
     } finally {
       setBusy(false)
     }
@@ -137,7 +137,7 @@ export default function ClaimReviewDialog({ claim, productImage, onClose, onChan
       toast(t('admin.claim.rejectedToast'))
       onChanged(true)
     } catch (e) {
-      setError(claimError(e, t('admin.errors.rejectionFailed')))
+      setError(claimError(e, t, 'admin.errors.rejectionFailed'))
     } finally {
       setBusy(false)
     }

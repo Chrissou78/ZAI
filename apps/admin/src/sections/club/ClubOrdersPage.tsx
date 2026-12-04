@@ -66,7 +66,7 @@ export default function ClubOrdersPage() {
       toast(t('admin.app.saved'))
       load(true)
     } catch (e) {
-      setError(storeError(e, t('adminStore.orders.updateFailed')))
+      setError(storeError(e, t, 'adminStore.orders.updateFailed'))
     } finally {
       setBusy(false)
     }
