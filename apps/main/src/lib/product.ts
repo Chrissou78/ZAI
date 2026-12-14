@@ -29,6 +29,8 @@ export interface Product {
   price: number // CHF, the product's base price
   tagline: string
   img: string
+  /** Further image URLs after `img` (empty while the API has one image per product). */
+  gallery: string[]
   surface: string
   core: string
   lead: string
@@ -56,6 +58,11 @@ export interface Product {
   /** Source label of the data ("zai collection 2025/26"); empty = no label. */
   source: string
   variants: Variant[]
+}
+
+/** The product's images, main image first, without blanks or repeats. */
+export function galleryImages(p: Pick<Product, 'img' | 'gallery'>): string[] {
+  return [...new Set([p.img, ...(p.gallery ?? [])].filter(Boolean))]
 }
 
 export interface Choice {

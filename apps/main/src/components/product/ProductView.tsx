@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useBag } from '@/components/bag/BagProvider'
 import Magnetic from '@/components/site/Magnetic'
 import { lineFor } from '@/lib/bag'
-import { addableVariant, choose, findVariant, pillSoldOut, soldOut, variantDims, variantLengths, type Choice, type Product, type Variant } from '@/lib/product'
+import { addableVariant, choose, findVariant, galleryImages, pillSoldOut, soldOut, variantDims, variantLengths, type Choice, type Product, type Variant } from '@/lib/product'
 
 const GLOSS = {
   waist: 'The width of the ski underfoot. Narrower gets on edge faster; wider floats better in soft snow.',
@@ -105,6 +105,37 @@ function ProductHero(props: HeroProps) {
   return p.table?.length && variantLengths(p).length ? <HeroSki {...props} /> : <HeroSoft {...props} />
 }
 
+/** The main image, with a row of thumbnails once the product has more than one image. */
+function HeroGallery({ p }: { p: Product }) {
+  const imgs = galleryImages(p)
+  const [cur, setCur] = useState(0)
+  const src = imgs[Math.min(cur, imgs.length - 1)] ?? p.img
+  const isPhoto = (u: string) => u.endsWith('.jpg')
+  return (
+    <div className="ph2__media">
+      <div className={`ph2__visual${isPhoto(src) ? ' ph2__visual--photo' : ''}`}>
+        <img src={src} alt={p.name} className="ph2__img" />
+      </div>
+      {imgs.length > 1 && (
+        <div className="ph2__thumbs">
+          {imgs.map((u, i) => (
+            <button
+              key={u}
+              type="button"
+              className={`ph2__thumb${u === src ? ' is-on' : ''}${isPhoto(u) ? ' ph2__thumb--photo' : ''}`}
+              onClick={() => setCur(i)}
+              aria-label={`Show image ${i + 1}`}
+              aria-pressed={u === src}
+            >
+              <img src={u} alt="" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function HeroShell({ p, variant, out, strip, config, variants, msg, onAdd }: Pick<HeroProps, 'p' | 'variant' | 'out' | 'msg' | 'onAdd'> & { strip: { k: string; v: string }[]; config?: React.ReactNode; variants?: React.ReactNode }) {
   const back = p.group === 'apparel' ? '/collection#apparel' : p.group === 'acc' ? '/collection#accessories' : '/collection#ski'
   return (
@@ -128,9 +159,7 @@ function HeroShell({ p, variant, out, strip, config, variants, msg, onAdd }: Pic
             </div>
             {msg && <p className="mono ph2__msg" role="alert">{msg}</p>}
           </div>
-          <div className={`ph2__visual${p.img.endsWith('.jpg') ? ' ph2__visual--photo' : ''}`}>
-            <img src={p.img} alt={p.name} className="ph2__img" />
-          </div>
+          <HeroGallery p={p} />
         </div>
         {config}
         {!config && strip.length > 1 && (
