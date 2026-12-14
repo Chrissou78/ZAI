@@ -210,7 +210,17 @@ Owner checks still pending:
   getaway draw.
 - The Europe country list.
 - VAT on exports.
-- The Terms and Privacy texts themselves.
+- The Terms and Privacy texts are copied word for word from zai.ch
+  (`/terms-conditions`, `/privacy-policy`). They predate this site:
+  - Terms name zai AG at Crott 4, 7603 Vicosoprano; the privacy policy and
+    zai.ch's legal information give Kesselstrasse 15, 8957 Spreitenbach.
+  - Terms ask for payment within 10 working days; the shop takes payment by
+    card (Stripe) at checkout.
+  - The privacy policy describes Google Analytics, Facebook and Instagram
+    plugins, YouTube, Google Maps, Google Web Fonts, a contact form and a sign-up,
+    none of which this site has, and does not name Stripe. It points to the
+    German data protection authority rather than the Swiss FDPIC.
+  - zai.ch also has a Legal information (imprint) page; this site has none.
 - The Shipping page says buyers get "an email with a tracking number", but no
   shipped or tracking mail exists in code. Confirm who sends it.
 - The Stripe platform percentage now also applies to the delivery fee, because
