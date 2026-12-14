@@ -573,7 +573,7 @@
         "member": "Mitglied",
         "paidAt": "Bezahlt",
         "total": "Total",
-        "delivery": "Versand",
+        "deliveryFee": "Versand",
         "deliveryFree": "Kostenlos",
         "delivery": "Lieferung",
         "payment": "Zahlung",

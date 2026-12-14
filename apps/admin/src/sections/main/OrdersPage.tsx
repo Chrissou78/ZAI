@@ -150,7 +150,7 @@ export default function OrdersPage() {
                 ))}
               </ul>
               <div className="m-ototal">
-                {t('adminStore.shop.orders.delivery')}: {o.shipping > 0 ? chf(o.shipping) : t('adminStore.shop.orders.deliveryFree')}
+                {t('adminStore.shop.orders.deliveryFee')}: {o.shipping > 0 ? chf(o.shipping) : t('adminStore.shop.orders.deliveryFree')}
                 {' · '}
                 {t('adminStore.shop.orders.total')}: {chf(o.total)}
               </div>

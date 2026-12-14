@@ -573,7 +573,7 @@
         "member": "Člen",
         "paidAt": "Zaplaceno",
         "total": "Celkem",
-        "delivery": "Doprava",
+        "deliveryFee": "Doprava",
         "deliveryFree": "Zdarma",
         "delivery": "Doručení",
         "payment": "Platba",
