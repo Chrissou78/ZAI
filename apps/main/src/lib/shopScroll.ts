@@ -18,6 +18,21 @@ export function activeSection(ids: string[], tops: Record<string, number>, line:
   return cur
 }
 
+/**
+ * If `href` points at one of `ids` on the page we are already on, return that id, else null.
+ * Used to catch same-page hash links, which do not fire `hashchange` when routed by next/link.
+ */
+export function sameSectionHash(href: string, cur: { origin: string; pathname: string }, ids: string[]): string | null {
+  let url: URL
+  try { url = new URL(href, cur.origin + cur.pathname) } catch { return null }
+  if (url.origin !== cur.origin) return null
+  const strip = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p)
+  if (strip(url.pathname) !== strip(cur.pathname)) return null
+  let id: string
+  try { id = decodeURIComponent(url.hash.slice(1)) } catch { return null }
+  return ids.includes(id) ? id : null
+}
+
 /** "03 models" */
 export function modelsLabel(count: number): string {
   return `${String(count).padStart(2, '0')} models`
