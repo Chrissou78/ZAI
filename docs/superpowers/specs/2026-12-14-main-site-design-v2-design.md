@@ -82,7 +82,9 @@ Rates (v2 Shipping page):
 - **Club API** (`api/_lib/shopOrders.js`) computes shipping from the country and the goods subtotal, stores
   `country`, `subtotal_chf`, `shipping_chf`, `total_chf`; the Stripe amount is the total. The main site never sends a
   price or a fee — it only displays what the API returns.
-- One rates module in the club API is the single source; the main site's checkout fetches the quote for display.
+- One rates module in the club API is the authority. The main site keeps a display copy (`src/lib/shipping.ts`)
+  for the estimate before payment; a parity test keeps the two identical, and once the order starts the checkout
+  shows the club's own numbers.
 - **Address:** country picker; postcode rules per country (Switzerland/Liechtenstein 4 digits, others 2–10
   letters/digits/spaces/hyphens). No PO boxes (stated on the page, not validated).
 - **Experience Card** threshold uses the goods subtotal (CHF 500), not the total with shipping.
