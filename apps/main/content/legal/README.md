@@ -1,0 +1,1 @@
+Put the owner's texts here as terms.md and privacy.md (## headings, paragraphs, - lists). Until a file exists its page is a 404 and the footer hides its link. Adding or changing a text needs a new deploy.
