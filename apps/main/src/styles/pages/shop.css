@@ -213,4 +213,38 @@
     .mm-pop { transition: none; transform: none; }
   }
 
+  /* ---------- Section filters ---------- */
+  .pf__toggle {
+    background: none; border: 1px solid var(--line); color: var(--fg); cursor: pointer;
+    padding: 9px 14px; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 10px; transition: border-color 200ms, background 200ms, color 200ms;
+  }
+  .pf__toggle:hover { border-color: var(--fg); }
+  .pf__toggle.is-open { background: var(--fg); color: #ffffff; border-color: var(--fg); }
+  .pf__plus { display: inline-block; font-size: 0.9rem; line-height: 1; transition: transform 300ms var(--ease-out); }
+  .pf__toggle.is-open .pf__plus { transform: rotate(45deg); }
+  .pf { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 380ms var(--ease-out); }
+  .pf.is-open { grid-template-rows: 1fr; }
+  .pf__inner { overflow: hidden; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 40px; }
+  .pf.is-open .pf__inner { padding: 22px 0 4px; margin-top: 18px; border-top: 1px solid var(--line); }
+  .pf__group { display: flex; flex-direction: column; gap: 10px; }
+  .pf__k { font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-2); }
+  .pf__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pf__chip {
+    background: none; border: 1px solid var(--line); color: var(--fg); cursor: pointer;
+    padding: 8px 14px; font-family: inherit; font-size: 0.85rem; transition: border-color 200ms, background 200ms, color 200ms;
+  }
+  .pf__chip:hover { border-color: var(--fg); }
+  .pf__chip.is-on { background: #7D1E2C; border-color: #7D1E2C; color: #ffffff; }
+  .pf__clear { background: none; border: 0; padding: 8px 0; cursor: pointer; color: #7D1E2C; font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; border-bottom: 1px solid currentColor; }
+  .pf__none { padding: 40px 0 60px; display: flex; align-items: center; gap: 24px; color: var(--fg-2); }
+  .pf__none p { margin: 0; }
+  @media (max-width: 900px) {
+    .pf__inner { gap: 16px 24px; }
+    .pf__chip { font-size: 0.8rem; padding: 7px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pf, .pf__plus { transition: none; }
+  }
+
 }

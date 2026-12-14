@@ -8,26 +8,10 @@ import SkiService from '@/components/shop/SkiService'
 import MatchmakerPop from '@/components/shop/MatchmakerPop'
 import { quizProducts } from '@/components/quiz/quizData'
 import { allProducts, type Group } from '@/lib/catalog'
-import { modelsLabel } from '@/lib/shopScroll'
+import FilteredSection from '@/components/shop/FilteredSection'
 import '@/styles/pages/shop.css'
 
 export const metadata: Metadata = { title: 'Collection — zai' }
-
-function SectionHeader({ title, lede, count }: { title: string; lede: string; count: number }) {
-  return (
-    <div className="cat-head">
-      <div className="container cat-head__grid">
-        <div className="cat-head__center">
-          <h2 className="display cat-head__title">{title}</h2>
-          <p className="cat-head__lede">{lede}</p>
-        </div>
-        <div className="cat-head__right">
-          <span className="mono">{modelsLabel(count)}</span>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 const SECTIONS: { id: string; group: Group; title: string; soonLabel: string; lede: string }[] = [
   {
@@ -56,8 +40,7 @@ export default async function CollectionPage() {
         const soon = products.filter((p) => p.group === s.group && p.soon)
         return (
           <section key={s.id} id={s.id} className="cat-section">
-            <SectionHeader title={s.title} lede={s.lede} count={live.length} />
-            <ProductGrid items={live} sort="featured" />
+            <FilteredSection kind={s.group} items={live} title={s.title} lede={s.lede} />
             {soon.length > 0 && (
               <div className="soon-band">
                 <div className="container">
