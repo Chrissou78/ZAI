@@ -190,6 +190,7 @@ export function toEvent(e: ApiEvent): ZaiEvent {
     m: fmt(e.date, 'en-US', { month: 'short' }),
     cat: label(e.tag),
     full: fmt(e.date, 'en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    short: fmt(e.date, 'de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' }),
     title: e.title,
     place: text(e.location),
     body,

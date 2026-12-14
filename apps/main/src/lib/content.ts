@@ -10,6 +10,8 @@ export interface ZaiEvent {
   m: string
   cat: string
   full: string
+  /** "21.10.2026" */
+  short: string
   title: string
   place: string
   body: string

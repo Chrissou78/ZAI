@@ -182,7 +182,7 @@ describe('events and journal', () => {
       imageUrl: '/assets/quiz-corvatsch.jpg',
     })
     expect(e).toEqual({
-      id: 'e1', d: '7', m: 'Dec', cat: 'Community', full: 'Monday, December 7, 2026',
+      id: 'e1', d: '7', m: 'Dec', cat: 'Community', full: 'Monday, December 7, 2026', short: '07.12.2026',
       title: 'zai Ski Experience Days in Samnaun', place: 'Samnaun, Switzerland',
       body: 'Body text.', meta: '07.–10.12.2026 · Hotel Chasa Montana*****', img: '/assets/quiz-corvatsch.jpg',
     })
