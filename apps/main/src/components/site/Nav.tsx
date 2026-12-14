@@ -6,9 +6,7 @@ import { useEffect, useState } from 'react'
 import { useBagDrop } from '@/components/bag/BagDropTarget'
 import { useBag } from '@/components/bag/BagProvider'
 import AccountButton from '@/components/account/AccountButton'
-import { clubUrl } from '@/lib/club'
-
-type NavId = 'home' | 'ski' | 'events' | 'about' | 'story' | 'experience'
+import { currentFor, type NavId } from './navCurrent'
 
 const mainLinks: { id: NavId; label: string; href: string }[] = [
   { id: 'home', label: 'Home', href: '/' },
@@ -21,16 +19,7 @@ const mainLinks: { id: NavId; label: string; href: string }[] = [
 const experience = {
   id: 'experience' as const,
   label: 'zai Experience Club',
-  href: clubUrl(),
-}
-
-function currentFor(pathname: string): NavId | null {
-  if (pathname === '/') return 'home'
-  if (pathname.startsWith('/collection')) return 'ski'
-  if (pathname.startsWith('/events')) return 'events'
-  if (pathname.startsWith('/about')) return 'about'
-  if (pathname.startsWith('/journal')) return 'story'
-  return null
+  href: '/experience',
 }
 
 export default function Nav() {
@@ -68,9 +57,9 @@ export default function Nav() {
         )}
 
         <div className="nav__right">
-          <a href={experience.href} className="nav__link nav__link--cta">
+          <Link href={experience.href} className={`nav__link nav__link--cta ${current === experience.id ? 'is-active' : ''}`}>
             <span className="nav__link-label">{experience.label}</span>
-          </a>
+          </Link>
           <button className="nav__icon" aria-label="Search">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4"><circle cx="7" cy="7" r="5" /><path d="M11 11l4 4" /></svg>
           </button>
@@ -90,9 +79,9 @@ export default function Nav() {
               {l.label}
             </Link>
           ))}
-          <a href={experience.href} className="nav__mobile-link display" style={{ fontSize: 'var(--step-3)' }}>
+          <Link href={experience.href} className="nav__mobile-link display" style={{ fontSize: 'var(--step-3)' }} onClick={() => setOpen(false)}>
             {experience.label}
-          </a>
+          </Link>
         </div>
       )}
     </header>

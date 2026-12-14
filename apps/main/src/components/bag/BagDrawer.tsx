@@ -36,8 +36,8 @@ export default function BagDrawer() {
       <aside ref={panel} className={`bag-drawer__panel${target.over ? ' is-drop' : ''}`} {...target.props} role="dialog" aria-modal="true" aria-label="Your bag" inert={!isOpen}>
         <header className="bag-drawer__head">
           <span className="mono">Bag ({count})</span>
-          <button type="button" className="bag-drawer__close mono" onClick={close} aria-label="Close bag">
-            Close
+          <button type="button" className="bag-drawer__close" onClick={close} aria-label="Close bag">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
           </button>
         </header>
         <div className="bag-drawer__body">

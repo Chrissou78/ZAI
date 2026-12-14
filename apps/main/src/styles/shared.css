@@ -87,39 +87,40 @@
   position: relative;
 }
 .footer__hero h2 { line-height: 1.08; }
-.footer__hero { border-bottom: 1px solid var(--line); padding-bottom: clamp(32px, 4vw, 60px); }
+.footer__hero { border-bottom: 1px solid var(--line); padding-bottom: clamp(32px, 4vw, 60px); display: flex; justify-content: space-between; align-items: center; gap: 40px; flex-wrap: wrap; }
 .footer__form { display: flex; gap: 0; max-width: 520px; border-bottom: 1px solid var(--ivory); padding-bottom: 8px; }
 .footer__form input {
   flex: 1; background: transparent; border: 0; color: var(--ivory); font-family: var(--ff-sans); font-size: 1rem; padding: 12px 0;
   outline: none;
 }
 .footer__form input::placeholder { color: var(--fg-2); }
+/* Phones: input full width, then the logo (left) and the Subscribe button (right) on one row */
+@media (max-width: 760px) {
+  .footer__hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 20px; }
+  .footer__news, .footer__form { display: contents; }
+  .footer__news > * { grid-column: 1 / -1; }
+  .footer__form input { order: 1; grid-column: 1 / -1; border-bottom: 1px solid var(--ivory); padding: 12px 0 14px; }
+  .footer__hero .footer__logo { order: 2; width: 120px; margin-top: 32px; }
+  .footer__form .btn { order: 3; margin-top: 32px; white-space: nowrap; justify-self: end; }
+}
 .footer__grid {
-  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+  display: grid; grid-template-columns: 1fr repeat(3, auto); gap: 40px clamp(56px, 6vw, 96px);
   padding: 40px 0 32px;
   border-bottom: 1px solid var(--line);
 }
-.footer__logo { width: 200px; max-width: 100%; height: auto; display: block; margin-top: 36px; opacity: 0.95; }
-.footer__grid ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; color: var(--ivory); }
-.footer__grid li { cursor: pointer; transition: color 200ms; }
-.footer__grid li:hover { color: #ffffff; }
-.footer__big { position: relative; padding: 24px 0 20px; min-height: 40px; }
-.footer__big-word {
-  font-family: var(--ff-display);
-  font-size: clamp(120px, 28vw, 440px);
-  line-height: 0.82;
-  color: var(--ink-3);
-  letter-spacing: -0.04em;
-  -webkit-text-stroke: 1px var(--line);
-  color: transparent;
-  pointer-events: none;
-  user-select: none;
-}
-.footer__meta { position: absolute; bottom: 20px; right: 0; color: var(--fg-2); }
+.footer__logo { width: clamp(220px, 24vw, 420px); max-width: 100%; height: auto; display: block; opacity: 0.95; }
+.footer__visit { font-size: 0.88rem; }
+.footer__grid ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+.footer__grid a { color: rgba(245,241,232,0.85); text-decoration: none; transition: color 200ms; }
+.footer__grid a:hover { color: #ffffff; }
+.footer__bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 22px 0 26px; font-size: 0.66rem; color: var(--fg-2); }
+.footer__legal { display: flex; gap: 24px; }
+.footer__legal a { color: var(--fg-2); text-decoration: none; transition: color 200ms; }
+.footer__legal a:hover { color: #ffffff; }
 @media (max-width: 820px) {
-  .footer__grid { grid-template-columns: 1fr 1fr; }
-  .footer__logo { width: 150px; margin-top: 28px; }
-  .footer__meta { position: static; margin-top: 20px; }
+  .footer__grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .footer__grid > :first-child { grid-column: 1 / -1; }
+  .footer__logo { width: 150px; }
 }
 
 /* ---------- Compact texture hero (Collection / About / Journal) ---------- */
