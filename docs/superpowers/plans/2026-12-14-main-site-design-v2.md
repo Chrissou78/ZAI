@@ -411,7 +411,7 @@ git commit -m "Charge delivery by country on main-site orders and base the card 
 
 **Interfaces:**
 - Consumes: `countryName` (Task 1); order objects from `getOrder` with `country`, `subtotal`, `shipping`, `total` (Task 2).
-- Produces: i18n keys `adminStore.shop.orders.delivery`, `adminStore.shop.orders.deliveryFree`.
+- Produces: i18n keys `adminStore.shop.orders.deliveryFee`, `adminStore.shop.orders.deliveryFree` (`delivery` already exists as the address heading — do not reuse it).
 
 - [ ] **Step 1: Write the failing tests** — in `tests/api/shopOrderMail.test.js`, change the `order()` fixture (L11-17) to include `country: 'CH', subtotal: 241, shipping: 9, total: 250`, then add inside `describe('sendShopOrderMails', …)`:
 
@@ -467,13 +467,13 @@ Buyer rows: replace `['Delivery', 'Free']` with `['Delivery', delivery]`. Team r
 
 ```tsx
             <div className="m-ototal">
-              {t('adminStore.shop.orders.delivery')}: {o.shipping > 0 ? chf(o.shipping) : t('adminStore.shop.orders.deliveryFree')}
+              {t('adminStore.shop.orders.deliveryFee')}: {o.shipping > 0 ? chf(o.shipping) : t('adminStore.shop.orders.deliveryFree')}
               {' · '}
               {t('adminStore.shop.orders.total')}: {chf(o.total)}
             </div>
 ```
 
-Add to each locale under `adminStore.shop.orders` (next to `total`): en `"delivery": "Delivery", "deliveryFree": "Free"`; de `"Versand"`, `"Kostenlos"`; fr `"Livraison"`, `"Gratuite"`; cs `"Doprava"`, `"Zdarma"`; zh `"运费"`, `"免费"`.
+Add to each locale under `adminStore.shop.orders` (next to `total`): en `"deliveryFee": "Delivery", "deliveryFree": "Free"`; de `"Versand"`, `"Kostenlos"`; fr `"Livraison"`, `"Gratuite"`; cs `"Doprava"`, `"Zdarma"`; zh `"运费"`, `"免费"`.
 
 - [ ] **Step 5: Verify** — `npx vitest run tests/api/shopOrderMail.test.js` PASS; `cd apps/admin; npx vitest run; npx tsc -b; npx vite build` all pass (i18n parity test included).
 
