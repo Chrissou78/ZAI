@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { BagEmpty } from '@/components/bag/BagLines'
 import { useBag, useRefreshLines } from '@/components/bag/BagProvider'
@@ -9,6 +9,7 @@ import {
   checkoutLines, contactErrors, CONTACT_FIELDS, doneHref, EMPTY_CONTACT, isShort, keepShort, markShort, releaseHold,
   type CheckoutStart, type Contact, type ShortLines,
 } from '@/lib/checkout'
+import { countryOptions, SHIPPING_ZONES, shippingFor, zoneFor } from '@/lib/shipping'
 import PayStep from './PayStep'
 
 type Field = keyof Contact
@@ -25,9 +26,9 @@ const FIELD: Record<Field, {
   firstName: { label: 'First name', error: 'Enter your first name.', autoComplete: 'given-name', maxLength: 80 },
   familyName: { label: 'Family name', error: 'Enter your family name.', autoComplete: 'family-name', maxLength: 80 },
   street: { label: 'Street and number', error: 'Enter your street and number.', autoComplete: 'street-address', maxLength: 160 },
-  postcode: { label: 'Postcode', error: 'Enter a 4-digit Swiss postcode.', autoComplete: 'postal-code', inputMode: 'numeric', maxLength: 4 },
+  postcode: { label: 'Postcode', error: 'Enter a valid postcode for this country.', autoComplete: 'postal-code', maxLength: 10 },
   city: { label: 'City', error: 'Enter your city.', autoComplete: 'address-level2', maxLength: 80 },
-  country: { label: 'Country', error: 'Choose a country we deliver to.', autoComplete: 'country', maxLength: 2 },
+  country: { label: 'Country', error: 'We cannot deliver to this country.', autoComplete: 'country', maxLength: 2 },
   phone: { label: 'Phone', error: 'Enter a phone number.', autoComplete: 'tel', type: 'tel', inputMode: 'tel', maxLength: 40 },
 }
 
@@ -53,7 +54,8 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
   // The started order is being cancelled (Edit details, or the bag changed).
   const [releasing, setReleasing] = useState(false)
   const releasingRef = useRef(false)
-  const inputs = useRef<Partial<Record<Field, HTMLInputElement | null>>>({})
+  const inputs = useRef<Partial<Record<Field, HTMLInputElement | HTMLSelectElement | null>>>({})
+  const countries = useMemo(() => countryOptions(), [])
   const payRef = useRef<HTMLElement>(null)
 
   const sendLines = checkoutLines(lines, fresh)
@@ -125,7 +127,11 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
 
   const locked = start !== null
   const shown = start ? start.fresh : fresh
-  const total = start ? start.data.total : subtotal(lines, fresh)
+  const goods = start ? start.data.subtotal : subtotal(lines, fresh)
+  const fee = start ? start.data.shipping : shippingFor(contact.country, goods)
+  const total = start ? start.data.total : goods + (fee ?? 0)
+  const zone = zoneFor(contact.country)
+  const numericPostcode = contact.country === 'CH' || contact.country === 'LI'
 
   function setField(k: Field, v: string) {
     setContact((c) => ({ ...c, [k]: v }))
@@ -211,30 +217,44 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
               return (
                 <div key={k} className={`co-field co-field--${k}`}>
                   <label htmlFor={id} className="co-field__label">{f.label}</label>
-                  <input
-                    ref={(el) => { inputs.current[k] = el }}
-                    id={id}
-                    name={k}
-                    className="co-field__input"
-                    type={f.type ?? 'text'}
-                    inputMode={f.inputMode}
-                    autoComplete={f.autoComplete}
-                    maxLength={f.maxLength}
-                    value={contact[k]}
-                    onChange={(e) => setField(k, e.target.value)}
-                    readOnly={locked}
-                    aria-required="true"
-                    aria-invalid={bad || undefined}
-                    aria-describedby={bad ? `${id}-err` : undefined}
-                  />
+                  {k === 'country' ? (
+                    <select
+                      ref={(el) => { inputs.current[k] = el }}
+                      id={id}
+                      name={k}
+                      className="co-field__input"
+                      autoComplete={f.autoComplete}
+                      value={contact[k]}
+                      onChange={(e) => setField(k, e.target.value)}
+                      disabled={locked}
+                      aria-required="true"
+                      aria-invalid={bad || undefined}
+                      aria-describedby={bad ? `${id}-err` : undefined}
+                    >
+                      {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+                    </select>
+                  ) : (
+                    <input
+                      ref={(el) => { inputs.current[k] = el }}
+                      id={id}
+                      name={k}
+                      className="co-field__input"
+                      type={f.type ?? 'text'}
+                      inputMode={k === 'postcode' ? (numericPostcode ? 'numeric' : undefined) : f.inputMode}
+                      autoComplete={f.autoComplete}
+                      maxLength={f.maxLength}
+                      value={contact[k]}
+                      onChange={(e) => setField(k, e.target.value)}
+                      readOnly={locked}
+                      aria-required="true"
+                      aria-invalid={bad || undefined}
+                      aria-describedby={bad ? `${id}-err` : undefined}
+                    />
+                  )}
                   {bad && <p id={`${id}-err`} className="co-field__err">{f.error}</p>}
                 </div>
               )
             })}
-            <div className="co-field co-field--country">
-              <span className="co-field__label">Country</span>
-              <span className="co-field__fixed">Switzerland</span>
-            </div>
           </div>
 
           {formError && <p className="co-error" role="alert">{formError}</p>}
@@ -303,10 +323,12 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
           })}
         </ul>
         <dl className="co-totals">
-          <div className="co-totals__row"><dt className="eyebrow">Subtotal</dt><dd className="mono">{formatChf(total)}</dd></div>
-          <div className="co-totals__row"><dt className="eyebrow">Delivery</dt><dd className="mono">Free</dd></div>
+          <div className="co-totals__row"><dt className="eyebrow">Subtotal</dt><dd className="mono">{formatChf(goods)}</dd></div>
+          <div className="co-totals__row"><dt className="eyebrow">Delivery</dt><dd className="mono">{fee === null ? '—' : fee === 0 ? 'Free' : formatChf(fee)}</dd></div>
           <div className="co-totals__row co-totals__row--total"><dt className="eyebrow">Total</dt><dd className="display">{formatChf(total)}</dd></div>
         </dl>
+        {zone && zone !== 'CH' && <p className="co-note mono">Import duties and taxes are paid by the recipient.</p>}
+        {zone && fee ? <p className="co-note mono">Free delivery from {formatChf(SHIPPING_ZONES[zone].freeFrom)}.</p> : null}
       </aside>
     </div>
   )
