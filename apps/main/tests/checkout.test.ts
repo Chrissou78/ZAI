@@ -10,7 +10,7 @@ import { POST as cancel } from '@/app/api/checkout/cancel/route'
 import { GET as prefill } from '@/app/api/checkout/prefill/route'
 
 const API = 'http://club.test'
-const good: Contact = { email: 'a@b.ch', firstName: 'A', familyName: 'B', street: 'S 1', postcode: '8000', city: 'Z', phone: '079' }
+const good: Contact = { email: 'a@b.ch', firstName: 'A', familyName: 'B', street: 'S 1', postcode: '8000', city: 'Z', country: 'CH', phone: '079' }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 const req = (url: string, init: { method?: string; body?: unknown; cookie?: string; headers?: Record<string, string> } = {}) =>
   new NextRequest(`http://localhost${url}`, {
@@ -32,6 +32,12 @@ describe('contactErrors', () => {
   it('names empty, too long and malformed fields', () => {
     expect(contactErrors({ ...good, email: 'x', postcode: '123', city: ' ', phone: '1'.repeat(41) }).sort())
       .toEqual(['city', 'email', 'phone', 'postcode'])
+  })
+  it('checks the postcode by country and refuses unshippable countries', () => {
+    expect(contactErrors({ ...good, country: 'GB', postcode: 'SW1A 1AA' })).toEqual([])
+    expect(contactErrors({ ...good, country: 'US', postcode: '' })).toEqual([])
+    expect(contactErrors({ ...good, country: 'DE', postcode: '' })).toEqual(['postcode'])
+    expect(contactErrors({ ...good, country: 'RU' })).toEqual(['country'])
   })
 })
 

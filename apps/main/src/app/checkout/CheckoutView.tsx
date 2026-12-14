@@ -27,6 +27,7 @@ const FIELD: Record<Field, {
   street: { label: 'Street and number', error: 'Enter your street and number.', autoComplete: 'street-address', maxLength: 160 },
   postcode: { label: 'Postcode', error: 'Enter a 4-digit Swiss postcode.', autoComplete: 'postal-code', inputMode: 'numeric', maxLength: 4 },
   city: { label: 'City', error: 'Enter your city.', autoComplete: 'address-level2', maxLength: 80 },
+  country: { label: 'Country', error: 'Choose a country we deliver to.', autoComplete: 'country', maxLength: 2 },
   phone: { label: 'Phone', error: 'Enter a phone number.', autoComplete: 'tel', type: 'tel', inputMode: 'tel', maxLength: 40 },
 }
 

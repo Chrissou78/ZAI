@@ -1,4 +1,5 @@
 import { lineState, type Bag, type Fresh } from '@/lib/bag'
+import { postcodeOk, zoneFor } from '@/lib/shipping'
 
 /* Checkout shapes and the contact rules, mirrored from the club API (api/_lib/shopOrders.js). Client-safe. */
 
@@ -9,22 +10,24 @@ export interface Contact {
   street: string
   postcode: string
   city: string
+  country: string
   phone: string
 }
 
-export const CONTACT_FIELDS: (keyof Contact)[] = ['email', 'firstName', 'familyName', 'street', 'postcode', 'city', 'phone']
-const MAX: Record<keyof Contact, number> = { email: 254, firstName: 80, familyName: 80, street: 160, postcode: 4, city: 80, phone: 40 }
+export const CONTACT_FIELDS: (keyof Contact)[] = ['email', 'firstName', 'familyName', 'street', 'postcode', 'city', 'country', 'phone']
+const MAX: Record<keyof Contact, number> = { email: 254, firstName: 80, familyName: 80, street: 160, postcode: 10, city: 80, country: 2, phone: 40 }
 
-export const EMPTY_CONTACT: Contact = { email: '', firstName: '', familyName: '', street: '', postcode: '', city: '', phone: '' }
+export const EMPTY_CONTACT: Contact = { email: '', firstName: '', familyName: '', street: '', postcode: '', city: '', country: 'CH', phone: '' }
 
 export function contactErrors(c: Contact): (keyof Contact)[] {
   const bad = new Set<keyof Contact>()
   for (const k of CONTACT_FIELDS) {
     const v = (c[k] ?? '').trim()
-    if (!v || v.length > MAX[k]) bad.add(k)
+    if (k === 'postcode' ? v.length > MAX[k] : !v || v.length > MAX[k]) bad.add(k)
   }
   if (c.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email.trim())) bad.add('email')
-  if (c.postcode.trim() && !/^\d{4}$/.test(c.postcode.trim())) bad.add('postcode')
+  if (!zoneFor(c.country)) bad.add('country')
+  else if (!postcodeOk(c.country, c.postcode)) bad.add('postcode')
   return [...bad]
 }
 
@@ -130,6 +133,8 @@ export interface CheckoutStart {
   orderId: string
   orderRef: string
   token: string
+  subtotal: number
+  shipping: number
   total: number
   clientSecret: string
   stripeAccount: string | null
@@ -139,10 +144,11 @@ export interface BuyerOrder {
   id: string
   orderRef: string
   status: 'pending' | 'paid' | 'expired' | 'cancelled'
+  subtotal: number
   total: number
   shipping: number
   /** Orders from CHF 500 ship with a physical Experience Card. */
   includesCard: boolean
   lines: { productName: string; label: string; unitPrice: number; qty: number }[]
-  contact: { firstName: string; familyName: string; street: string; postcode: string; city: string; email: string }
+  contact: { firstName: string; familyName: string; street: string; postcode: string; city: string; country: string; email: string }
 }
