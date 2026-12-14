@@ -1,4 +1,5 @@
 import 'server-only'
+import { unstable_rethrow } from 'next/navigation'
 import { connection } from 'next/server'
 import type { LineInfo } from '@/lib/bag'
 import type { PastEvent, Story, ZaiEvent } from '@/lib/content'
@@ -87,6 +88,16 @@ export async function getLineInfo(ids: string[]): Promise<Record<string, LineInf
 export async function getEvents(): Promise<{ upcoming: ZaiEvent[]; past: PastEvent[] }> {
   const e = (await load<{ upcoming: ApiEvent[]; past: ApiEvent[] }>('events')) ?? { upcoming: [], past: [] }
   return { upcoming: e.upcoming.map(toEvent), past: e.past.map(toPastEvent) }
+}
+
+/** Events for pages where they are only a block: falls back to "none yet" when the API fails. */
+export async function getEventsSafe(): Promise<{ upcoming: ZaiEvent[]; past: PastEvent[] }> {
+  try {
+    return await getEvents()
+  } catch (e) {
+    unstable_rethrow(e)
+    return { upcoming: [], past: [] }
+  }
 }
 
 /** Journal stories, newest first. */

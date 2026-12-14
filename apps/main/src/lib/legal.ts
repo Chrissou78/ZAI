@@ -1,6 +1,7 @@
 import 'server-only'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { cache } from 'react'
 
 export type LegalDoc = 'terms' | 'privacy'
 export type LegalBlock = { kind: 'h2' | 'h3' | 'p' | 'li'; text: string }
@@ -46,7 +47,8 @@ export async function readLegal(doc: LegalDoc): Promise<LegalBlock[] | null> {
   }
 }
 
-export async function legalAvailable(): Promise<Record<LegalDoc, boolean>> {
+/** Cached per request, so the Footer does not re-read the files on every render. */
+export const legalAvailable = cache(async (): Promise<Record<LegalDoc, boolean>> => {
   const found = await Promise.all(DOCS.map(async (d) => [d, (await readLegal(d)) !== null] as const))
   return Object.fromEntries(found) as Record<LegalDoc, boolean>
-}
+})

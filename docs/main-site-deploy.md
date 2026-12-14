@@ -165,6 +165,10 @@ rate-limits on.
 The main site was rebuilt to design v2. The design source is kept in
 `apps/main/design-v2/` (`CHANGES.md` is the checklist).
 
+Deploy order: deploy the club API first, then the main site straight after.
+The new main site needs `subtotal`, `shipping` and `country` from the API; the
+old site would show "Free" delivery while the new API charges it.
+
 New routes: `/experience` (Experience Club), `/dealers`, `/shipping`, `/terms`
 and `/privacy`. The nav and footer were rebuilt too.
 
@@ -207,3 +211,7 @@ Owner checks still pending:
 - The Europe country list.
 - VAT on exports.
 - The Terms and Privacy texts themselves.
+- The Shipping page says buyers get "an email with a tracking number", but no
+  shipped or tracking mail exists in code. Confirm who sends it.
+- The Stripe platform percentage now also applies to the delivery fee, because
+  the charged amount includes shipping. Confirm that is intended.

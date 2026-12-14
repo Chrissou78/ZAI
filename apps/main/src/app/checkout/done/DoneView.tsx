@@ -177,7 +177,7 @@ function Paid({ order }: { order: BuyerOrder }) {
             })}
           </ul>
           <dl className="co-totals">
-            <div className="co-totals__row"><dt className="eyebrow">Subtotal</dt><dd className="mono">{formatChf(order.subtotal)}</dd></div>
+            <div className="co-totals__row"><dt className="eyebrow">Subtotal</dt><dd className="mono">{formatChf(order.subtotal ?? order.total)}</dd></div>
             <div className="co-totals__row"><dt className="eyebrow">Delivery</dt><dd className="mono">{order.shipping ? formatChf(order.shipping) : 'Free'}</dd></div>
             <div className="co-totals__row co-totals__row--total"><dt className="eyebrow">Total</dt><dd className="display">{formatChf(order.total)}</dd></div>
           </dl>
@@ -189,7 +189,7 @@ function Paid({ order }: { order: BuyerOrder }) {
             {c.firstName} {c.familyName}<br />
             {c.street}<br />
             {[c.postcode, c.city].filter(Boolean).join(' ')}<br />
-            {countryName(c.country)}
+            {countryName(c.country ?? 'CH')}
           </address>
           <Link href="/collection" className="btn btn--accent">Continue browsing</Link>
         </section>

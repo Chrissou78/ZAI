@@ -8,7 +8,7 @@ import SwipeTrack from '@/components/home/SwipeTrack'
 import BackToTop from '@/components/site/BackToTop'
 import Reveal from '@/components/site/Reveal'
 import Social from '@/components/site/Social'
-import { allProducts, getEvents, getStories, type Product } from '@/lib/catalog'
+import { allProducts, getEventsSafe, getStories, type Product } from '@/lib/catalog'
 import type { DropProduct } from '@/lib/drop'
 import type { Story } from '@/lib/content'
 import { nextEvent } from '@/lib/nextEvent'
@@ -145,7 +145,7 @@ function Journal({ stories }: { stories: Story[] }) {
 }
 
 export default async function Home() {
-  const [products, stories, { upcoming }] = await Promise.all([allProducts(), getStories(), getEvents()])
+  const [products, stories, { upcoming }] = await Promise.all([allProducts(), getStories(), getEventsSafe()])
   return (
     <div className="home">
       <Reveal />

@@ -32,10 +32,6 @@
 .co-field__input[readonly], .co-field__input:disabled { background: var(--bg-2); color: var(--fg-2); border-color: var(--line); }
 select.co-field__input { appearance: auto; }
 .co-field__err { margin: 0; font-size: 12px; line-height: 1.4; color: var(--btn-fill); }
-.co-field__fixed {
-  display: flex; align-items: center; min-height: 44px; padding: 10px 14px;
-  background: var(--bg-2); border: 1px solid var(--line); color: var(--fg-2);
-}
 
 .co-error { margin: 20px 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--btn-fill); }
 .co-form__btn { margin-top: 28px; min-height: 48px; justify-content: center; }

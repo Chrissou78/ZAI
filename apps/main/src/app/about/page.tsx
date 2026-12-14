@@ -5,7 +5,7 @@ import BackToTop from '@/components/site/BackToTop'
 import Magnetic from '@/components/site/Magnetic'
 import Reveal from '@/components/site/Reveal'
 import Social from '@/components/site/Social'
-import { getEvents } from '@/lib/catalog'
+import { getEventsSafe } from '@/lib/catalog'
 import type { ZaiEvent } from '@/lib/content'
 import { nextEvent } from '@/lib/nextEvent'
 import '@/styles/pages/about.css'
@@ -147,7 +147,7 @@ function Visit({ event }: { event: ZaiEvent | null }) {
 }
 
 export default async function AboutPage() {
-  const { upcoming } = await getEvents()
+  const { upcoming } = await getEventsSafe()
   return (
     <div className="about">
       <Reveal />

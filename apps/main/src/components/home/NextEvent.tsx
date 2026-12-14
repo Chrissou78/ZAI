@@ -16,7 +16,7 @@ export default function NextEvent({ event }: { event: ZaiEvent | null }) {
             Try a pair on the mountain
           </h2>
           <p style={{ fontSize: 'var(--step-1)', marginTop: 24, maxWidth: '42ch' }}>
-            Join us at a zai ski events to test our ski collection or come and visit us in our lab to experience the zai spirit.
+            Join us at a zai ski event to test our ski collection or come and visit us in our lab to experience the zai spirit.
           </p>
           <div style={{ marginTop: 32, display: 'flex', gap: 12 }}>
             <Magnetic><Link className="btn btn--solid" href="/events" style={{ background: '#7D1E2C', color: 'var(--ivory)', borderColor: '#7D1E2C' }}>See events →</Link></Magnetic>

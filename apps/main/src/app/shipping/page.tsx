@@ -8,7 +8,7 @@ import '@/styles/pages/info.css'
 export const metadata: Metadata = { title: 'Shipping — zai' }
 
 const ROWS: { zone: ZoneId; destination: string }[] = [
-  { zone: 'CH', destination: 'Switzerland' },
+  { zone: 'CH', destination: 'Switzerland and Liechtenstein' },
   { zone: 'EU', destination: 'Europe' },
   { zone: 'WORLD', destination: 'Outside Europe' },
 ]

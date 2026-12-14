@@ -9,7 +9,7 @@ import {
   checkoutLines, contactErrors, CONTACT_FIELDS, doneHref, EMPTY_CONTACT, isShort, keepShort, markShort, releaseHold,
   type CheckoutStart, type Contact, type ShortLines,
 } from '@/lib/checkout'
-import { countryOptions, SHIPPING_ZONES, shippingFor, zoneFor } from '@/lib/shipping'
+import { countryOptions, postcodeRequired, SHIPPING_ZONES, shippingFor, zoneFor } from '@/lib/shipping'
 import PayStep from './PayStep'
 
 type Field = keyof Contact
@@ -127,15 +127,16 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
 
   const locked = start !== null
   const shown = start ? start.fresh : fresh
-  const goods = start ? start.data.subtotal : subtotal(lines, fresh)
-  const fee = start ? start.data.shipping : shippingFor(contact.country, goods)
+  const goods = start ? (start.data.subtotal ?? start.data.total) : subtotal(lines, fresh)
+  const fee = start ? (start.data.shipping ?? 0) : shippingFor(contact.country, goods)
   const total = start ? start.data.total : goods + (fee ?? 0)
   const zone = zoneFor(contact.country)
   const numericPostcode = contact.country === 'CH' || contact.country === 'LI'
 
   function setField(k: Field, v: string) {
     setContact((c) => ({ ...c, [k]: v }))
-    if (errs.includes(k)) setErrs((e) => e.filter((x) => x !== k))
+    const stale: Field[] = k === 'country' ? ['country', 'postcode'] : [k]
+    if (errs.some((x) => stale.includes(x))) setErrs((e) => e.filter((x) => !stale.includes(x)))
   }
 
   function markInvalid(fields: Field[]) {
@@ -246,7 +247,7 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
                       value={contact[k]}
                       onChange={(e) => setField(k, e.target.value)}
                       readOnly={locked}
-                      aria-required="true"
+                      aria-required={k === 'postcode' ? (postcodeRequired(contact.country) ? 'true' : undefined) : 'true'}
                       aria-invalid={bad || undefined}
                       aria-describedby={bad ? `${id}-err` : undefined}
                     />

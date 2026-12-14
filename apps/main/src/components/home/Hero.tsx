@@ -11,6 +11,7 @@ export default function Hero() {
   const [scroll, setScroll] = useState(0)
   const [reduceMotion, setReduceMotion] = useState(false)
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const [titleW, setTitleW] = useState<number | null>(null)
 
   useEffect(() => {
@@ -26,6 +27,14 @@ export default function Hero() {
     mq.addEventListener('change', update)
     return () => mq.removeEventListener('change', update)
   }, [])
+
+  // Start the video once it mounts (again if reduced motion turns off and the video returns).
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v) return
+    v.muted = true
+    v.play?.().catch(() => {})
+  }, [reduceMotion])
 
   // The lede is never wider than the headline's longest line.
   useEffect(() => {
@@ -49,12 +58,7 @@ export default function Hero() {
           <img className="alpine alpine--photo" src={POSTER} alt="" aria-hidden="true" />
         ) : (
           <video
-            ref={(v) => {
-              if (v) {
-                v.muted = true
-                v.play?.().catch(() => {})
-              }
-            }}
+            ref={videoRef}
             className="alpine alpine--photo"
             src="/assets/hero.mp4"
             poster={POSTER}
