@@ -66,4 +66,12 @@
 .ev-modal__text{margin:14px 0 0;font-size:0.88rem;line-height:1.6;color:var(--fg-2)}
 .ev-modal__btn{display:block;margin-top:24px;padding:15px;background:#7D1E2C;color:#f5f1e8;text-align:center;text-decoration:none;font-size:0.78rem;letter-spacing:0.18em;text-transform:uppercase;transition:background 220ms}
 .ev-modal__btn:hover{background:#6a1925}
+/* Desktop: image left, details right */
+@media (min-width: 900px){
+  .ev-modal__box{width:min(980px,100%);display:grid;grid-template-columns:1.05fr 1fr;overflow:hidden}
+  .ev-modal__visual{aspect-ratio:auto;min-height:440px;height:100%}
+  .ev-modal__body{padding:44px 40px;display:flex;flex-direction:column;justify-content:center;overflow:auto;max-height:92vh}
+  .ev-modal__title{font-size:1.5rem}
+  .ev-modal__text{font-size:0.92rem}
+}
 }

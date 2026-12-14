@@ -3,17 +3,35 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ZaiEvent } from '@/lib/content'
 import { useDialogFocus } from '@/lib/useDialogFocus'
+import { findUpcoming } from '@/lib/eventHash'
 
 const LOGO = '/assets/zai-logo-stacked.svg'
 
 /** Upcoming events (club events marked for the main site), soonest first. */
 export default function Upcoming({ events }: { events: ZaiEvent[] }) {
   const [open, setOpen] = useState<ZaiEvent | null>(null)
+  const close = () => {
+    setOpen(null)
+    if (location.hash.startsWith('#event-')) history.replaceState(null, '', location.pathname + location.search)
+  }
   useEffect(() => {
-    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') setOpen(null) }
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') close() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+  // /events#event-<id> (the Home and About "next event" links) opens that event's window.
+  useEffect(() => {
+    const fromHash = () => {
+      const e = findUpcoming(events, location.hash)
+      if (!e) return
+      setOpen(e)
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      document.getElementById(`event-${e.id}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+    }
+    fromHash()
+    window.addEventListener('hashchange', fromHash)
+    return () => window.removeEventListener('hashchange', fromHash)
+  }, [events])
   return (
     <section className="section ev-section">
       <div className="container">
@@ -25,7 +43,7 @@ export default function Upcoming({ events }: { events: ZaiEvent[] }) {
         {!events.length && <p className="mono">New dates follow soon.</p>}
         <div className="ev-grid">
           {events.map((e, i) => (
-            <article key={e.id} className="ev-card reveal" style={{ transitionDelay: `${i * 80}ms` }} onClick={() => setOpen(e)}>
+            <article key={e.id} id={`event-${e.id}`} className="ev-card reveal" style={{ transitionDelay: `${i * 80}ms` }} onClick={() => setOpen(e)}>
               <div className="ev-card__visual">
                 <img loading="lazy" decoding="async" src={e.img} alt="" aria-hidden="true" />
                 <div className="ev-card__date"><span className="ev-card__d">{e.d}</span><span className="ev-card__m">{e.m}</span></div>
@@ -43,7 +61,7 @@ export default function Upcoming({ events }: { events: ZaiEvent[] }) {
           ))}
         </div>
       </div>
-      {open && <EventModal e={open} onClose={() => setOpen(null)} />}
+      {open && <EventModal e={open} onClose={close} />}
     </section>
   )
 }
