@@ -4,8 +4,11 @@ import Reveal from '@/components/site/Reveal'
 import Quiz from '@/components/quiz/Quiz'
 import ProductGrid from '@/components/shop/ProductGrid'
 import ShopTop from '@/components/shop/ShopTop'
+import SkiService from '@/components/shop/SkiService'
+import MatchmakerPop from '@/components/shop/MatchmakerPop'
 import { quizProducts } from '@/components/quiz/quizData'
 import { allProducts, type Group } from '@/lib/catalog'
+import { modelsLabel } from '@/lib/shopScroll'
 import '@/styles/pages/shop.css'
 
 export const metadata: Metadata = { title: 'Collection — zai' }
@@ -19,7 +22,7 @@ function SectionHeader({ title, lede, count }: { title: string; lede: string; co
           <p className="cat-head__lede">{lede}</p>
         </div>
         <div className="cat-head__right">
-          <span className="mono">{String(count).padStart(2, '0')} objects</span>
+          <span className="mono">{modelsLabel(count)}</span>
         </div>
       </div>
     </div>
@@ -70,8 +73,15 @@ export default async function CollectionPage() {
         )
       })}
 
-      <Quiz products={quizProducts(products)} />
+      <SkiService />
+      <Quiz
+        eyebrow="Matchmaker"
+        title="Find the ski that is yours."
+        intro="Tell us how you ski and we'll tell you which zai belongs under your feet. Six questions, and every answer is weighed against the whole collection."
+        products={quizProducts(products)}
+      />
       <BackToTop />
+      <MatchmakerPop />
     </div>
   )
 }

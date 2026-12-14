@@ -62,7 +62,7 @@ function EventsCta() {
           <h2 className="display ev-cta__title">Not sure which pair to test?</h2>
           <p className="ev-cta__lede">Answer six questions and we&apos;ll name the ski our craftsmen would hand you — then come and ski it.</p>
         </div>
-        <Magnetic><Link className="btn btn--solid ev-cta__btn" href="/#quiz">Find your ski →</Link></Magnetic>
+        <Magnetic><Link className="btn btn--solid ev-cta__btn" href="/collection#quiz">Find your ski →</Link></Magnetic>
       </div>
     </section>
   )

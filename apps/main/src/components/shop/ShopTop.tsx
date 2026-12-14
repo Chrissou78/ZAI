@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState, type CSSProperties } from 'react'
+import { activeSection } from '@/lib/shopScroll'
+import { quickScrollTo, useHashScroll } from './useHashScroll'
 
 const QUICK_ITEMS = [
   { id: 'ski', label: 'Ski' },
@@ -8,20 +10,17 @@ const QUICK_ITEMS = [
   { id: 'accessories', label: 'Accessories' },
 ]
 
-// Scroll to a section, clearing the fixed nav and the jump bar under it
-function quickScrollTo(id: string) {
-  const el = document.getElementById(id)
-  if (!el) return
-  const nav = document.querySelector<HTMLElement>('.nav')
-  const bar = document.querySelector<HTMLElement>('.quickbar')
-  const barH = bar ? bar.offsetHeight : 0
-  const offset = (nav ? nav.offsetHeight : 66) + barH + 4
-  window.scrollTo({ top: el.offsetTop - offset, behavior: 'smooth' })
-}
+// Further down the page: shown at the right end of the bar
+const QUICK_EXTRAS = [
+  { id: 'skiservice', label: 'Ski service' },
+  { id: 'quiz', label: 'Ski matchmaker' },
+]
+
+const SECTION_IDS = ['ski', 'apparel', 'accessories', 'skiservice', 'quiz']
 
 const jump = (id: string) => (e: React.MouseEvent) => {
   e.preventDefault()
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  quickScrollTo(id)
 }
 
 /** Hero plus the jump bar: they share the scroll state. */
@@ -30,16 +29,17 @@ export default function ShopTop() {
   const [scrolled, setScrolled] = useState(false)
   const [navH, setNavH] = useState(66)
 
+  useHashScroll(SECTION_IDS)
+
   useEffect(() => {
-    const ids = ['ski', 'apparel', 'accessories']
     const onScroll = () => {
-      const y = window.scrollY + window.innerHeight * 0.35
-      let cur = 'ski'
-      for (const id of ids) {
+      const line = window.scrollY + window.innerHeight * 0.35
+      const tops: Record<string, number> = {}
+      for (const id of SECTION_IDS) {
         const el = document.getElementById(id)
-        if (el && el.offsetTop <= y) cur = id
+        if (el) tops[id] = el.getBoundingClientRect().top + window.scrollY
       }
-      setActive(cur)
+      setActive(activeSection(SECTION_IDS, tops, line, 'ski'))
       setScrolled(window.scrollY > 40)
       const nav = document.querySelector<HTMLElement>('.nav')
       if (nav) setNavH(nav.offsetHeight)
@@ -54,6 +54,11 @@ export default function ShopTop() {
   }, [])
 
   const heroVars = { '--ctex-bg': "url('/assets/ski-stone-slate-binding.jpg')", '--ctex-pos': 'center 40%', '--ctex-size': '130%' } as CSSProperties
+  const btn = (it: { id: string; label: string }) => (
+    <button key={it.id} className={`mono quickbar__btn${active === it.id ? ' is-on' : ''}`} tabIndex={scrolled ? 0 : -1} onClick={() => quickScrollTo(it.id)}>
+      {it.label}
+    </button>
+  )
 
   return (
     <>
@@ -80,11 +85,8 @@ export default function ShopTop() {
       </section>
       <nav className={`quickbar${scrolled ? ' is-visible' : ''}`} style={{ top: navH }} aria-label="Section navigation" aria-hidden={!scrolled}>
         <div className="container quickbar__inner">
-          {QUICK_ITEMS.map((it) => (
-            <button key={it.id} className={`mono quickbar__btn${active === it.id ? ' is-on' : ''}`} tabIndex={scrolled ? 0 : -1} onClick={() => quickScrollTo(it.id)}>
-              {it.label}
-            </button>
-          ))}
+          {QUICK_ITEMS.map(btn)}
+          <span className="quickbar__extra">{QUICK_EXTRAS.map(btn)}</span>
         </div>
       </nav>
     </>
