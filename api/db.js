@@ -141,8 +141,20 @@ export async function ensureAdminFromEmail(userId, email) {
   }
 }
 
-export async function initDB() {
-  if (dbReady) return;
+// The schema setup in flight, shared by concurrent callers. A fresh process gets its first
+// requests in parallel; two setups at once deadlock in Postgres (40P01) and one request 500s.
+// Cleared on failure so the next request retries.
+let initRun = null;
+
+export function initDB() {
+  if (dbReady) return Promise.resolve();
+  if (!initRun) {
+    initRun = runInitDB().finally(() => { initRun = null; });
+  }
+  return initRun;
+}
+
+async function runInitDB() {
   const client = await getPool().connect();
   try {
     await client.query(`
