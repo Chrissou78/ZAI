@@ -574,6 +574,8 @@
         "paidAt": "Paid",
         "total": "Total",
         "delivery": "Delivery",
+        "deliveryFree": "Free",
+        "delivery": "Delivery",
         "payment": "Payment",
         "markShipped": "Mark shipped",
         "undoShipped": "Undo shipped",

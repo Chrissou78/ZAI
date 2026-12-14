@@ -573,6 +573,8 @@
         "member": "Mitglied",
         "paidAt": "Bezahlt",
         "total": "Total",
+        "delivery": "Versand",
+        "deliveryFree": "Kostenlos",
         "delivery": "Lieferung",
         "payment": "Zahlung",
         "markShipped": "Als versendet markieren",

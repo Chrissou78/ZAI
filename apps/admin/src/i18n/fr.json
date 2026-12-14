@@ -574,6 +574,8 @@
         "paidAt": "Payée le",
         "total": "Total",
         "delivery": "Livraison",
+        "deliveryFree": "Gratuite",
+        "delivery": "Livraison",
         "payment": "Paiement",
         "markShipped": "Marquer comme expédiée",
         "undoShipped": "Annuler l'expédition",

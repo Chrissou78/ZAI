@@ -8,9 +8,12 @@ vi.mock('../../api/_lib/mailer.js', () => ({
 const { notifyMember, notifyOrder } = await import('../../api/_lib/mailer.js');
 const { sendShopOrderMails } = await import('../../api/_lib/shopOrderMail.js');
 
+const chfOf = (n) => `CHF ${Number(n || 0).toFixed(2)}`;
+
 const order = (over = {}) => ({
   orderRef: 'ZAI-M1001', email: 'anna@example.ch', firstName: 'Anna', familyName: 'Muster',
-  street: 'Bahnhofstrasse 1', postcode: '8001', city: 'Zürich', phone: '079', total: 250,
+  street: 'Bahnhofstrasse 1', postcode: '8001', city: 'Zürich', phone: '079',
+  country: 'CH', subtotal: 241, shipping: 9, total: 250,
   stockConflict: false, paymentIntentId: 'pi_1', includesCard: false,
   lines: [{ productName: 'zai Onza', label: '165 cm', unitPrice: 250, qty: 1 }],
   ...over,
@@ -48,6 +51,34 @@ describe('sendShopOrderMails', () => {
   it('keeps the stock-conflict prefix first', () => {
     sendShopOrderMails(order({ total: 600, includesCard: true, stockConflict: true }));
     expect(team().subject).toBe('[STOCK CONFLICT] [+ CARD] New main-site order ZAI-M1001');
+  });
+
+  const row = (rows, name) => rows.find(r => r[0] === name)?.[1];
+
+  it('shows the delivery fee and the country in the address', () => {
+    sendShopOrderMails(order());
+    expect(row(member().rows, 'Delivery')).toBe(chfOf(9));
+    expect(row(member().rows, 'Delivery address')).toMatch(/8001 Zürich, Switzerland$/);
+    expect(row(team().rows, 'Delivery')).toBe(chfOf(9));
+  });
+
+  it('says Free from the threshold and names the foreign country', () => {
+    sendShopOrderMails(order({ country: 'DE', postcode: '10115', city: 'Berlin', subtotal: 600, shipping: 0, total: 600 }));
+    expect(row(member().rows, 'Delivery')).toBe('Free');
+    expect(row(member().rows, 'Delivery address')).toMatch(/10115 Berlin, Germany$/);
+  });
+
+  it('leaves out an empty postcode', () => {
+    sendShopOrderMails(order({ country: 'HK', postcode: '', city: 'Hong Kong', shipping: 50, subtotal: 200, total: 250 }));
+    expect(row(member().rows, 'Delivery address')).toMatch(/Bahnhofstrasse 1, Hong Kong, Hong Kong/);
+  });
+
+  it('tells buyers outside Switzerland that duties are theirs', () => {
+    sendShopOrderMails(order({ country: 'US', postcode: '10001', city: 'New York' }));
+    expect(member().footNote).toContain('Import duties and taxes are paid by the recipient.');
+    vi.mocked(notifyMember).mockClear();
+    sendShopOrderMails(order());
+    expect(member().footNote).not.toContain('Import duties');
   });
 
   it('falls back to experience.zai.ch', () => {

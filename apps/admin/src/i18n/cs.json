@@ -573,6 +573,8 @@
         "member": "Člen",
         "paidAt": "Zaplaceno",
         "total": "Celkem",
+        "delivery": "Doprava",
+        "deliveryFree": "Zdarma",
         "delivery": "Doručení",
         "payment": "Platba",
         "markShipped": "Označit jako odeslané",
