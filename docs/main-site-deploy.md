@@ -159,3 +159,51 @@ with the real address, so the club's per-IP rate limits see real visitors and
 a visitor cannot spoof an address. Do not enable trusting forwarded headers
 from all IPs in Traefik: that would let anyone choose the address the club
 rate-limits on.
+
+## Design v2 (2026-12-14)
+
+The main site was rebuilt to design v2. The design source is kept in
+`apps/main/design-v2/` (`CHANGES.md` is the checklist).
+
+New routes: `/experience` (Experience Club), `/dealers`, `/shipping`, `/terms`
+and `/privacy`. The nav and footer were rebuilt too.
+
+Legal texts: `apps/main/content/legal/terms.md` and `privacy.md`. Use `##`
+headings, plain paragraphs and `- ` lists. A missing file gives a 404 on the
+page and the footer hides its link. The Docker image copies `apps/main`, so
+adding or changing a text needs a new deploy.
+
+Delivery fees (CHF), by destination:
+
+| Destination | Fee | Free from (goods subtotal) | Time | Carrier |
+| --- | --- | --- | --- | --- |
+| Switzerland and Liechtenstein | 9 | 500 | up to 7 days | Planzer / Swiss Post |
+| Europe | 35 | 500 | up to 7 days | Würth Logistik |
+| Outside Europe | 50 | 1200 | up to 14 days | Würth Logistik |
+
+- Blocked countries (Swiss sanctions): BY, IR, KP, RU, SY.
+- The club API decides the fee: `api/_lib/shippingRates.js`. The main site's
+  `apps/main/src/lib/shipping.ts` is only a display mirror. The test
+  `tests/api/shippingParity.test.js` fails if the two differ, so change both
+  together.
+- The Experience Card threshold (CHF 500) uses the goods subtotal, not the
+  total with delivery.
+- Orders store country, subtotal, shipping and total. The mails and the admin
+  show the delivery and the country.
+- Import duties outside Switzerland are paid by the recipient.
+
+Dealers: the list is `apps/main/src/lib/dealers.ts` (74 entries copied from
+design v2).
+
+Owner checks still pending:
+
+- Social handles: Instagram and Facebook `zaiski`, LinkedIn `zai-ski`, YouTube
+  `ZaiDisentis`.
+- The dealer list, including a possible duplicate "Skiis & Biikes".
+- Ski-service copy ("latest Montana machine", "touch up acetate").
+- The "mystery box" copy.
+- Experience Club claims on `/experience`: tiers, vouchers, insurance and the
+  getaway draw.
+- The Europe country list.
+- VAT on exports.
+- The Terms and Privacy texts themselves.
