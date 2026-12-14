@@ -19,7 +19,7 @@ function AboutHero() {
         </div>
         <div className="ctex-hero__row">
           <div>
-            <h1 className="ctex-hero__title reveal">about <em>zai.</em></h1>
+            <h1 className="ctex-hero__title reveal">about zai.</h1>
             <div className="ctex-hero__strap">— a pursuit of the essential</div>
           </div>
         </div>
@@ -115,7 +115,7 @@ function Visit() {
       <div className="container exp__grid">
         <div className="exp__left reveal">
           <span className="eyebrow" style={{ color: 'var(--ivory)' }}>Experience</span>
-          <h2 className="display exp__title">Try a <em className="editorial">pair</em> on the mountain</h2>
+          <h2 className="display exp__title">Try a pair on the mountain</h2>
           <p className="exp__lede">Join us at a zai ski event to test our collection, or visit the lab to experience the zai spirit.</p>
         </div>
         <div className="exp__right reveal">

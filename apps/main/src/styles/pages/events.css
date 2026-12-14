@@ -32,7 +32,7 @@
 .ev-past__row{display:grid;grid-template-columns:14px 1fr;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid rgba(245,241,232,0.14)}
 .ev-past__row i{width:7px;height:7px;border-radius:50%;background:#7D1E2C;margin-left:3px}
 .ev-past__title{color:var(--ivory);font-size:0.98rem}
-.ev-past__meta{margin-top:5px;color:#8a95ad}
+.ev-past__meta{margin-top:5px;color:rgba(245,241,232,0.62)}
 
 .ev-cta{background:var(--paper)}
 .ev-cta__inner{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap;border-top:1px solid rgba(10,22,40,0.12);padding-top:32px}

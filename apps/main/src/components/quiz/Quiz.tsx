@@ -75,7 +75,7 @@ export default function Quiz({
         <div className="container quizE__grid">
           <div className="quizE__left">
             <span className="eyebrow quizE__eyebrow">{eyebrow}</span>
-            <h2 className="display quizE__title">{title || <>Six questions. <em className="editorial">One</em> pair.</>}</h2>
+            <h2 className="display quizE__title">{title || <>Six questions. One pair.</>}</h2>
             <p className="quizE__intro">{intro || "Our atelier's bespoke fitting questionnaire — six questions, ninety seconds."}</p>
             <ol className="quizE__index">
               {questions.map((qq, i) => (
@@ -134,7 +134,7 @@ export default function Quiz({
         <div className="quiz__head">
           <span className="eyebrow">{eyebrow}</span>
           <h2 className="display" style={{ fontSize: 'var(--step-4)', marginTop: 12, maxWidth: '18ch' }}>
-            {title || <>Six questions. <em className="editorial">One</em> pair.</>}
+            {title || <>Six questions. One pair.</>}
           </h2>
           <p style={{ maxWidth: '52ch', marginTop: 16, color: 'var(--fg-2)' }}>
             {intro || "Our atelier's fitting questionnaire, scored against the 2025/26 collection."}
@@ -169,7 +169,7 @@ export default function Quiz({
               <div className="mono" style={{ color: 'var(--accent)' }}>— your ski</div>
               <h3 className="display quiz__result-ski">{result.ski}</h3>
               <div className="editorial" style={{ fontSize: 'var(--step-2)', color: 'var(--accent)', margin: '8px 0 12px' }}>&quot;{result.poeticLine}&quot;</div>
-              <div className="mono" style={{ color: '#8a95ad', marginBottom: 20 }}>{result.spec} · CHF {chf(result.price)}</div>
+              <div className="mono" style={{ color: 'rgba(245,241,232,0.62)', marginBottom: 20 }}>{result.spec} · CHF {chf(result.price)}</div>
               <p className="quiz__result-reason">{result.reason}</p>
               <div style={{ display: 'flex', gap: 12, marginTop: 32, flexWrap: 'wrap' }}>
                 <Magnetic><Link className="btn btn--accent" href={result.href}>See {result.ski} →</Link></Magnetic>

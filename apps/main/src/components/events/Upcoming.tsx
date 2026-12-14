@@ -19,7 +19,7 @@ export default function Upcoming({ events }: { events: ZaiEvent[] }) {
       <div className="container">
         <div className="ev-head">
           <span className="eyebrow">Upcoming events</span>
-          <h2 className="display ev-head__title">Exclusive zai <em className="editorial">experiences</em></h2>
+          <h2 className="display ev-head__title">Exclusive zai experiences</h2>
           <p className="ev-head__lede">Exclusive zai events, open by registration only. Each one is an invitation to come together with the zai community on the mountain.</p>
         </div>
         {!events.length && <p className="mono">New dates follow soon.</p>}

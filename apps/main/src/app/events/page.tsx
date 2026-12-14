@@ -22,7 +22,7 @@ function EventsHero() {
         </div>
         <div className="ctex-hero__row">
           <div>
-            <h1 className="ctex-hero__title reveal">zai <em>events.</em></h1>
+            <h1 className="ctex-hero__title reveal">zai events.</h1>
             <div className="ctex-hero__strap">— where the zai community comes together</div>
           </div>
         </div>
@@ -37,7 +37,7 @@ function Past({ events }: { events: PastEvent[] }) {
   return (
     <section className="section section--dark ev-past">
       <div className="container">
-        <span className="eyebrow" style={{ color: '#8a95ad' }}>Past events</span>
+        <span className="eyebrow" style={{ color: 'rgba(245,241,232,0.62)' }}>Past events</span>
         <ul className="ev-past__list">
           {events.map((p) => (
             <li key={p.id} className="ev-past__row">
@@ -59,7 +59,7 @@ function EventsCta() {
     <section className="section ev-cta">
       <div className="container ev-cta__inner">
         <div>
-          <h2 className="display ev-cta__title">Not sure which pair to <em className="editorial">test</em>?</h2>
+          <h2 className="display ev-cta__title">Not sure which pair to test?</h2>
           <p className="ev-cta__lede">Answer six questions and we&apos;ll name the ski our craftsmen would hand you — then come and ski it.</p>
         </div>
         <Magnetic><Link className="btn btn--solid ev-cta__btn" href="/#quiz">Find your ski →</Link></Magnetic>

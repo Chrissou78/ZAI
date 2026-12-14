@@ -28,9 +28,9 @@ export default function Hero() {
         </Link>
         <h1 className="display hero__title" style={{ transform: `translateY(${-p2 * 0.5}px)` }}>
           <span className="hero__line">The world&apos;s</span>
-          <span className="hero__line"><em className="editorial">finest</em> ski,</span>
+          <span className="hero__line">finest ski,</span>
           <span className="hero__line">carved by hand</span>
-          <span className="hero__line">in the <em className="editorial" style={{ color: '#ffffff' }}>Swiss Alps</em>.</span>
+          <span className="hero__line">in the Swiss Alps.</span>
         </h1>
         <div className="hero__foot" style={{ transform: `translateY(${-p3}px)` }}>
           <div className="hero__lede">

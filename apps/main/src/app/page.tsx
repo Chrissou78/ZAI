@@ -28,7 +28,7 @@ function TickerBand() {
             {Array.from({ length: 6 }).flatMap((_, r) =>
               TICKER.flatMap((t, i) => [
                 <span key={`${r}-${i}a`} className="marquee__item">{t}</span>,
-                <span key={`${r}-${i}b`} className="marquee__item"><em>·</em></span>,
+                <span key={`${r}-${i}b`} className="marquee__item">·</span>,
               ]),
             )}
           </div>
@@ -49,9 +49,8 @@ function Collections() {
     <section className="section collections">
       <div className="container">
         <div className="collections__head">
-          <span className="eyebrow reveal">Chapter I · Collections</span>
-          <h2 className="display reveal" style={{ fontSize: 'var(--step-5)', maxWidth: '18ch', margin: '16px 0 0' }}>
-            Three collections<br /><em className="editorial">One</em> philosophy
+          <h2 className="display reveal" style={{ fontSize: 'var(--step-5)', maxWidth: '18ch', margin: 0 }}>
+            Three collections<br />One philosophy
           </h2>
         </div>
         <div className="collections__grid">
@@ -116,9 +115,8 @@ function Arrivals({ items }: { items: Arrival[] }) {
     <section className="section arrivals">
       <div className="container">
         <div className="arrivals__head reveal">
-          <span className="eyebrow" style={{ color: 'var(--ink)' }}>Chapter IV</span>
           <h2 className="display arrivals__title">
-            Latest arrivals <em className="editorial">of the season</em>
+            Latest arrivals of the season
           </h2>
         </div>
         <div className="arrivals__grid">
@@ -151,9 +149,6 @@ function StatsSection() {
   return (
     <section className="section stats">
       <div className="container">
-        <div className="stats__head reveal">
-          <span className="eyebrow">Chapter V · Milestones</span>
-        </div>
         <div className="stats__grid">
           {STATS.map((s, i) => (
             <div key={i} className="stat reveal" style={{ transitionDelay: `${i * 60}ms` }}>
@@ -173,9 +168,8 @@ function Journal({ stories }: { stories: Story[] }) {
     <section className="section section--dark journal">
       <div className="container">
         <div className="journal__head">
-          <span className="eyebrow" style={{ color: '#8a95ad' }}>Chapter VI · Journal</span>
           <h2 className="display reveal" style={{ fontSize: 'var(--step-4)', marginTop: 12 }}>
-            Stories from the <em className="editorial" style={{ color: '#ffffff' }}>atelier</em>
+            Stories from the atelier
           </h2>
           <Link href="/journal" className="mono journal__all">All stories →</Link>
         </div>
@@ -205,9 +199,8 @@ function Experience() {
       <div className="exp__veil" />
       <div className="container exp__grid">
         <div className="exp__left reveal">
-          <span className="eyebrow" style={{ color: 'var(--ivory)' }}>Chapter VII · Experience</span>
-          <h2 className="display" style={{ fontSize: 'var(--step-5)', marginTop: 16, maxWidth: '14ch' }}>
-            Try a <em className="editorial">pair</em> on the mountain
+          <h2 className="display" style={{ fontSize: 'var(--step-5)', marginTop: 0, maxWidth: '14ch' }}>
+            Try a pair on the mountain
           </h2>
           <p style={{ fontSize: 'var(--step-1)', marginTop: 24, maxWidth: '42ch' }}>
             Join us at a zai ski events to test our ski collection or come and visit us in our lab to experience the zai spirit.
@@ -244,8 +237,8 @@ export default async function Home() {
       <Philosophy />
       <Quiz
         variant="editorial"
-        eyebrow="Chapter III · Matchmaker"
-        title={<>Find the ski that is <em className="editorial">yours</em>.</>}
+        eyebrow="Matchmaker"
+        title="Find the ski that is yours."
         intro="Tell us how you ski and we'll tell you which zai belongs under your feet. Six questions, and every answer is weighed against the whole collection."
         products={quizProducts(products)}
       />

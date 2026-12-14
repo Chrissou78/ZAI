@@ -4,8 +4,8 @@
   /* Collection page reads upright — no italic editorial face */
   .editorial { font-family: var(--ff-sans); font-style: normal; font-weight: 400; letter-spacing: 0; }
   .shop-hero { padding: 110px 0 70px; }
-  .shop-hero__meta { display: flex; justify-content: space-between; margin-bottom: 40px; color: #8a95ad; }
-  .shop-hero__jumps a { color: #cfd5e0; text-decoration: none; border-bottom: 1px solid transparent; transition: color 200ms, border-color 200ms; }
+  .shop-hero__meta { display: flex; justify-content: space-between; margin-bottom: 40px; color: rgba(245,241,232,0.62); }
+  .shop-hero__jumps a { color: rgba(245,241,232,0.85); text-decoration: none; border-bottom: 1px solid transparent; transition: color 200ms, border-color 200ms; }
   .shop-hero__jumps a:hover { color: #ffffff; border-bottom-color: #ffffff; }
   .shop-hero__title { font-size: clamp(50px, 7.5vw, 110px); line-height: 0.92; margin: 16px 0 0; }
 

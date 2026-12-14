@@ -25,7 +25,7 @@ export default async function Footer() {
         <div className="footer__hero">
           <div className="eyebrow" style={{ color: 'var(--fg-2)' }}>Newsletter · zai view</div>
           <h2 className="display" style={{ fontSize: 'var(--step-3)', margin: '24px 0 24px', maxWidth: '18ch' }}>
-            Be a part of our <em className="editorial" style={{ color: '#ffffff' }}>innovations</em>.
+            Be a part of our innovations.
           </h2>
           <p style={{ maxWidth: '60ch', margin: '0 0 36px', color: 'var(--fg-2)', fontSize: 'var(--step-0)', lineHeight: 1.6 }}>
             Do you share our passion for ski, snow and mountains? Discover the zai view and receive inside news from the zai ski world. Never miss an innovation or an event.

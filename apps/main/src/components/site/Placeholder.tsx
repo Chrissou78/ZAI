@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 type Tone = 'auto' | 'dark' | 'glacier' | 'ochre' | 'ivory'
 
 const tones: Record<Exclude<Tone, 'auto'>, CSSProperties> = {
-  dark: { backgroundColor: '#162440', color: '#a8b1c4' },
+  dark: { backgroundColor: '#162440', color: 'rgba(245,241,232,0.7)' },
   glacier: { backgroundColor: '#8fb0c9', color: '#0a0a0a' },
   ochre: { backgroundColor: '#d4a574', color: '#3a2a0f' },
   ivory: { backgroundColor: '#ece6d6', color: '#4a5368' },

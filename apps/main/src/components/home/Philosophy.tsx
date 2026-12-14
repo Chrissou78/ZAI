@@ -81,9 +81,8 @@ export default function Philosophy() {
         <div className="container philo__inner">
           <div className="philo__top">
             <div className="philo__head">
-              <span className="eyebrow" style={{ color: '#8a95ad' }}>Chapter II · Philosophy</span>
               <h2 className="display philo__title">
-                Reduction to the <em className="editorial">essential,</em><br />in pursuit of natural balance.
+                Reduction to the essential,<br />in pursuit of natural balance.
               </h2>
               <p className="philo__lede">
                 At zai, our goal is reduction to the essential in the quest for natural balance. We consistently go our own way in design, materials, and construction. We design skis for you to find your own line on the mountain.

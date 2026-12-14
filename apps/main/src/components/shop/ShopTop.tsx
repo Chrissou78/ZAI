@@ -72,7 +72,7 @@ export default function ShopTop() {
           </div>
           <div className="ctex-hero__row">
             <div>
-              <h1 className="ctex-hero__title reveal"><em>zai</em> collection</h1>
+              <h1 className="ctex-hero__title reveal">zai collection</h1>
               <div className="ctex-hero__strap">— go beyond the mountains, head-to-toe in zai</div>
             </div>
           </div>

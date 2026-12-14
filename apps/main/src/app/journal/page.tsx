@@ -20,7 +20,7 @@ function JpHero() {
         </div>
         <div className="ctex-hero__row">
           <div>
-            <h1 className="ctex-hero__title reveal">the zai <em>journal.</em></h1>
+            <h1 className="ctex-hero__title reveal">the zai journal.</h1>
             <div className="ctex-hero__strap">— stories from the atelier</div>
           </div>
         </div>
@@ -71,7 +71,7 @@ function Archive({ stories }: { stories: Story[] }) {
       <div className="container">
         <div className="jp-archive__head reveal">
           <span className="mono jp-archive__tag">— Archive · {stories.length} stories</span>
-          <h2 className="display jp-archive__title">All <em className="editorial">stories</em></h2>
+          <h2 className="display jp-archive__title">All stories</h2>
         </div>
         <div className="jp-archive__grid">
           {stories.map((s, i) => (
