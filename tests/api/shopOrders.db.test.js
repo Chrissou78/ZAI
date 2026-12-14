@@ -37,6 +37,24 @@ describe('validateCheckoutInput', () => {
     expect(r.error).toBe('invalid_contact');
     expect(r.fields.sort()).toEqual(['city', 'email', 'phone', 'postcode']);
   });
+  it('takes the country, defaulting to Switzerland', () => {
+    expect(validateCheckoutInput(good()).value.contact.country).toBe('CH');
+    const r = validateCheckoutInput({ ...good(), contact: contact({ country: 'DE', postcode: '10115' }) });
+    expect(r.ok).toBe(true);
+    expect(r.value.contact.country).toBe('DE');
+  });
+  it('refuses countries we do not ship to', () => {
+    for (const country of ['RU', 'XX', 'de', 42]) {
+      const r = validateCheckoutInput({ ...good(), contact: contact({ country }) });
+      expect(r.fields).toContain('country');
+    }
+  });
+  it('checks the postcode by country', () => {
+    expect(validateCheckoutInput({ ...good(), contact: contact({ country: 'GB', postcode: 'SW1A 1AA' }) }).ok).toBe(true);
+    expect(validateCheckoutInput({ ...good(), contact: contact({ country: 'US', postcode: '' }) }).ok).toBe(true);
+    expect(validateCheckoutInput({ ...good(), contact: contact({ country: 'DE', postcode: '' }) }).fields).toEqual(['postcode']);
+    expect(validateCheckoutInput({ ...good(), contact: contact({ country: 'CH', postcode: 'SW1A' }) }).fields).toEqual(['postcode']);
+  });
   it('rejects a missing contact', () => {
     expect(validateCheckoutInput({ lines: good().lines }).fields.length).toBe(7);
   });
@@ -101,6 +119,38 @@ describe.skipIf(!url)('order data layer', () => {
     expect(o).toMatchObject({ status: 'pending', country: 'CH', subtotal: 599.5, shipping: 0, total: 599.5, fulfilmentStatus: 'to_process' });
     expect(o.lines.find(l => l.variantId === a.id)).toMatchObject({ sku: 'SKU-A', productName: 'Product a', label: '165 cm', unitPrice: 250, qty: 2 });
     expect(new Date(o.expiresAt).getTime() - Date.now()).toBeGreaterThan(29 * 60_000);
+  });
+
+  it('adds the Swiss fee below CHF 500 and stores country, subtotal, shipping, total', async () => {
+    const a = await variant({ stock: 3, price: 120, slug: 'fee-ch' });
+    const r = await order([{ variantId: a.id, qty: 1 }]);
+    expect(r.order).toMatchObject({ subtotal: 120, shipping: 9, total: 129 });
+    expect(await getOrder(db, r.order.id)).toMatchObject({ country: 'CH', subtotal: 120, shipping: 9, total: 129 });
+  });
+
+  it('charges the Europe and world fees by the address country', async () => {
+    const a = await variant({ stock: 3, price: 120, slug: 'fee-abroad' });
+    const eu = await order([{ variantId: a.id, qty: 1 }], { country: 'FR', postcode: '75001' });
+    expect(eu.order).toMatchObject({ shipping: 35, total: 155 });
+    const world = await order([{ variantId: a.id, qty: 1 }], { country: 'US', postcode: '' });
+    expect(world.order).toMatchObject({ shipping: 50, total: 170 });
+    expect((await getOrder(db, world.order.id)).country).toBe('US');
+  });
+
+  it('bases the Experience Card on the goods subtotal, not the total', async () => {
+    const a = await variant({ stock: 2, price: 480, slug: 'fee-card' });
+    const r = await order([{ variantId: a.id, qty: 1 }], { country: 'FR', postcode: '75001' });
+    const o = await getOrder(db, r.order.id);
+    expect(o.total).toBe(515);
+    expect(o.includesCard).toBe(false);
+  });
+
+  it('shows subtotal and country to the buyer', async () => {
+    const a = await variant({ stock: 2, price: 120, slug: 'fee-view' });
+    const r = await order([{ variantId: a.id, qty: 1 }], { country: 'DE', postcode: '10115' });
+    const v = buyerView(await getOrder(db, r.order.id));
+    expect(v.subtotal).toBe(120);
+    expect(v.contact.country).toBe('DE');
   });
 
   it('reserves all lines or none', async () => {
@@ -193,7 +243,7 @@ describe.skipIf(!url)('order data layer', () => {
     const view = buyerView(await getOrder(db, r.order.id));
     expect(view).not.toHaveProperty('token');
     expect(view).not.toHaveProperty('paymentIntentId');
-    expect(view.contact).toEqual({ firstName: 'Anna', familyName: 'Muster', street: 'Bahnhofstrasse 1', postcode: '8001', city: 'Zürich', email: 'buyer@example.ch' });
+    expect(view.contact).toEqual({ firstName: 'Anna', familyName: 'Muster', street: 'Bahnhofstrasse 1', postcode: '8001', city: 'Zürich', email: 'buyer@example.ch', country: 'CH' });
   });
 
   it('flags orders from CHF 500 for the Experience Card on every read', async () => {

@@ -38,7 +38,7 @@ function refreshMain(paths) {
 
 // ── Checkout (public, never cached) ───────────────────────────────────────
 
-const CHECKOUT_STATUS = { unavailable: 409, too_many_pending: 409, invalid_total: 400, payment_unavailable: 502 };
+const CHECKOUT_STATUS = { unavailable: 409, too_many_pending: 409, invalid_total: 400, invalid_contact: 400, payment_unavailable: 502 };
 
 const digest = (s) => createHash('sha256').update(s).digest();
 let warnedNoMainSecret = false;
@@ -77,7 +77,7 @@ async function handleCheckout(req, res, segments, method, query) {
     const r = await startCheckout(db, v.value, userId);
     if (r.status === 'ok') return ok(res, r.data);
     return res.status(CHECKOUT_STATUS[r.status] || 500)
-      .json({ success: false, error: r.status, ...(r.variantIds ? { variantIds: r.variantIds } : {}) });
+      .json({ success: false, error: r.status, ...(r.variantIds ? { variantIds: r.variantIds } : {}), ...(r.fields ? { fields: r.fields } : {}) });
   }
 
   if (segments[0] === 'orders' && segments.length === 3 && segments[2] === 'confirm' && method === 'POST') {

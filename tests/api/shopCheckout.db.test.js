@@ -52,7 +52,10 @@ describe.skipIf(!url)('checkout orchestration', () => {
     const r = await start(pay, 'member-1');
     expect(r.status).toBe('ok');
     expect(r.data).toMatchObject({ orderRef: expect.stringMatching(/^ZAI-M/), total: 500, clientSecret: expect.stringMatching(/^secret_/), stripeAccount: null });
+    expect(r.data).toMatchObject({ subtotal: expect.any(Number), shipping: expect.any(Number) });
     expect(pay.create).toHaveBeenCalledWith(expect.objectContaining({ id: r.data.orderId, total: 500, email: 'b@example.ch' }));
+    const sent = pay.create.mock.calls[0][0];
+    expect(sent.total).toBe(sent.subtotal + sent.shipping);
     const o = await getOrder(db, r.data.orderId);
     expect(o).toMatchObject({ status: 'pending', userId: 'member-1', paymentIntentId: expect.stringMatching(/^pi_/) });
   });

@@ -70,7 +70,7 @@ describe.skipIf(!url)('checkout routes', () => {
     const r = await checkout();
     expect(r.status).toBe(200);
     expect(r.headers['cache-control']).toBe('no-store');
-    expect(r.body.data).toMatchObject({ total: 80, clientSecret: 'cs_test', orderRef: expect.stringMatching(/^ZAI-M/) });
+    expect(r.body.data).toMatchObject({ subtotal: 80, shipping: 9, total: 89,clientSecret: 'cs_test', orderRef: expect.stringMatching(/^ZAI-M/) });
   });
 
   it('starts checkouts only for the main site when MAIN_REVALIDATE_SECRET is set', async () => {
@@ -108,6 +108,9 @@ describe.skipIf(!url)('checkout routes', () => {
     const bad = await call('POST', '/api/shop/checkout', { body: { lines: [{ variantId: v.id, qty: 1 }], contact: { ...contact, postcode: 'x' } } });
     expect(bad.status).toBe(400);
     expect(bad.body).toMatchObject({ error: 'invalid_contact', fields: ['postcode'] });
+    const ru = await call('POST', '/api/shop/checkout', { body: { lines: [{ variantId: v.id, qty: 1 }], contact: { ...contact, country: 'RU' } } });
+    expect(ru.status).toBe(400);
+    expect(ru.body).toMatchObject({ error: 'invalid_contact', fields: ['country'] });
     fake.create.mockRejectedValueOnce(new Error('down'));
     expect((await checkout()).status).toBe(502);
     const ok = await checkout();

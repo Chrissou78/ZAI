@@ -30,7 +30,8 @@ export async function startCheckout(pool, { lines, contact }, userId, payments =
     refreshMain();   // stock went down
     return {
       status: 'ok',
-      data: { orderId: order.id, orderRef: order.orderRef, token: order.token, total: order.total,
+      data: { orderId: order.id, orderRef: order.orderRef, token: order.token,
+        subtotal: order.subtotal, shipping: order.shipping, total: order.total,
         clientSecret: p.clientSecret, stripeAccount: p.stripeAccount },
     };
   } catch (e) {

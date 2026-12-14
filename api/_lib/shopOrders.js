@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID, timingSafeEqual } from 'crypto';
+import { zoneFor, shippingFor, postcodeOk } from './shippingRates.js';
 
 /*
  * Orders of the main-site shop: validation, the stock hold, payment
@@ -17,19 +18,20 @@ export const MAX_QTY = 9;
 export const MAX_PENDING_PER_EMAIL = 3;
 export const ORDER_FILTERS = ['to_ship', 'shipped', 'pending', 'expired', 'cancelled'];
 
-/** Orders from this total ship with a physical Experience Card (owner, 2026-12-04). */
+/** Orders whose goods come to this amount (before delivery) ship with a physical Experience Card (owner, 2026-12-04). */
 export const EXPERIENCE_CARD_MIN_CHF = 500;
 
-export function includesCard(total) {
-  const n = Number(total);
+export function includesCard(amount) {
+  const n = Number(amount);
   return Number.isFinite(n) && n >= EXPERIENCE_CARD_MIN_CHF;
 }
 
 const ID_RE = /^[A-Za-z0-9-]{1,64}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const POSTCODE_RE = /^\d{4}$/;
 const TOKEN_RE = /^[0-9a-f]{64}$/;
-const CONTACT_MAX = { email: 254, firstName: 80, familyName: 80, street: 160, postcode: 4, city: 80, phone: 40 };
+const CONTACT_MAX = { email: 254, firstName: 80, familyName: 80, street: 160, postcode: 10, city: 80, phone: 40 };
+/** Fields that may be empty: the postcode, where the country has none (postcodeOk decides). */
+const OPTIONAL = new Set(['postcode']);
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -54,11 +56,13 @@ export function validateCheckoutInput(body) {
   const fields = new Set();
   for (const [k, max] of Object.entries(CONTACT_MAX)) {
     const v = typeof c[k] === 'string' ? c[k].trim() : '';
-    if (!v || v.length > max) fields.add(k);
+    if ((!v && !OPTIONAL.has(k)) || v.length > max) fields.add(k);
     contact[k] = v;
   }
   if (contact.email && !EMAIL_RE.test(contact.email)) fields.add('email');
-  if (contact.postcode && !POSTCODE_RE.test(contact.postcode)) fields.add('postcode');
+  contact.country = c.country === undefined ? 'CH' : c.country;
+  if (!zoneFor(contact.country)) fields.add('country');
+  else if (!fields.has('postcode') && !postcodeOk(contact.country, contact.postcode)) fields.add('postcode');
   if (fields.size) return { ok: false, error: 'invalid_contact', fields: [...fields] };
 
   contact.email = contact.email.toLowerCase();
@@ -121,7 +125,9 @@ async function reserve(client, orderId, orderRef, lines, what) {
 // ── Checkout ──────────────────────────────────────────────────────────────
 
 /** Creates a pending order and holds its stock for HOLD_MINUTES, in one transaction. */
-export async function createPendingOrder(pool, { lines, contact, userId = null }) {
+export async function createPendingOrder(pool, { lines, contact: given, userId = null }) {
+  // validateCheckoutInput always sets the country; callers that skip it get Switzerland.
+  const contact = { ...given, country: given.country ?? 'CH' };
   try {
     return await inTransaction(pool, async (c) => {
       const pend = await c.query(
@@ -137,9 +143,9 @@ export async function createPendingOrder(pool, { lines, contact, userId = null }
         INSERT INTO shop_orders (id, order_ref, token, user_id, email, first_name, family_name, street,
                                  postcode, city, phone, country, subtotal_chf, shipping_chf, total_chf,
                                  status, expires_at)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'CH',0,0,0,'pending', NOW() + make_interval(mins => $12))`,
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,0,0,0,'pending', NOW() + make_interval(mins => $13))`,
         [id, orderRef, token, userId, contact.email, contact.firstName, contact.familyName, contact.street,
-          contact.postcode, contact.city, contact.phone, HOLD_MINUTES]);
+          contact.postcode, contact.city, contact.phone, contact.country, HOLD_MINUTES]);
 
       const res = await reserve(c, id, orderRef, lines, 'reserved');
       if (!res.ok) throw new Refusal({ status: 'unavailable', variantIds: res.variantIds });
@@ -148,8 +154,11 @@ export async function createPendingOrder(pool, { lines, contact, userId = null }
         const v = res.rows.get(l.variantId);
         return { ...l, sku: v.sku, productName: v.name, label: v.label, unit: Number(v.price_chf ?? v.product_price) };
       });
-      const total = round2(priced.reduce((s, l) => s + l.unit * l.qty, 0));
-      if (total < 1) throw new Refusal({ status: 'invalid_total' });
+      const subtotal = round2(priced.reduce((s, l) => s + l.unit * l.qty, 0));
+      if (subtotal < 1) throw new Refusal({ status: 'invalid_total' });
+      const shipping = shippingFor(contact.country, subtotal);
+      if (shipping === null) throw new Refusal({ status: 'invalid_contact', fields: ['country'] });
+      const total = round2(subtotal + shipping);
 
       for (const l of priced) {
         await c.query(`
@@ -157,8 +166,9 @@ export async function createPendingOrder(pool, { lines, contact, userId = null }
           VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
           [randomUUID(), id, l.variantId, l.sku, l.productName, l.label, l.unit, l.qty]);
       }
-      await c.query('UPDATE shop_orders SET subtotal_chf = $2, total_chf = $2 WHERE id = $1', [id, total]);
-      return { status: 'ok', order: { id, orderRef, token, total, email: contact.email } };
+      await c.query('UPDATE shop_orders SET subtotal_chf = $2, shipping_chf = $3, total_chf = $4 WHERE id = $1',
+        [id, subtotal, shipping, total]);
+      return { status: 'ok', order: { id, orderRef, token, subtotal, shipping, total, email: contact.email } };
     });
   } catch (e) {
     if (e instanceof Refusal) return e.result;
@@ -236,7 +246,7 @@ async function withLines(db, rows) {
   }
   return rows.map(o => ({
     ...o, subtotal: Number(o.subtotal), shipping: Number(o.shipping), total: Number(o.total),
-    includesCard: includesCard(o.total),
+    includesCard: includesCard(o.subtotal),
     lines: byOrder.get(o.id) || [],
   }));
 }
@@ -250,10 +260,10 @@ export async function getOrder(db, id) {
 /** What the buyer's own pages may show: no token, no payment id, no phone. */
 export function buyerView(o) {
   return {
-    id: o.id, orderRef: o.orderRef, status: o.status, total: o.total, shipping: o.shipping,
+    id: o.id, orderRef: o.orderRef, status: o.status, subtotal: o.subtotal, total: o.total, shipping: o.shipping,
     includesCard: o.includesCard,
     lines: o.lines.map(({ productName, label, unitPrice, qty }) => ({ productName, label, unitPrice, qty })),
-    contact: { firstName: o.firstName, familyName: o.familyName, street: o.street, postcode: o.postcode, city: o.city, email: o.email },
+    contact: { firstName: o.firstName, familyName: o.familyName, street: o.street, postcode: o.postcode, city: o.city, email: o.email, country: o.country },
   };
 }
 
