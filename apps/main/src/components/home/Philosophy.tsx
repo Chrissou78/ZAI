@@ -82,10 +82,15 @@ export default function Philosophy() {
           <div className="philo__top">
             <div className="philo__head">
               <h2 className="display philo__title">
-                Reduction to the essential,<br />in pursuit of natural balance.
+                Reduction to the essential,<br /><span className="philo__title-l2">in pursuit of natural balance.</span>
               </h2>
               <p className="philo__lede">
-                At zai, our goal is reduction to the essential in the quest for natural balance. We consistently go our own way in design, materials, and construction. We design skis for you to find your own line on the mountain.
+                We consistently go our own way in design, materials, and construction. We design skis for you to find your own line on the mountain.
+              </p>
+              <p className="mono philo__facts">
+                Founded in Disentis 2003<br />
+                First stone ski in the world 2007<br />
+                Official ski of the FIS Alpine World Championships 2011
               </p>
             </div>
             <Magnetic><Link className="btn philo__more" href="/about">more about zai →</Link></Magnetic>

@@ -4,6 +4,10 @@ import Link from 'next/link'
 import BackToTop from '@/components/site/BackToTop'
 import Magnetic from '@/components/site/Magnetic'
 import Reveal from '@/components/site/Reveal'
+import Social from '@/components/site/Social'
+import { getEvents } from '@/lib/catalog'
+import type { ZaiEvent } from '@/lib/content'
+import { nextEvent } from '@/lib/nextEvent'
 import '@/styles/pages/about.css'
 
 export const metadata: Metadata = { title: 'About — zai' }
@@ -107,7 +111,7 @@ function AboutSections() {
   )
 }
 
-function Visit() {
+function Visit({ event }: { event: ZaiEvent | null }) {
   return (
     <section className="section section--dark exp">
       <img loading="lazy" decoding="async" src="/assets/exp-carve.jpg" alt="" aria-hidden="true" className="exp__bg" />
@@ -121,9 +125,18 @@ function Visit() {
         <div className="exp__right reveal">
           <div className="exp__mini">
             <div className="exp__mini-info">
-              <div className="mono exp__mini-k">Next event · 07.–10.12.2026</div>
-              <div className="display exp__mini-t">zai Ski Experience Days</div>
-              <div className="editorial exp__mini-s">Hotel Chasa Montana, Samnaun</div>
+              {event ? (
+                <>
+                  <div className="mono exp__mini-k">Next event · {event.short}</div>
+                  <div className="display exp__mini-t">{event.title}</div>
+                  {event.place && <div className="editorial exp__mini-s">{event.place}</div>}
+                </>
+              ) : (
+                <>
+                  <div className="mono exp__mini-k">Next event</div>
+                  <div className="display exp__mini-t">New dates follow soon.</div>
+                </>
+              )}
             </div>
             <Magnetic><Link className="btn btn--solid exp__mini-cta" href="/events">See events →</Link></Magnetic>
           </div>
@@ -133,45 +146,14 @@ function Visit() {
   )
 }
 
-const SHOTS = [
-  { src: '/assets/journal-wool-group.jpg', alt: 'Skiers resting on rocks with zai skis', span: 'tall' },
-  { src: '/assets/philo-innovation.jpg', alt: 'Slate elements laid out on a workbench' },
-  { src: '/assets/quiz-corvatsch.jpg', alt: 'Ski tourers on the Corvatsch ridge' },
-  { src: '/assets/ski-stone-slate-binding.jpg', alt: 'Stone Slate binding detail', span: 'tall' },
-  { src: '/assets/journal-marble-2.jpg', alt: 'Marble ski surface' },
-  { src: '/assets/event-corvatsch-carve.jpg', alt: 'A skier carving through deep snow' },
-]
-
-function Social() {
-  return (
-    <section className="section social">
-      <div className="container">
-        <div className="social__head reveal">
-          <div>
-            <span className="mono social__eyebrow">Instagram · @zai_ski</span>
-            <h2 className="display social__title">Follow us on Instagram</h2>
-          </div>
-          <Magnetic><a className="btn btn--solid social__cta" href="https://www.instagram.com/zai_ski/" target="_blank" rel="noreferrer">Follow zai →</a></Magnetic>
-        </div>
-        <div className="social__grid">
-          {SHOTS.map((s, i) => (
-            <a key={i} className={'social__cell reveal' + (s.span === 'tall' ? ' social__cell--tall' : '')} style={{ transitionDelay: `${i * 50}ms` }} href="https://www.instagram.com/zai_ski/" target="_blank" rel="noreferrer">
-              <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { upcoming } = await getEvents()
   return (
     <div className="about">
       <Reveal />
       <AboutHero />
       <AboutSections />
-      <Visit />
+      <Visit event={nextEvent(upcoming)} />
       <Social />
       <BackToTop />
     </div>
