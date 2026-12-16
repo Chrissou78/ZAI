@@ -242,7 +242,7 @@
       }
     },
     "admins": {
-      "subtitle": "Kdo může tento admin používat. Všichni se přihlašují svým účtem zai. Administrátory může přidávat a odebírat jen vlastník.",
+      "subtitle": "Kdo může tento admin používat. Všichni se přihlašují svým účtem zai. Každý administrátor může přidat dalšího, odebírat může jen vlastník.",
       "add": "Přidat administrátora",
       "name": "Jméno",
       "email": "E-mail",
@@ -273,7 +273,7 @@
       "pendingRemoveBody": "{{email}} se už při přihlášení administrátorem nestane.",
       "pendingRemoved": "E-mail odebrán.",
       "errors": {
-        "ownerOnly": "Administrátory může přidávat a odebírat jen vlastník.",
+        "ownerOnly": "Administrátory může odebírat jen vlastník.",
         "fixed": "Tento administrátor je nastaven na serveru a zde ho nelze odebrat.",
         "owner": "Vlastníka nelze odebrat.",
         "notMember": "Tato osoba není členem zai. Načtěte seznam znovu a vyberte znovu.",

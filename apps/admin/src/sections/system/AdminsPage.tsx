@@ -26,7 +26,7 @@ import '../club/store.css'
 
 /*
  * Who may use this admin. Everyone listed signs in with their zai (WalletTwo) account;
- * the owner adds an admin by picking a zai member and can take the role away again.
+ * any admin adds another by picking a zai member, and only the owner takes the role away.
  */
 export default function AdminsPage() {
   const { t, i18n } = useTranslation()
@@ -58,7 +58,7 @@ export default function AdminsPage() {
   }, [load])
 
   const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(i18n.language, { dateStyle: 'medium' }) : '—')
-  const canManage = data?.canManage === true
+  const canRemove = data?.canRemove === true
 
   /** Never rejects: the confirm dialog closes and a failure is shown as a toast. */
   const confirmRemove = async () => {
@@ -101,7 +101,7 @@ export default function AdminsPage() {
         title={t('admin.nav.admins')}
         subtitle={t('admin.admins.subtitle')}
         actions={
-          canManage && (
+          data && (
             <button type="button" className="btn btn--primary" onClick={() => setAdding(true)}>
               {t('admin.admins.add')}
             </button>
@@ -150,7 +150,7 @@ export default function AdminsPage() {
                 render: (a) => {
                   if (a.role === 'owner') return null
                   if (a.fixed) return fixedNote
-                  if (!canManage) return null
+                  if (!canRemove) return null
                   return (
                     <button type="button" className="btn btn--sm" onClick={() => setRemoving(a)} aria-label={t('admin.admins.removeNamed', { name: a.name })}>
                       {t('admin.admins.remove')}
@@ -179,7 +179,7 @@ export default function AdminsPage() {
                     nowrap: true,
                     render: (p) => {
                       if (p.fixed) return fixedNote
-                      if (!canManage) return null
+                      if (!canRemove) return null
                       return (
                         <button type="button" className="btn btn--sm" onClick={() => setDropping(p)} aria-label={t('admin.admins.removeNamed', { name: p.email })}>
                           {t('admin.admins.remove')}

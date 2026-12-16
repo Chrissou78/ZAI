@@ -104,28 +104,41 @@ describe.skipIf(!url)('admins routes', () => {
   it('lists the owner first, then admins, with names from the profile or WalletTwo', async () => {
     const r = await call('GET', '/api/admins', { as: OWNER });
     expect(r.status).toBe(200);
-    expect(r.body.data.canManage).toBe(true);
+    expect(r.body.data.canRemove).toBe(true);
     expect(mine(r.body.data.admins)).toMatchObject([
       { userId: OWNER, role: 'owner', name: 'Olga Owner', email: 'olga@test-adm.example', you: true, fixed: false },
       { userId: ADMIN, role: 'admin', name: 'Adam Admin', email: 'adam@test-adm.example', you: false, fixed: false },
     ]);
   });
 
-  it('lets an admin see the list but not change it', async () => {
+  it('lets an admin see the list and add admins, but not remove anyone', async () => {
     const list = await call('GET', '/api/admins', { as: ADMIN });
     expect(list.status).toBe(200);
-    expect(list.body.data.canManage).toBe(false);
+    expect(list.body.data.canRemove).toBe(false);
     for (const r of [
-      await call('GET', '/api/admins/candidates', { as: ADMIN }),
-      await call('POST', '/api/admins', { as: ADMIN, body: { userId: NEWBIE } }),
       await call('DELETE', `/api/admins/${OWNER}`, { as: ADMIN }),
       await call('DELETE', `/api/admins/pending/${encodeURIComponent('x@test-adm.example')}`, { as: ADMIN }),
     ]) {
       expect(r.status).toBe(403);
       expect(r.body).toEqual({ success: false, error: 'owner_only' });
     }
-    expect(await roleOf(NEWBIE)).toBe(null);
     expect(await roleOf(OWNER)).toBe('owner');
+    const offered = await call('GET', '/api/admins/candidates', { as: ADMIN });
+    expect(offered.status).toBe(200);
+    expect(offered.body.data.map((c) => c.userId)).toEqual([MEMBER, NEWBIE]);
+    expect((await call('POST', '/api/admins', { as: ADMIN, body: { userId: NEWBIE } })).status).toBe(201);
+    expect(await roleOf(NEWBIE)).toBe('admin');
+  });
+
+  it('lets a plain member neither see who could be added nor add anyone', async () => {
+    for (const r of [
+      await call('GET', '/api/admins/candidates', { as: MEMBER }),
+      await call('POST', '/api/admins', { as: MEMBER, body: { userId: MEMBER } }),
+    ]) {
+      expect(r.status).toBe(403);
+      expect(r.body.error).toBe('forbidden');
+    }
+    expect(await roleOf(MEMBER)).toBe(null);
   });
 
   it('offers every WalletTwo member who is not yet an admin, across pages', async () => {

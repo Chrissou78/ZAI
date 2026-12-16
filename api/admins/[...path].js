@@ -6,8 +6,8 @@ import { companyMembers } from '../_lib/companyMembers.js';
 // that changes them, so nobody has to edit the database by hand.
 //
 //   GET    /api/admins                   admins and owner: the list
-//   GET    /api/admins/candidates        owner: members who could be made admin
-//   POST   /api/admins  { userId }       owner: make a WalletTwo member an admin
+//   GET    /api/admins/candidates        admins and owner: members who could be made admin
+//   POST   /api/admins  { userId }       admins and owner: make a WalletTwo member an admin
 //   DELETE /api/admins/:userId           owner: take the admin role away
 //   DELETE /api/admins/pending/:email    owner: drop an e-mail waiting on the allowlist
 //
@@ -112,7 +112,7 @@ export default async function handler(req, res) {
     // GET /api/admins
     if (method === 'GET' && segments.length === 0) {
       const { admins, pending } = await listAdmins(decoded.userId);
-      return res.json({ success: true, data: { canManage: isOwner, admins, pending } });
+      return res.json({ success: true, data: { canRemove: isOwner, admins, pending } });
     }
 
     const known =
@@ -121,7 +121,7 @@ export default async function handler(req, res) {
       (method === 'DELETE' && segments.length === 1) ||
       (method === 'DELETE' && segments.length === 2 && segments[0] === 'pending');
     if (!known) return fail(res, 404, 'not_found');
-    if (!isOwner) return fail(res, 403, 'owner_only');
+    if (method === 'DELETE' && !isOwner) return fail(res, 403, 'owner_only');
 
     // GET /api/admins/candidates
     if (method === 'GET') {

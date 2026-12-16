@@ -26,8 +26,8 @@ beforeEach(() => {
 })
 
 describe('adminsApi', () => {
-  it('reads the admins, the waiting e-mails and whether the caller may change them', async () => {
-    const data = { canManage: true, admins: [{ userId: 'a' }], pending: [{ email: 'x@y.z' }] }
+  it('reads the admins, the waiting e-mails and whether the caller may remove them', async () => {
+    const data = { canRemove: true, admins: [{ userId: 'a' }], pending: [{ email: 'x@y.z' }] }
     mocked.get.mockResolvedValue({ data: { success: true, data } })
     expect(await fetchAdmins()).toEqual(data)
     expect(mocked.get).toHaveBeenCalledWith('/admins')
@@ -35,7 +35,7 @@ describe('adminsApi', () => {
 
   it('fills in empty lists when the answer leaves them out', async () => {
     mocked.get.mockResolvedValue({ data: { success: true, data: {} } })
-    expect(await fetchAdmins()).toEqual({ canManage: false, admins: [], pending: [] })
+    expect(await fetchAdmins()).toEqual({ canRemove: false, admins: [], pending: [] })
   })
 
   it('rejects an unsuccessful answer with its code', async () => {

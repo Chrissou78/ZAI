@@ -242,7 +242,7 @@
       }
     },
     "admins": {
-      "subtitle": "Wer diesen Admin nutzen kann. Alle hier melden sich mit ihrem zai-Konto an. Nur der Inhaber kann Admins hinzufügen oder entfernen.",
+      "subtitle": "Wer diesen Admin nutzen kann. Alle hier melden sich mit ihrem zai-Konto an. Jeder Admin kann weitere hinzufügen, entfernen kann nur der Inhaber.",
       "add": "Admin hinzufügen",
       "name": "Name",
       "email": "E-Mail",
@@ -273,7 +273,7 @@
       "pendingRemoveBody": "{{email}} wird bei der Anmeldung nicht mehr zum Admin.",
       "pendingRemoved": "E-Mail entfernt.",
       "errors": {
-        "ownerOnly": "Nur der Inhaber kann Admins hinzufügen oder entfernen.",
+        "ownerOnly": "Nur der Inhaber kann Admins entfernen.",
         "fixed": "Dieser Admin ist in den Servereinstellungen festgelegt und kann hier nicht entfernt werden.",
         "owner": "Der Inhaber kann nicht entfernt werden.",
         "notMember": "Diese Person ist kein zai-Mitglied. Lade die Liste neu und wähle erneut.",

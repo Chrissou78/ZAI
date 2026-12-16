@@ -23,8 +23,8 @@ export interface PendingRow {
 }
 
 export interface AdminsData {
-  /** True for the owner: only they add or remove admins. */
-  canManage: boolean
+  /** True for the owner: every admin can add admins, only the owner removes them. */
+  canRemove: boolean
   admins: AdminRow[]
   pending: PendingRow[]
 }
@@ -43,7 +43,7 @@ function unwrap<T>(res: { data?: any }): T {
 export async function fetchAdmins(): Promise<AdminsData> {
   const d = unwrap<Partial<AdminsData> | undefined>(await api.get('/admins')) || {}
   return {
-    canManage: d.canManage === true,
+    canRemove: d.canRemove === true,
     admins: Array.isArray(d.admins) ? d.admins : [],
     pending: Array.isArray(d.pending) ? d.pending : [],
   }

@@ -242,7 +242,7 @@
       }
     },
     "admins": {
-      "subtitle": "Qui peut utiliser cet admin. Chacun se connecte avec son compte zai. Seul le propriétaire peut ajouter ou retirer des administrateurs.",
+      "subtitle": "Qui peut utiliser cet admin. Chacun se connecte avec son compte zai. Tout administrateur peut en ajouter un autre ; seul le propriétaire peut en retirer.",
       "add": "Ajouter un administrateur",
       "name": "Nom",
       "email": "E-mail",
@@ -273,7 +273,7 @@
       "pendingRemoveBody": "{{email}} ne deviendra plus administrateur à la connexion.",
       "pendingRemoved": "E-mail retiré.",
       "errors": {
-        "ownerOnly": "Seul le propriétaire peut ajouter ou retirer des administrateurs.",
+        "ownerOnly": "Seul le propriétaire peut retirer des administrateurs.",
         "fixed": "Cet administrateur est défini dans les réglages du serveur et ne peut pas être retiré ici.",
         "owner": "Le propriétaire ne peut pas être retiré.",
         "notMember": "Cette personne n'est pas membre zai. Rechargez la liste et choisissez à nouveau.",
