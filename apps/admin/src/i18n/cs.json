@@ -44,7 +44,8 @@
       "points": "Body",
       "promos": "Promo akce",
       "stories": "Příběhy",
-      "checks": "Kontroly"
+      "checks": "Kontroly",
+      "admins": "Administrátoři"
     },
     "header": {
       "label": "administrace",
@@ -238,6 +239,46 @@
         "still-minting": "Stále se mintuje: {{count}}",
         "skipped": "Přeskočeno: {{count}}",
         "error": "Selhalo: {{count}}"
+      }
+    },
+    "admins": {
+      "subtitle": "Kdo může tento admin používat. Všichni se přihlašují svým účtem zai. Administrátory může přidávat a odebírat jen vlastník.",
+      "add": "Přidat administrátora",
+      "name": "Jméno",
+      "email": "E-mail",
+      "role": "Role",
+      "since": "Od",
+      "actions": "Akce",
+      "roleOwner": "Vlastník",
+      "roleAdmin": "Administrátor",
+      "you": "vy",
+      "remove": "Odebrat",
+      "removeNamed": "Odebrat: {{name}}",
+      "fixed": "Nastaveno na serveru",
+      "fixedHint": "Tento e-mail je uveden v nastavení serveru ZAI_ADMIN_EMAILS, proto ho zde nelze odebrat.",
+      "loadFailed": "Administrátory se nepodařilo načíst.",
+      "addTitle": "Přidat administrátora",
+      "addIntro": "Vyberte člena zai. Tento admin může používat ihned, přihlásí se svým účtem zai.",
+      "search": "Hledat podle jména nebo e-mailu",
+      "members": "Členové",
+      "noMatch": "Tomuto hledání neodpovídají žádní členové.",
+      "addConfirm": "Jmenovat administrátorem",
+      "added": "{{name}} je nyní administrátor.",
+      "removeTitle": "Odebrat tohoto administrátora?",
+      "removeBody": "{{name}} ihned ztratí přístup do tohoto adminu. Členský účet zůstane beze změny.",
+      "removed": "{{name}} už není administrátor.",
+      "pendingTitle": "Čeká na první přihlášení",
+      "pendingHint": "Tyto e-maily jsou na seznamu administrátorů. Každý se stane administrátorem při prvním přihlášení svého majitele.",
+      "pendingRemoveTitle": "Odebrat tento e-mail?",
+      "pendingRemoveBody": "{{email}} se už při přihlášení administrátorem nestane.",
+      "pendingRemoved": "E-mail odebrán.",
+      "errors": {
+        "ownerOnly": "Administrátory může přidávat a odebírat jen vlastník.",
+        "fixed": "Tento administrátor je nastaven na serveru a zde ho nelze odebrat.",
+        "owner": "Vlastníka nelze odebrat.",
+        "notMember": "Tato osoba není členem zai. Načtěte seznam znovu a vyberte znovu.",
+        "membersUnavailable": "Seznam členů z WalletTwo se nepodařilo načíst. Zkuste to za chvíli znovu.",
+        "failed": "Nepodařilo se. Zkuste to znovu."
       }
     }
   },

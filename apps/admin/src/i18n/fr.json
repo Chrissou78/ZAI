@@ -44,7 +44,8 @@
       "points": "Points fidélité",
       "promos": "Promotions",
       "stories": "Récits",
-      "checks": "Vérifications"
+      "checks": "Vérifications",
+      "admins": "Administrateurs"
     },
     "header": {
       "label": "admin",
@@ -238,6 +239,46 @@
         "still-minting": "Toujours en cours de mint : {{count}}",
         "skipped": "Ignorées : {{count}}",
         "error": "Échecs : {{count}}"
+      }
+    },
+    "admins": {
+      "subtitle": "Qui peut utiliser cet admin. Chacun se connecte avec son compte zai. Seul le propriétaire peut ajouter ou retirer des administrateurs.",
+      "add": "Ajouter un administrateur",
+      "name": "Nom",
+      "email": "E-mail",
+      "role": "Rôle",
+      "since": "Depuis",
+      "actions": "Actions",
+      "roleOwner": "Propriétaire",
+      "roleAdmin": "Administrateur",
+      "you": "vous",
+      "remove": "Retirer",
+      "removeNamed": "Retirer {{name}}",
+      "fixed": "Défini dans les réglages du serveur",
+      "fixedHint": "Cet e-mail figure dans le réglage serveur ZAI_ADMIN_EMAILS et ne peut pas être retiré ici.",
+      "loadFailed": "Impossible de charger les administrateurs.",
+      "addTitle": "Ajouter un administrateur",
+      "addIntro": "Choisissez un membre zai. Il peut utiliser cet admin tout de suite, en se connectant avec son compte zai.",
+      "search": "Rechercher par nom ou e-mail",
+      "members": "Membres",
+      "noMatch": "Aucun membre ne correspond à cette recherche.",
+      "addConfirm": "Nommer administrateur",
+      "added": "{{name}} est maintenant administrateur.",
+      "removeTitle": "Retirer cet administrateur ?",
+      "removeBody": "{{name}} perd tout de suite l'accès à cet admin. Son compte de membre reste inchangé.",
+      "removed": "{{name}} n'est plus administrateur.",
+      "pendingTitle": "En attente de la première connexion",
+      "pendingHint": "Ces e-mails sont sur la liste des administrateurs. Chacun devient administrateur à la première connexion de son titulaire.",
+      "pendingRemoveTitle": "Retirer cet e-mail ?",
+      "pendingRemoveBody": "{{email}} ne deviendra plus administrateur à la connexion.",
+      "pendingRemoved": "E-mail retiré.",
+      "errors": {
+        "ownerOnly": "Seul le propriétaire peut ajouter ou retirer des administrateurs.",
+        "fixed": "Cet administrateur est défini dans les réglages du serveur et ne peut pas être retiré ici.",
+        "owner": "Le propriétaire ne peut pas être retiré.",
+        "notMember": "Cette personne n'est pas membre zai. Rechargez la liste et choisissez à nouveau.",
+        "membersUnavailable": "Impossible de lire la liste des membres chez WalletTwo. Réessayez dans un instant.",
+        "failed": "Cela n'a pas fonctionné. Réessayez."
       }
     }
   },

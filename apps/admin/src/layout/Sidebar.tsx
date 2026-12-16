@@ -11,6 +11,7 @@ import {
   PercentIcon,
   PulseIcon,
   ReceiptIcon,
+  ShieldIcon,
   StarIcon,
   StoryIcon,
   TagIcon,
@@ -41,7 +42,13 @@ export const NAV: Group[] = [
     ],
   },
   { label: 'admin.nav.content', items: [{ to: '/content/stories', label: 'admin.nav.stories', icon: StoryIcon }] },
-  { label: 'admin.nav.system', items: [{ to: '/system/checks', label: 'admin.nav.checks', icon: PulseIcon }] },
+  {
+    label: 'admin.nav.system',
+    items: [
+      { to: '/system/checks', label: 'admin.nav.checks', icon: PulseIcon },
+      { to: '/system/admins', label: 'admin.nav.admins', icon: ShieldIcon },
+    ],
+  },
 ]
 
 export function Sidebar({ id, badges, onNavigate }: { id: string; badges: Badges; onNavigate?: () => void }) {

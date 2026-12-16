@@ -8,6 +8,7 @@
     "api/shop/[...path].js": { "maxDuration": 60 }
   },
   "routes": [
+    { "src": "/api/admins(?:/(.*)|$)", "dest": "/api/admins/[...path]" },
     { "src": "/api/auth/(.*)", "dest": "/api/auth/[...path]" },
     { "src": "/api/community/(.*)", "dest": "/api/community/[...path]" },
     { "src": "/api/events(?:/(.*)|$)", "dest": "/api/events/[...path]" },

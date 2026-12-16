@@ -44,7 +44,8 @@
       "points": "Points",
       "promos": "Promos",
       "stories": "Stories",
-      "checks": "Checks"
+      "checks": "Checks",
+      "admins": "Admins"
     },
     "header": {
       "label": "admin",
@@ -238,6 +239,46 @@
         "still-minting": "Still minting: {{count}}",
         "skipped": "Skipped: {{count}}",
         "error": "Failed: {{count}}"
+      }
+    },
+    "admins": {
+      "subtitle": "Who can use this admin. Everyone here signs in with their zai account. Only the owner can add or remove admins.",
+      "add": "Add admin",
+      "name": "Name",
+      "email": "E-mail",
+      "role": "Role",
+      "since": "Since",
+      "actions": "Actions",
+      "roleOwner": "Owner",
+      "roleAdmin": "Admin",
+      "you": "you",
+      "remove": "Remove",
+      "removeNamed": "Remove {{name}}",
+      "fixed": "Set in the server settings",
+      "fixedHint": "This e-mail is named in the server setting ZAI_ADMIN_EMAILS, so it cannot be removed here.",
+      "loadFailed": "Could not load the admins.",
+      "addTitle": "Add an admin",
+      "addIntro": "Pick a zai member. They can use this admin straight away, signing in with their zai account.",
+      "search": "Search by name or e-mail",
+      "members": "Members",
+      "noMatch": "No member matches this search.",
+      "addConfirm": "Make admin",
+      "added": "{{name}} is now an admin.",
+      "removeTitle": "Remove this admin?",
+      "removeBody": "{{name}} loses access to this admin straight away. Their member account stays as it is.",
+      "removed": "{{name}} is no longer an admin.",
+      "pendingTitle": "Waiting for first sign-in",
+      "pendingHint": "These e-mails are on the admin list. Each one becomes an admin the first time its owner signs in.",
+      "pendingRemoveTitle": "Remove this e-mail?",
+      "pendingRemoveBody": "{{email}} will no longer become an admin at sign-in.",
+      "pendingRemoved": "E-mail removed.",
+      "errors": {
+        "ownerOnly": "Only the owner can add or remove admins.",
+        "fixed": "This admin is set in the server settings and cannot be removed here.",
+        "owner": "The owner cannot be removed.",
+        "notMember": "This person is not a zai member. Reload the list and pick again.",
+        "membersUnavailable": "Could not read the member list from WalletTwo. Try again in a moment.",
+        "failed": "That did not work. Try again."
       }
     }
   },

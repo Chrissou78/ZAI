@@ -44,7 +44,8 @@
       "points": "Punkte",
       "promos": "Aktionen",
       "stories": "Beiträge",
-      "checks": "Prüfungen"
+      "checks": "Prüfungen",
+      "admins": "Administratoren"
     },
     "header": {
       "label": "admin",
@@ -238,6 +239,46 @@
         "still-minting": "Noch im Mint-Vorgang: {{count}}",
         "skipped": "Übersprungen: {{count}}",
         "error": "Fehlgeschlagen: {{count}}"
+      }
+    },
+    "admins": {
+      "subtitle": "Wer diesen Admin nutzen kann. Alle hier melden sich mit ihrem zai-Konto an. Nur der Inhaber kann Admins hinzufügen oder entfernen.",
+      "add": "Admin hinzufügen",
+      "name": "Name",
+      "email": "E-Mail",
+      "role": "Rolle",
+      "since": "Seit",
+      "actions": "Aktionen",
+      "roleOwner": "Inhaber",
+      "roleAdmin": "Admin",
+      "you": "du",
+      "remove": "Entfernen",
+      "removeNamed": "{{name}} entfernen",
+      "fixed": "In den Servereinstellungen festgelegt",
+      "fixedHint": "Diese E-Mail steht in der Servereinstellung ZAI_ADMIN_EMAILS und kann hier nicht entfernt werden.",
+      "loadFailed": "Die Admins konnten nicht geladen werden.",
+      "addTitle": "Admin hinzufügen",
+      "addIntro": "Wähle ein zai-Mitglied. Es kann diesen Admin sofort nutzen und meldet sich mit seinem zai-Konto an.",
+      "search": "Nach Name oder E-Mail suchen",
+      "members": "Mitglieder",
+      "noMatch": "Keine Mitglieder für diese Suche.",
+      "addConfirm": "Zum Admin machen",
+      "added": "{{name}} ist jetzt Admin.",
+      "removeTitle": "Diesen Admin entfernen?",
+      "removeBody": "{{name}} verliert sofort den Zugang zu diesem Admin. Das Mitgliedskonto bleibt unverändert.",
+      "removed": "{{name}} ist kein Admin mehr.",
+      "pendingTitle": "Warten auf die erste Anmeldung",
+      "pendingHint": "Diese E-Mails stehen auf der Admin-Liste. Jede wird bei der ersten Anmeldung ihres Besitzers zum Admin.",
+      "pendingRemoveTitle": "Diese E-Mail entfernen?",
+      "pendingRemoveBody": "{{email}} wird bei der Anmeldung nicht mehr zum Admin.",
+      "pendingRemoved": "E-Mail entfernt.",
+      "errors": {
+        "ownerOnly": "Nur der Inhaber kann Admins hinzufügen oder entfernen.",
+        "fixed": "Dieser Admin ist in den Servereinstellungen festgelegt und kann hier nicht entfernt werden.",
+        "owner": "Der Inhaber kann nicht entfernt werden.",
+        "notMember": "Diese Person ist kein zai-Mitglied. Lade die Liste neu und wähle erneut.",
+        "membersUnavailable": "Die Mitgliederliste von WalletTwo konnte nicht gelesen werden. Bitte gleich noch einmal versuchen.",
+        "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
       }
     }
   },

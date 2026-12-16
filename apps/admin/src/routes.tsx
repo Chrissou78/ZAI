@@ -6,6 +6,7 @@ import CollectiblesPage from './sections/club/CollectiblesPage'
 import DealsPage from './sections/club/DealsPage'
 import PointsPage from './sections/club/PointsPage'
 import PromosPage from './sections/club/PromosPage'
+import AdminsPage from './sections/system/AdminsPage'
 import ChecksPage from './sections/system/ChecksPage'
 import StoriesPage from './sections/content/StoriesPage'
 import EventsPage from './sections/main/EventsPage'
@@ -35,6 +36,7 @@ export function AppRoutes() {
       <Route path="/content/stories" element={<StoriesPage />} />
 
       <Route path="/system/checks" element={<ChecksPage />} />
+      <Route path="/system/admins" element={<AdminsPage />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

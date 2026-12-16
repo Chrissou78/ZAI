@@ -169,6 +169,8 @@ app.all('/api/users/*', vercelToExpress(() => import('./api/users/[...path].js')
 app.all('/api/store/*', vercelToExpress(() => import('./api/store/[...path].js')));
 app.all('/api/shop/*', vercelToExpress(() => import('./api/shop/[...path].js')));
 app.all('/api/wallettwo/*', vercelToExpress(() => import('./api/wallettwo/[...path].js')));
+app.all('/api/admins/*', vercelToExpress(() => import('./api/admins/[...path].js')));
+app.all('/api/admins', vercelToExpress(() => import('./api/admins/[...path].js')));
 
 // Health check. Defined inline here rather than delegating to api/health.js,
 // so it needs the CORS helper applied explicitly like every other route.
