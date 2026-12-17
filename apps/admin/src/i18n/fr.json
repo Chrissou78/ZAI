@@ -280,6 +280,16 @@
         "membersUnavailable": "Impossible de lire la liste des membres chez WalletTwo. Réessayez dans un instant.",
         "failed": "Cela n'a pas fonctionné. Réessayez."
       }
+    },
+    "dateTime": {
+      "pick": "Choisir une date et une heure",
+      "clear": "Effacer",
+      "today": "Aujourd'hui",
+      "done": "Terminé",
+      "prevMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "hour": "Heure",
+      "minute": "Minute"
     }
   },
   "adminStore": {

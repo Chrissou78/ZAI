@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DateTimeField } from '../../ui/DateTimeField'
 import { Dialog } from '../../ui/Dialog'
 import { Field } from '../../ui/Field'
 import { applyProduct, buildDealPayload, clampPercent, imageProblem, inferCategory, toNumericString } from './dealUtil'
@@ -376,7 +377,7 @@ export default function DealEditor({
         </div>
 
         <Field label={t('adminStore.dealForm.endsAt')}>
-          <input type="datetime-local" value={toLocalInput(editing.ends_at)} onChange={(e) => set('ends_at', e.target.value ? new Date(e.target.value).toISOString() : null)} />
+          <DateTimeField value={toLocalInput(editing.ends_at)} onChange={(v) => set('ends_at', v ? new Date(v).toISOString() : null)} />
         </Field>
         <label className="s-check">
           <input type="checkbox" checked={editing.featured === true} onChange={(e) => set('featured', e.target.checked)} />

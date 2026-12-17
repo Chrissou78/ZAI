@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DateTimeField } from '../../ui/DateTimeField'
 import { Dialog } from '../../ui/Dialog'
 import { EmptyState } from '../../ui/EmptyState'
 import { Field } from '../../ui/Field'
@@ -247,7 +248,7 @@ export default function EventsPage() {
             </Field>
             <div className="m-grid2">
               <Field label={t('adminStore.mainSite.events.fields.date')}>
-                <input type="datetime-local" value={draft.date} onChange={(e) => set({ date: e.target.value })} />
+                <DateTimeField value={draft.date} onChange={(v) => set({ date: v })} />
               </Field>
               <Field label={t('adminStore.mainSite.events.fields.location')}>
                 <input value={draft.location} maxLength={300} onChange={(e) => set({ location: e.target.value })} />

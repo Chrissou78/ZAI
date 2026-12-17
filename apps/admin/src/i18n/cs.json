@@ -280,6 +280,16 @@
         "membersUnavailable": "Seznam členů z WalletTwo se nepodařilo načíst. Zkuste to za chvíli znovu.",
         "failed": "Nepodařilo se. Zkuste to znovu."
       }
+    },
+    "dateTime": {
+      "pick": "Vyberte datum a čas",
+      "clear": "Vymazat",
+      "today": "Dnes",
+      "done": "Hotovo",
+      "prevMonth": "Předchozí měsíc",
+      "nextMonth": "Další měsíc",
+      "hour": "Hodina",
+      "minute": "Minuta"
     }
   },
   "adminStore": {

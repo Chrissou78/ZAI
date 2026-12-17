@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { apiError, errorText } from '../../lib/errors'
 import { mainAsset } from '../../lib/mainAsset'
+import { DateTimeField } from '../../ui/DateTimeField'
 import { Dialog } from '../../ui/Dialog'
 import { Field } from '../../ui/Field'
 import { imageProblem } from '../club/dealUtil'
@@ -221,11 +222,7 @@ export default function StoryEditor({
             <input value={d.duration} onChange={(e) => set('duration', e.target.value)} placeholder="4:32" />
           </Field>
           <Field label={t('adminStore.mediaForm.publishedAt')} hint={t('adminStore.stories.scheduleHint')}>
-            <input
-              type="datetime-local"
-              value={toLocalInput(d.published_at)}
-              onChange={(e) => set('published_at', e.target.value ? new Date(e.target.value).toISOString() : null)}
-            />
+            <DateTimeField value={toLocalInput(d.published_at)} onChange={(v) => set('published_at', v ? new Date(v).toISOString() : null)} />
           </Field>
         </div>
 
