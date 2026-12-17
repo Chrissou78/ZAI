@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { attendeeCount, attendeesCsv, csvFileName, eventPlacement, parseChf, placementToFlags, priceFields } from '../src/sections/main/eventUtil'
+import { attendeeCount, attendeesCsv, csvFileName, eventPlacement, eventWhen, parseChf, placementToFlags, priceFields } from '../src/sections/main/eventUtil'
 
 describe('event placement', () => {
   it('maps the two flags to one choice and back', () => {
@@ -27,6 +27,22 @@ describe('Free and Paid', () => {
     expect(parseChf(' 12 ')).toBe(12)
     expect(parseChf('12.345')).toBeNull()
     expect(parseChf('200000')).toBeNull()
+  })
+})
+
+describe('when an event takes place', () => {
+  it('shows full days (00:00 to 23:59, Swiss time) as dates only', () => {
+    expect(eventWhen('2026-12-25T23:00:00.000Z', '2026-12-31T22:59:00.000Z', 'en-GB')).toBe('26 Dec 2026 – 31 Dec 2026')
+    expect(eventWhen('2027-02-16T23:00:00.000Z', null, 'en-GB')).toBe('17 Feb 2027')
+    expect(eventWhen('2027-02-16T23:00:00.000Z', '2027-02-17T22:59:00.000Z', 'en-GB')).toBe('17 Feb 2027')
+  })
+  it('follows summer time', () => {
+    expect(eventWhen('2027-06-30T22:00:00.000Z', '2027-07-01T21:59:00.000Z', 'en-GB')).toBe('1 Jul 2027')
+  })
+  it('keeps the times of an event with real times', () => {
+    expect(eventWhen('2026-12-07T17:30:00.000Z', '2026-12-10T14:00:00.000Z', 'en-GB')).toMatch(/\d{1,2}:\d{2}.*–.*\d{1,2}:\d{2}/)
+    // Starts at midnight but ends mid-afternoon: not full days.
+    expect(eventWhen('2026-12-25T23:00:00.000Z', '2026-12-26T15:00:00.000Z', 'en-GB')).toMatch(/\d{1,2}:\d{2}/)
   })
 })
 

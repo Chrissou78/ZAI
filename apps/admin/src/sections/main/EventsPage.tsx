@@ -10,7 +10,7 @@ import { useToast } from '../../ui/Toast'
 import { EventAttendees } from './EventAttendees'
 import { EventEditor } from './EventEditor'
 import { eventsError, fetchEvents, importFromEngage, type AdminEvent } from './eventsApi'
-import { attendeeCount, eventPlacement, type EventPlacement } from './eventUtil'
+import { attendeeCount, eventPlacement, eventWhen, type EventPlacement } from './eventUtil'
 import './main.css'
 
 type Filter = 'upcoming' | 'past' | 'all'
@@ -45,9 +45,8 @@ export default function EventsPage() {
     load()
   }, [load])
 
-  const day = (iso: string) => new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
   const chf = (n: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'CHF', maximumFractionDigits: 2 }).format(n)
-  const when = (e: AdminEvent) => (e.end_date ? `${day(e.date)} – ${day(e.end_date)}` : day(e.date))
+  const when = (e: AdminEvent) => eventWhen(e.date, e.end_date, i18n.language)
 
   const runImport = async () => {
     try {

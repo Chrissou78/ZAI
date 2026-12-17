@@ -43,6 +43,33 @@ export function priceFields(
   return { ok: true, value: { price_chf: p, discount_price_chf: d } }
 }
 
+const SWISS = 'Europe/Zurich'
+
+/** The Swiss wall-clock hour and minute of a moment. */
+function swissClock(iso: string): { h: number; m: number } {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: SWISS, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso))
+  const n = (t: string) => Number(parts.find((p) => p.type === t)?.value)
+  return { h: n('hour'), m: n('minute') }
+}
+
+/**
+ * When an event takes place, for the list. An event that starts at 00:00 and ends at
+ * 23:59 Swiss time (or has no end) is full days: dates only, in Swiss time, so a
+ * viewer abroad sees the same days. Other events keep their times.
+ */
+export function eventWhen(date: string, end: string | null, locale: string): string {
+  const start = swissClock(date)
+  const last = end ? swissClock(end) : null
+  if (start.h === 0 && start.m === 0 && (!last || (last.h === 23 && last.m === 59))) {
+    const day = (iso: string) => new Intl.DateTimeFormat(locale, { timeZone: SWISS, dateStyle: 'medium' }).format(new Date(iso))
+    const first = day(date)
+    const final = end ? day(end) : first
+    return final === first ? first : `${first} – ${final}`
+  }
+  const at = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
+  return end ? `${at(date)} – ${at(end)}` : at(date)
+}
+
 /** "12 / 40" or just "12" when there is no limit. */
 export const attendeeCount = (n: number, max: number) => (max > 0 ? `${n} / ${max}` : String(n))
 
