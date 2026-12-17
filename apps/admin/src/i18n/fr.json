@@ -795,6 +795,15 @@
         "addImage": "Ajouter une image ({{n}} sur 4 en plus)",
         "removeImage": "Retirer",
         "imagesHint": "Jusqu'à 5 images. La première est l'image principale ; la page produit n'affiche que les images ajoutées."
+      },
+      "arrivals": {
+        "label": "Nouveautés (page d’accueil)",
+        "hint": "Automatique : affiché s’il fait partie des produits les plus récents. Toujours : affiché quel que soit son âge. Jamais : pas affiché.",
+        "auto": "Automatique",
+        "always": "Toujours afficher",
+        "never": "Ne jamais afficher",
+        "badgeAlways": "Accueil : toujours",
+        "badgeNever": "Accueil : jamais"
       }
     },
     "mainSite": {

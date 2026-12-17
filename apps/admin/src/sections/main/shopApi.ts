@@ -51,14 +51,21 @@ export interface AdminProduct {
   imageUrl: string;
   /** Extra images after the main one, at most 4. */
   gallery: string[];
+  /** Home page "Latest arrivals": auto (newest fill), always or never. */
+  arrivals: ArrivalsSetting;
+  /** Set by the server; not sent back. */
+  createdAt?: string;
   card: ProductCard;
   totalStock: number;
   lowVariants: number;
   variants: AdminVariant[];
 }
 
+export const ARRIVALS_SETTINGS = ['auto', 'always', 'never'] as const;
+export type ArrivalsSetting = (typeof ARRIVALS_SETTINGS)[number];
+
 /** The body the server validates for create and update. */
-export type ProductInput = Omit<AdminProduct, 'id' | 'totalStock' | 'lowVariants' | 'variants'>;
+export type ProductInput = Omit<AdminProduct, 'id' | 'totalStock' | 'lowVariants' | 'variants' | 'createdAt'>;
 
 export interface VariantInput {
   sku: string;

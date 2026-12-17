@@ -1,3 +1,4 @@
+import type { ArrivalsSetting } from './arrivals'
 /*
  * Shapes the pages use for catalogue products, and the variant choice logic of
  * the product page. Client-safe: no data here — the catalogue comes from the
@@ -55,6 +56,10 @@ export interface Product {
   cardKicker?: string
   cardTerrain?: string
   cardTone?: string
+  /** Home page "Latest arrivals" setting; absent = Automatic. */
+  arrivals?: ArrivalsSetting
+  /** When the product was added (ISO); orders the Automatic arrivals. */
+  addedAt?: string
   /** Source label of the data ("zai collection 2025/26"); empty = no label. */
   source: string
   variants: Variant[]

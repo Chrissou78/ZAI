@@ -8,6 +8,7 @@ import SwipeTrack from '@/components/home/SwipeTrack'
 import BackToTop from '@/components/site/BackToTop'
 import Reveal from '@/components/site/Reveal'
 import Social from '@/components/site/Social'
+import { pickArrivals } from '@/lib/arrivals'
 import { allProducts, getEventsSafe, getStories, type Product } from '@/lib/catalog'
 import type { DropProduct } from '@/lib/drop'
 import type { Story } from '@/lib/content'
@@ -48,33 +49,25 @@ function Collections() {
 }
 
 /*
- * The season's arrivals: catalogue products picked by slug (name and image come from the
- * catalogue; a product that is not live is left out) plus the Moncler collaboration teaser,
- * which is not a catalogue product.
+ * The season's arrivals, chosen per product in the admin (Automatic / Always / Never):
+ * see pickArrivals. The card text is the product's tagline; the well takes the shop card's
+ * tone when it has one, otherwise the next colour in turn.
  */
 type Arrival = { id: string; title: string; desc: string; img: string; href: string; tint: string; product?: DropProduct }
-type ArrivalPick = { slug: string; desc: string; tint: string } | (Arrival & { slug?: undefined })
 
-const ARRIVALS: ArrivalPick[] = [
-  { slug: 'titan', desc: 'The glacier in the ski – developed for agility and lightning-fast response.', tint: 'var(--glacier)' },
-  { slug: 'stone-black-marble', desc: 'The latest member of the zai Stone ski family – a unique, natural character.', tint: 'var(--ink)' },
-  { slug: 'summit', desc: 'Beyond the piste. An allmountain ski for all types of terrain and snow.', tint: 'var(--ochre)' },
-  {
-    id: 'moncler-zai',
-    title: 'The Moncler Zai',
-    desc: "Couture collaboration. Moncler design meets zai's stone-ski craftsmanship.",
-    img: '/assets/ski-moncler-zai.png',
-    href: '/collection',
-    tint: 'var(--rust)',
-  },
-]
+const TONES: Record<string, string> = { glacier: 'var(--glacier)', dark: 'var(--ink)', ochre: 'var(--ochre)', rust: 'var(--rust)' }
+const TINTS = ['var(--glacier)', 'var(--ink)', 'var(--ochre)', 'var(--rust)']
 
 function arrivals(products: Product[]): Arrival[] {
-  return ARRIVALS.flatMap((a) => {
-    if (a.slug === undefined) return [a]
-    const p = products.find((x) => x.slug === a.slug && !x.soon)
-    return p ? [{ id: p.slug, title: p.name, desc: a.desc, img: p.img, href: `/collection/${p.slug}`, tint: a.tint, product: { slug: p.slug, name: p.name, img: p.img, variants: p.variants } }] : []
-  })
+  return pickArrivals(products).map((p, i) => ({
+    id: p.slug,
+    title: p.name,
+    desc: p.tagline,
+    img: p.img,
+    href: `/collection/${p.slug}`,
+    tint: TONES[p.cardTone ?? ''] ?? TINTS[i % TINTS.length],
+    product: { slug: p.slug, name: p.name, img: p.img, variants: p.variants },
+  }))
 }
 
 function ArrivalLink({ a, style, children }: { a: Arrival; style: CSSProperties; children: React.ReactNode }) {
@@ -86,6 +79,8 @@ function ArrivalLink({ a, style, children }: { a: Arrival; style: CSSProperties;
 }
 
 function Arrivals({ items }: { items: Arrival[] }) {
+  // Every product set to Never (or none live): no empty section.
+  if (!items.length) return null
   return (
     <section className="section arrivals">
       <div className="container">

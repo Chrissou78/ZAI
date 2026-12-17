@@ -52,7 +52,7 @@ describe('validation', () => {
     [{ strip: {} }], [{ strip: { a: 'b' } }], [{ strip: 'Waist' }], [{ strip: [1] }], [{ strip: [''] }],
     [{ strip: ['x'.repeat(201)] }], [{ strip: Array(101).fill('Waist') }],
     [{ gallery: 'https://x.ch/a.png' }], [{ gallery: [5] }], [{ gallery: ['http://x.ch/a.png'] }],
-    [{ gallery: Array(5).fill('https://x.ch/a.png') }],
+    [{ gallery: Array(5).fill('https://x.ch/a.png') }], [{ arrivals: 'sometimes' }], [{ arrivals: 1 }],
   ])('rejects %j', (over) => {
     expect(validateProductInput(base(over)).ok).toBe(false);
   });
@@ -74,6 +74,10 @@ describe('validation', () => {
     expect(g.ok).toBe(true);
     expect(g.value.gallery).toEqual(['https://x.ch/1.png', '/assets/2.png', 'https://x.ch/3.png', 'https://x.ch/4.png']);
     expect(validateProductInput(base()).value.gallery).toBeUndefined();
+  });
+  it('takes the arrivals setting, absent = unchanged', () => {
+    for (const a of ['auto', 'always', 'never']) expect(validateProductInput(base({ arrivals: a })).value.arrivals).toBe(a);
+    expect(validateProductInput(base()).value.arrivals).toBeUndefined();
   });
   it('validates stock adjustments', () => {
     expect(validateStockAdjustment({ delta: 10_000, reason: 'r' }).ok).toBe(true);
@@ -177,6 +181,12 @@ describe.skipIf(!url)('shop data layer (database)', () => {
     expect(p).toMatchObject({ slug: 'c1', body: ['hello'], card: { name: 'C', isNew: true } });
     expect(p.techTable).toHaveLength(1);
     expect(p.gallery).toEqual([]);
+    expect(p.arrivals).toBe('auto');
+    expect(Number.isFinite(Date.parse(p.createdAt))).toBe(true);
+    expect((await updateProduct(getPool(), p.id, base({ slug: 'c1', arrivals: 'never' }))).arrivals).toBe('never');
+    // An older client's save leaves the setting alone.
+    expect((await updateProduct(getPool(), p.id, base({ slug: 'c1' }))).arrivals).toBe('never');
+    expect((await listProducts(getPool())).find(x => x.slug === 'c1')).toMatchObject({ arrivals: 'never' });
     const u = await updateProduct(getPool(), p.id, base({ slug: 'c1', name: 'Renamed', priceChf: 250.5, gallery: ['/assets/a.png'] }));
     expect(u).toMatchObject({ name: 'Renamed', priceChf: 250.5, gallery: ['/assets/a.png'] });
     // A save without a gallery (the club's older editor) keeps the images.

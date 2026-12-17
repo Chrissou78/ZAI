@@ -199,6 +199,8 @@ export default function ProductsPage() {
                               <td>
                                 <div className="m-pname">
                                   {p.name} <Badge tone={STATUS_TONE[p.status]}>{t(`adminStore.shop.status.${p.status}`)}</Badge>
+                                  {p.arrivals === 'always' && <Badge tone="accent">{t('adminStore.shop.arrivals.badgeAlways')}</Badge>}
+                                  {p.arrivals === 'never' && <Badge tone="muted">{t('adminStore.shop.arrivals.badgeNever')}</Badge>}
                                 </div>
                                 <div className="m-pmeta">
                                   {p.slug} · {t('adminStore.shop.list.variantsCount', { count: p.variants.length })}

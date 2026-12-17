@@ -795,6 +795,15 @@
         "addImage": "Add an image ({{n}} of 4 extra)",
         "removeImage": "Remove",
         "imagesHint": "Up to 5 images. The first is the main one; the product page shows only the images you add."
+      },
+      "arrivals": {
+        "label": "Latest arrivals (home page)",
+        "hint": "Automatic: shown when it is among the newest products. Always: shown whatever its age. Never: not shown.",
+        "auto": "Automatic",
+        "always": "Always show",
+        "never": "Never show",
+        "badgeAlways": "Home: always",
+        "badgeNever": "Home: never"
       }
     },
     "mainSite": {

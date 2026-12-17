@@ -10,6 +10,7 @@ import { draftToTech, KvListEditor, StringListEditor, TechTableEditor, techToDra
 import { ImageField } from './ImageField'
 import VariantGrid from './VariantGrid'
 import {
+  ARRIVALS_SETTINGS,
   archiveProduct,
   describeError,
   readAsDataUri,
@@ -22,6 +23,7 @@ import {
   type ProductCard,
   type ProductInput,
   type ShopGroup,
+  type ArrivalsSetting,
   type ShopStatus,
 } from './shopApi'
 import './main.css'
@@ -74,6 +76,7 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
   const [source, setSource] = useState(product?.source ?? '')
   const [imageUrl, setImageUrl] = useState(product?.imageUrl ?? '')
   const [gallery, setGallery] = useState<string[]>(product?.gallery ?? [])
+  const [arrivals, setArrivals] = useState<ArrivalsSetting>(product?.arrivals ?? 'auto')
   const [galleryBusy, setGalleryBusy] = useState(0)
   const [body, setBody] = useState<string[]>(product?.body ?? [])
   const [specs, setSpecs] = useState<Kv[]>(product?.specs ?? [])
@@ -160,6 +163,7 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
       source: source.trim(),
       imageUrl: imageUrl.trim(),
       gallery: extras,
+      arrivals,
       body: body.map((x) => x.trim()).filter(Boolean),
       specs,
       extra,
@@ -289,6 +293,15 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
         </div>
         {text(L('tagline'), tagline, setTagline)}
         {text(L('lead'), lead, setLead, { area: true })}
+        <Field label={t('adminStore.shop.arrivals.label')} hint={t('adminStore.shop.arrivals.hint')}>
+          <select value={arrivals} onChange={(e) => setArrivals(e.target.value as ArrivalsSetting)}>
+            {ARRIVALS_SETTINGS.map((a) => (
+              <option key={a} value={a}>
+                {t(`adminStore.shop.arrivals.${a}`)}
+              </option>
+            ))}
+          </select>
+        </Field>
       </Section>
 
       <Section title={L('image')}>

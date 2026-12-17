@@ -98,6 +98,13 @@ describe('API product → Product', () => {
     expect(toProduct({ ...base } as never).gallery).toEqual([])
     expect(galleryImages(toProduct({ ...base, gallery: 'x' } as never))).toEqual(['/a.png'])
   })
+
+  it('reads the arrivals setting and creation date, defaulting to Automatic', () => {
+    const base = { slug: 'x', name: 'X', grp: 'ski', priceChf: 10, status: 'live' }
+    expect(toProduct({ ...base, arrivals: 'always', createdAt: '2026-12-01T00:00:00.000Z' } as never)).toMatchObject({ arrivals: 'always', addedAt: '2026-12-01T00:00:00.000Z' })
+    expect(toProduct({ ...base, arrivals: 'bogus' } as never).arrivals).toBe('auto')
+    expect(toProduct({ ...base } as never)).toMatchObject({ arrivals: 'auto', addedAt: undefined })
+  })
 })
 
 describe('catalogue (from the API)', () => {

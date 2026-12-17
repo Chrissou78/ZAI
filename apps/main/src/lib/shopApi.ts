@@ -89,6 +89,8 @@ export interface ApiProduct {
   priceChf: number
   imageUrl?: string | null
   gallery?: unknown
+  arrivals?: string | null
+  createdAt?: string | null
   card?: { name?: string; img?: string; kicker?: string; terrain?: string; tone?: string; isNew?: boolean } | null
   variants?: ApiVariant[]
 }
@@ -141,6 +143,8 @@ export function toProduct(a: ApiProduct): Product {
     cardKicker: optText(card.kicker),
     cardTerrain: optText(card.terrain),
     cardTone: optText(card.tone),
+    arrivals: a.arrivals === 'always' || a.arrivals === 'never' ? a.arrivals : 'auto',
+    addedAt: optText(a.createdAt ?? undefined),
     source: text(a.source),
     variants,
   }

@@ -795,6 +795,15 @@
         "addImage": "Přidat obrázek ({{n}} ze 4 dalších)",
         "removeImage": "Odebrat",
         "imagesHint": "Až 5 obrázků. První je hlavní; stránka produktu ukáže jen přidané obrázky."
+      },
+      "arrivals": {
+        "label": "Novinky (domovská stránka)",
+        "hint": "Automaticky: zobrazí se, pokud patří mezi nejnovější produkty. Vždy: zobrazí se bez ohledu na stáří. Nikdy: nezobrazí se.",
+        "auto": "Automaticky",
+        "always": "Vždy zobrazit",
+        "never": "Nikdy nezobrazit",
+        "badgeAlways": "Domů: vždy",
+        "badgeNever": "Domů: nikdy"
       }
     },
     "mainSite": {

@@ -795,6 +795,15 @@
         "addImage": "添加图片（额外 {{n}}/4）",
         "removeImage": "移除",
         "imagesHint": "最多 5 张图片。第一张为主图；产品页只显示已添加的图片。"
+      },
+      "arrivals": {
+        "label": "最新上架（首页）",
+        "hint": "自动：属于最新产品时显示。始终：无论新旧都显示。从不：不显示。",
+        "auto": "自动",
+        "always": "始终显示",
+        "never": "从不显示",
+        "badgeAlways": "首页：始终",
+        "badgeNever": "首页：从不"
       }
     },
     "mainSite": {
