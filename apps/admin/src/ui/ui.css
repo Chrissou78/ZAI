@@ -474,7 +474,7 @@
 }
 
 /* ── Date and time field ─────────────────────────────────── */
-.dtf { position: relative; width: 100%; }
+.dtf { position: relative; width: 100%; container-type: inline-size; }
 .dtf__trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 36px; padding: 7px 10px;
   border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-size: 14px; line-height: 1.4; text-align: left;
   transition: border-color 0.12s ease, box-shadow 0.12s ease; }
@@ -506,7 +506,8 @@
 .dtf__opt:focus-visible { box-shadow: var(--focus); }
 .dtf__foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--bg); }
 .dtf__done { margin-left: auto; min-width: 84px; }
-@media (max-width: 420px) {
+/* Narrow field (a grid column or a phone): the time goes under the calendar. */
+@container (max-width: 420px) {
   .dtf__panel { grid-template-columns: 1fr; }
   .dtf__time { grid-template-columns: 1fr 1fr; border-left: 0; border-top: 1px solid var(--line); }
   .dtf__col { max-height: 132px; }

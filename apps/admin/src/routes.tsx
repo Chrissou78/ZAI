@@ -26,7 +26,8 @@ export function AppRoutes() {
       <Route path="/main/products" element={<ProductsPage />} />
       <Route path="/main/orders" element={<OrdersPage />} />
       <Route path="/main/ski-requests" element={<SkiRequestsPage />} />
-      <Route path="/main/events" element={<EventsPage />} />
+      {/* Events moved to Content (one list for the club and the main site). */}
+      <Route path="/main/events" element={<Navigate to="/content/events" replace />} />
 
       <Route path="/club/claims" element={<ClaimsPage />} />
       <Route path="/club/deals" element={<DealsPage />} />
@@ -36,6 +37,7 @@ export function AppRoutes() {
       <Route path="/club/promos" element={<PromosPage />} />
 
       <Route path="/content/stories" element={<StoriesPage />} />
+      <Route path="/content/events" element={<EventsPage />} />
 
       <Route path="/system/checks" element={<ChecksPage />} />
       <Route path="/system/admins" element={<AdminsPage />} />

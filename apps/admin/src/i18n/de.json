@@ -839,34 +839,6 @@
         "body": "Text für die Hauptseite",
         "bodyHint": "Absätze durch eine Leerzeile trennen.",
         "exclusiveWarning": "Diese Story ist nur für Mitglieder, wird aber auch auf der Hauptseite gezeigt: Titel, Text und Bild sind dort öffentlich. Der Medienlink bleibt im Club."
-      },
-      "events": {
-        "new": "Neues Event",
-        "loadFailed": "Die Events konnten nicht geladen werden.",
-        "empty": "Noch keine Events.",
-        "hint": "Diese Events liegen in der Club-Datenbank und speisen nur die Hauptseite. Club-Buchungen kommen weiterhin vom Event-Anbieter.",
-        "editTitle": "Event bearbeiten",
-        "newTitle": "Neues Event",
-        "errors": {
-          "title": "Ein Titel ist erforderlich.",
-          "date": "Gültiges Datum und Uhrzeit wählen.",
-          "max": "Max. Teilnehmer: eine ganze Zahl, 0 oder mehr.",
-          "image": "Bild: eine https-Adresse oder ein Pfad."
-        },
-        "fields": {
-          "title": "Titel",
-          "date": "Datum und Uhrzeit",
-          "location": "Ort",
-          "tag": "Typ",
-          "maxAttendees": "Max. Teilnehmer (0 = unbegrenzt)",
-          "description": "Beschreibung",
-          "image": "Bildadresse"
-        },
-        "descriptionHelp": "Der erste Absatz ist der Text auf der Event-Karte; weitere Absätze (nach einer Leerzeile) bilden die kleine Detailzeile darunter.",
-        "count_one": "{{count}} Event, {{shown}} auf der Hauptseite",
-        "count_other": "{{count}} Events, {{shown}} auf der Hauptseite",
-        "count_few": "{{count}} Events, {{shown}} auf der Hauptseite",
-        "count_many": "{{count}} Events, {{shown}} auf der Hauptseite"
       }
     },
     "stories": {
@@ -889,6 +861,130 @@
           "main": "Nur Hauptseite",
           "both": "Club + Hauptseite"
         }
+      }
+    },
+    "events": {
+      "subtitle": "Eine Liste für den Experience Club und die Hauptseite. Mitglieder melden sich im Club an; unter Teilnehmende sehen Sie, wer kommt.",
+      "new": "Neuer Anlass",
+      "loadFailed": "Die Anlässe konnten nicht geladen werden.",
+      "empty": "Keine Anlässe.",
+      "close": "Schliessen",
+      "filterLabel": "Anlässe filtern",
+      "filters": {
+        "upcoming": "Kommende",
+        "past": "Vergangene",
+        "all": "Alle"
+      },
+      "editTitle": "Anlass bearbeiten",
+      "newTitle": "Neuer Anlass",
+      "placement": {
+        "label": "Wo er erscheint",
+        "club": "Nur Experience Club",
+        "main": "Nur Hauptseite",
+        "both": "Beide",
+        "hidden": "Verborgen",
+        "hiddenHint": "Verborgene Anlässe erscheinen auf keiner Seite. Anmeldungen sind nicht möglich.",
+        "badge": {
+          "club": "Nur Club",
+          "main": "Nur Hauptseite",
+          "both": "Club + Hauptseite",
+          "hidden": "Verborgen"
+        }
+      },
+      "fields": {
+        "title": "Titel",
+        "start": "Beginn",
+        "end": "Ende",
+        "endHint": "Optional, für mehrtägige Anlässe.",
+        "location": "Ort",
+        "tag": "Art",
+        "tier": "Wer sich anmelden kann",
+        "tierShort": "Wer",
+        "tierHint": "Mitglieder ab dieser Stufe (nach Punkten). Gutscheine gelten weiterhin.",
+        "maxAttendees": "Max. Teilnehmende (0 = unbegrenzt)",
+        "description": "Beschreibung",
+        "descriptionHint": "Der Club zeigt den ganzen Text. Auf der Hauptseite ist der erste Absatz der Kartentext; weitere Absätze (nach einer Leerzeile) bilden die kleine Zeile darunter.",
+        "program": "Programm",
+        "programHint": "Ein Punkt pro Zeile, z. B. «09:00 Frühstück im Hotel».",
+        "image": "Titelbild",
+        "imageN": "Bild {{n}}",
+        "addImage": "Bild hinzufügen ({{n}} von {{max}})"
+      },
+      "price": {
+        "label": "Preis",
+        "free": "Kostenlos",
+        "paid": "Kostenpflichtig",
+        "price": "Preis (CHF)",
+        "discount": "Rabattpreis (CHF)",
+        "discountHint": "Optional. Was Mitglieder stattdessen zahlen, neben dem durchgestrichenen Preis."
+      },
+      "errors": {
+        "title": "Ein Titel ist nötig.",
+        "date": "Wählen Sie den Beginn des Anlasses.",
+        "endDate": "Das Ende muss nach dem Beginn liegen.",
+        "max": "Max. Teilnehmende: eine ganze Zahl ab 0.",
+        "price": "Kostenpflichtige Anlässe brauchen einen Preis über 0 (z. B. 120 oder 120.50).",
+        "discount": "Der Rabattpreis muss über 0 und unter dem Preis liegen.",
+        "image": "Bild: eine https-Adresse oder ein Pfad.",
+        "membersUnavailable": "Die Mitgliederliste konnte nicht von WalletTwo gelesen werden. Bitte gleich nochmals versuchen.",
+        "engageUnavailable": "Engage konnte nicht gelesen werden. Nichts wurde importiert; bitte später nochmals versuchen.",
+        "alreadyRegistered": "Dieses Mitglied ist bereits angemeldet.",
+        "notMember": "Diese Person ist kein zai-Mitglied.",
+        "notReady": "Die Anlass-Datenbank wird gerade aktualisiert. Bitte in einer Minute nochmals versuchen."
+      },
+      "attendees": {
+        "label": "Teilnehmende",
+        "open": "Teilnehmende von {{title}}",
+        "title": "Teilnehmende — {{title}}",
+        "full": "Ausgebucht",
+        "export": "CSV exportieren",
+        "add": "Mitglied hinzufügen",
+        "empty": "Noch niemand angemeldet.",
+        "remove": "Entfernen",
+        "removeTitle": "Teilnehmende Person entfernen?",
+        "removeBody": "{{name}} verliert den Platz. Die Person wird nicht automatisch informiert.",
+        "removePaid": "Bezahlt: {{amount}}. Hier wird nichts zurückerstattet: bei Bedarf in Stripe erstatten.",
+        "removed": "Teilnehmende Person entfernt.",
+        "removedPaid": "Entfernt. Bei Bedarf in Stripe erstatten.",
+        "added": "Mitglied hinzugefügt.",
+        "addedByTeam": "Vom Team hinzugefügt",
+        "addTitle": "Mitglied hinzufügen",
+        "addIntro": "Wählen Sie ein zai-Mitglied für diesen Anlass. Es wird nichts verrechnet und keine E-Mail versandt.",
+        "addFull": "Der Anlass ist ausgebucht; die Grenze wird überschritten.",
+        "addConfirm": "Hinzufügen",
+        "search": "Nach Name oder E-Mail suchen",
+        "members": "Mitglieder",
+        "noMatch": "Kein Mitglied gefunden.",
+        "loadFailed": "Die Teilnehmenden konnten nicht geladen werden.",
+        "csv": {
+          "name": "Name",
+          "email": "E-Mail",
+          "registered": "Angemeldet",
+          "paid": "Bezahlt (CHF)"
+        },
+        "count_one": "{{shown}} angemeldet",
+        "count_few": "{{shown}} angemeldet",
+        "count_many": "{{shown}} angemeldet",
+        "count_other": "{{shown}} angemeldet"
+      },
+      "import": {
+        "button": "Aus Engage importieren",
+        "title": "Anlässe aus Engage importieren?",
+        "body": "Kopiert die Anlässe und Teilnehmenden aus Engage in diese Liste, als «Nur Experience Club». Bereits vorhandene Anlässe werden übersprungen; mehrfaches Ausführen ist unbedenklich.",
+        "confirm": "Importieren",
+        "done": "Import abgeschlossen. Neue Anlässe: {{imported}} · Teilnehmende: {{attendees}} · bereits vorhanden: {{skipped}}."
+      },
+      "count_one": "{{count}} Anlass",
+      "count_few": "{{count}} Anlässe",
+      "count_many": "{{count}} Anlässe",
+      "count_other": "{{count}} Anlässe",
+      "tiers": {
+        "all": "Alle Mitglieder",
+        "white": "White",
+        "blue": "Blue",
+        "red": "Red",
+        "black": "Black",
+        "diamond": "Diamond"
       }
     }
   },

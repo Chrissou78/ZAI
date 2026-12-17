@@ -672,8 +672,11 @@ const Events: React.FC = () => {
       currency: String(data.currency || selectedEvent?.currency || 'CHF').toUpperCase(),
     };
     try {
-      const res = await apiService.post(`/events/${eventId}/register`);
-      if (res.data?.success) {
+      // The club registers the member itself when the voucher covers everything
+      // (the free route refuses a priced event); older servers did not.
+      const ok = data?.registered === true
+        || (await apiService.post(`/events/${eventId}/register`)).data?.success;
+      if (ok) {
         markRegistered(eventId);
         setAppliedVoucher(null);
         setVoucherOpen(false);

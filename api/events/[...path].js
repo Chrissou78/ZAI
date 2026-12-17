@@ -1,13 +1,23 @@
 import jwt from 'jsonwebtoken';
 import { applyCors } from '../middleware.js';
 import { randomUUID } from 'crypto';
-import { getPool, initDB, requireAdmin, eventsMainColumn } from '../db.js';
+import { getPool, initDB, requireAdmin, eventsMainColumn, eventsClubColumns } from '../db.js';
 import { notifyMain } from '../_lib/shop.js';
 import { getStripe, chargeContext, applyChargeRouting, onPaymentAccount } from '../_lib/stripe.js';
 import { notifyOrder, notifyMember } from '../_lib/mailer.js';
+import { companyMembers } from '../_lib/companyMembers.js';
+import {
+  validateEventInput, listClubEvents, clubEventRow, toClubEvent, listPrice, tierAllows, tierName, pointsOf,
+  addRegistration, isRegistered, removeRegistration, listAttendees, importFromEngage,
+} from '../_lib/clubEvents.js';
+
+/*
+ * Club events. Since December 2026 they live in the club database (events,
+ * event_registrations) and are managed in the admin; Engage/WalletTwo is only
+ * read once, by the admin's "Import events from Engage". See _lib/clubEvents.js.
+ */
 
 const JWT_SECRET = process.env.JWT_SECRET;
-const API_KEY = process.env.WALLETTWO_API_KEY;
 const EVENTS_BASE = 'https://api.wallettwo.com/event/v1/api';
 const EVENT_CANCELLATION_FEE_PERCENT = parseFloat(process.env.EVENT_CANCELLATION_FEE_PERCENT || '20');
 
@@ -34,172 +44,48 @@ function parseQuery(url) {
   return Object.fromEntries(new URLSearchParams(url.slice(idx)));
 }
 
-async function w2Fetch(path, opts = {}) {
+/** Read-only Engage call, used by the one-time import only. */
+async function w2Fetch(path) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
-
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch(`${EVENTS_BASE}${path}`, {
-      ...opts,
       signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': API_KEY,
-        ...(opts.headers || {}),
-      },
+      headers: { 'Content-Type': 'application/json', 'x-api-key': process.env.WALLETTWO_API_KEY },
     });
-    clearTimeout(timeout);
     const data = await res.json().catch(() => null);
     return { status: res.status, data };
   } catch (err) {
-    clearTimeout(timeout);
     console.error(`w2Fetch ${path} failed:`, err.message);
     return { status: 503, data: null };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
-/* ── parse BlockNote JSON → plain text lines (for program) ── */
+/** Name and e-mail to keep with a registration, so the attendee list can name people without a profile. */
+async function whoIs(userId, members) {
+  const p = (await getPool().query(
+    `SELECT name, given_name, family_name, email FROM user_profiles WHERE user_id = $1`, [userId])).rows[0];
+  const m = members?.find((x) => x.userId === userId);
+  const name = (p?.name || `${p?.given_name || ''} ${p?.family_name || ''}`).trim() || m?.name || '';
+  return { name, email: p?.email || m?.email || '' };
+}
 
-function parseProgramBlocks(raw) {
-  if (!raw) return [];
-  try {
-    const blocks = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    if (!Array.isArray(blocks)) {
-      return typeof raw === 'string' ? raw.split('\n').filter(Boolean) : [];
-    }
-    return blocks
-      .map(block => {
-        if (block.content && Array.isArray(block.content)) {
-          return block.content.map(c => c.text || '').join('');
-        }
-        return '';
-      })
-      .filter(line => line.trim() !== '');
-  } catch {
-    return String(raw).split('\n').filter(Boolean);
+/**
+ * The reason a member may not register, or null. Shared by free registration
+ * and payment so a paid place is never taken that a free one would refuse.
+ */
+async function refusal(row, userId) {
+  if (new Date(row.date) <= new Date()) return [400, 'This event has already taken place.'];
+  if (!tierAllows(row.tier, await pointsOf(getPool(), userId))) {
+    return [403, `This event is for ${tierName(row.tier)} members and above.`];
   }
+  if (row.registered) return [409, 'You are already registered for this event.'];
+  const max = Number(row.max_attendees) || 0;
+  if (max > 0 && Number(row.attendees) >= max) return [409, 'This event is full.'];
+  return null;
 }
-
-/* ── parse BlockNote JSON → simple HTML (for description) ── */
-
-function blockNoteToHtml(raw) {
-  if (!raw) return '';
-  if (typeof raw === 'string' && !raw.trim().startsWith('[')) return raw;
-
-  try {
-    const blocks = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    if (!Array.isArray(blocks)) return typeof raw === 'string' ? raw : '';
-
-    const lines = [];
-
-    blocks.forEach(block => {
-      const text = (block.content && Array.isArray(block.content))
-        ? block.content.map(c => {
-            let t = c.text || '';
-            if (!t) return '';
-            // Convert inline newlines to <br/>
-            t = t.replace(/\n+/g, '<br/>');
-            if (c.styles?.bold) t = `<strong>${t}</strong>`;
-            if (c.styles?.italic) t = `<em>${t}</em>`;
-            if (c.styles?.underline) t = `<u>${t}</u>`;
-            if (c.styles?.strikethrough) t = `<s>${t}</s>`;
-            if (c.styles?.code) t = `<code>${t}</code>`;
-            if (c.type === 'link' && c.href) t = `<a href="${c.href}" target="_blank" rel="noopener">${t}</a>`;
-            return t;
-          }).join('')
-        : '';
-
-      // Empty block = skip entirely
-      if (!text.trim()) return;
-
-      switch (block.type) {
-        case 'heading': {
-          const level = block.props?.level || 3;
-          lines.push(`<h${level}>${text}</h${level}>`);
-          break;
-        }
-        case 'bulletListItem':
-          lines.push(`• ${text}`);
-          break;
-        case 'numberedListItem':
-          lines.push(`${text}`);
-          break;
-        case 'checkListItem': {
-          const checked = block.props?.checked ? '☑' : '☐';
-          lines.push(`${checked} ${text}`);
-          break;
-        }
-        default:
-          lines.push(text);
-          break;
-      }
-    });
-
-    // Collapse any consecutive <br/> into one
-    return lines.join('<br/>').replace(/(<br\s*\/?>){2,}/gi, '<br/>');
-  } catch {
-    return typeof raw === 'string' ? raw : '';
-  }
-}
-
-/* ── map WalletTwo event → frontend shape ────────────────── */
-
-function mapEvent(evt, userId, attendees) {
-  const now = new Date();
-  const start = new Date(evt.startDate);
-  const status = start > now ? 'upcoming' : 'past';
-
-  let registered = false;
-  if (attendees && userId) {
-    registered = attendees.some((a) => a.attendeeId === userId);
-  }
-
-  const programLines = parseProgramBlocks(evt.program);
-  const descriptionHtml = blockNoteToHtml(evt.description);
-
-  return {
-    id: evt.id,
-    title: evt.name || '',
-    name: evt.name || '',
-    description: descriptionHtml,
-    program: programLines,
-    location: evt.location || '',
-    date: evt.startDate,
-    startDate: evt.startDate,
-    endDate: evt.endDate,
-    status,
-    tag: 'community',
-    coverImage: evt.coverImage || null,
-    galleryImages: evt.galleryImages || [],
-    maxAttendees: evt.maxAttendees || null,
-    totalAttendees: evt.totalAttendees || 0,
-    price: evt.price || 0,
-    currency: evt.currency || 'CHF',
-    discountPrice: evt.discountPrice || null,
-    discountPercentage: evt.discountPercentage || null,
-    contractRequiredToAttend: evt.contractRequiredToAttend || [],
-    contractRequiredToDiscount: evt.contractRequiredToDiscount || [],
-    chainId: evt.chainId || null,
-    registered,
-  };
-}
-
-/* ── register/unregister an attendee with WalletTwo ─────── */
-
-async function registerAttendee(eventId, userId) {
-  return w2Fetch(`/event/${eventId}/attendees`, {
-    method: 'POST',
-    body: JSON.stringify({ attendeeId: userId }),
-  });
-}
-
-async function unregisterAttendee(eventId, userId) {
-  return w2Fetch(`/event/${eventId}/attendees`, {
-    method: 'DELETE',
-    body: JSON.stringify({ attendeeId: userId }),
-  });
-}
-
 /* ── main handler ────────────────────────────────────────── */
 
 
@@ -341,87 +227,131 @@ function notifyRegistration({ userId, eventTitle, eventId, amountCHF, voucherCod
   }).catch(() => {});
 }
 
-/** Validate an admin events body. Returns { ok, value } or { ok:false, error }. */
-function validateEventInput(b, { partial }) {
-  const o = b || {};
-  const v = {};
-  const bad = (error) => ({ ok: false, error });
-  const text = (k, max) => {
-    if (o[k] === undefined) return true;
-    if (typeof o[k] !== 'string' || o[k].length > max) return false;
-    v[k] = o[k].trim();
-    return true;
-  };
-  if (!text('title', 200) || !text('location', 300) || !text('description', 5000)
-      || !text('tag', 40) || !text('tier', 40)) return bad('Text fields are too long or not text');
-  if (o.image_url !== undefined) {
-    if (o.image_url === null || o.image_url === '') v.image_url = null;
-    else if (typeof o.image_url !== 'string' || !/^(https:\/\/|\/)\S+$/.test(o.image_url)) {
-      return bad('Image must be an https URL or a path');
-    } else v.image_url = o.image_url;
-  }
-  if (o.date !== undefined) {
-    const d = new Date(o.date);
-    if (typeof o.date !== 'string' || Number.isNaN(d.getTime())) return bad('Date is not valid');
-    v.date = d.toISOString();
-  }
-  if (o.max_attendees !== undefined) {
-    if (!Number.isInteger(o.max_attendees) || o.max_attendees < 0 || o.max_attendees > 100000) {
-      return bad('Max attendees must be a whole number');
-    }
-    v.max_attendees = o.max_attendees;
-  }
-  if (o.show_on_main !== undefined) {
-    if (typeof o.show_on_main !== 'boolean') return bad('show_on_main must be true or false');
-    v.show_on_main = o.show_on_main;
-  }
-  if (!partial && (!v.title || !v.date)) return bad('Title and date are required');
-  if (partial && v.title === '') return bad('Title cannot be empty');
-  return { ok: true, value: v };
-}
-
-async function handleAdminEvents(req, res, segments) {
+async function handleAdminEvents(req, res, segments, adminId) {
   const db = getPool();
   const done = (status, body) => res.status(status).json(body);
-  // These routes exist for the main site; without events.show_on_main they cannot work.
-  if (!eventsMainColumn()) return done(503, { success: false, error: 'main_site_columns_missing' });
-  if (segments.length === 0 && req.method === 'GET') {
-    const r = await db.query(`SELECT id, title, tag, location, date, description, image_url,
-                                     tier, max_attendees, show_on_main
-                                FROM events ORDER BY date DESC, id`);
-    return done(200, { success: true, data: r.rows });
+  if (!eventsMainColumn() || !eventsClubColumns()) return done(503, { success: false, error: 'main_site_columns_missing' });
+  const method = req.method;
+
+  if (segments.length === 0 && method === 'GET') {
+    const r = await db.query(`
+      SELECT e.id, e.title, e.tag, e.location, e.date, e.end_date, e.description, e.program, e.image_url, e.gallery,
+             e.tier, e.max_attendees, e.show_on_main, e.show_in_club, e.price_chf, e.discount_price_chf, e.imported_from,
+             (SELECT COUNT(*)::int FROM event_registrations r WHERE r.event_id = e.id) AS attendees
+        FROM events e ORDER BY e.date DESC, e.id`);
+    const data = r.rows.map((x) => ({
+      ...x,
+      price_chf: Number(x.price_chf) || 0,
+      discount_price_chf: x.discount_price_chf == null ? null : Number(x.discount_price_chf),
+    }));
+    return done(200, { success: true, data });
   }
-  if (segments.length === 0 && req.method === 'POST') {
+
+  // GET /api/events/admin/members — the WalletTwo member list, to add someone to an event.
+  if (segments.length === 1 && segments[0] === 'members' && method === 'GET') {
+    try {
+      const list = await companyMembers();
+      return done(200, { success: true, data: list.map(({ userId, name, email }) => ({ userId, name: name || email || userId, email })) });
+    } catch (e) {
+      console.error('[events] member list failed:', e.message);
+      return done(502, { success: false, error: 'members_unavailable' });
+    }
+  }
+
+  // POST /api/events/admin/import-engage — one-time copy of the Engage events and attendees.
+  if (segments.length === 1 && segments[0] === 'import-engage' && method === 'POST') {
+    let people = new Map();
+    try {
+      people = new Map((await companyMembers()).map((m) => [m.userId, m]));
+    } catch (e) {
+      console.error('[events] import: member list unavailable, names come from profiles only:', e.message);
+    }
+    try {
+      const result = await importFromEngage(db, w2Fetch, people);
+      if (result.imported) notifyMain().catch(() => {});
+      return done(200, { success: true, data: result });
+    } catch (e) {
+      if (e.code === 'engage_unavailable') return done(502, { success: false, error: 'engage_unavailable' });
+      throw e;
+    }
+  }
+
+  if (segments.length === 0 && method === 'POST') {
     const v = validateEventInput(req.body, { partial: false });
     if (!v.ok) return done(400, { success: false, error: v.error });
     const e = v.value;
     const id = randomUUID();
     await db.query(
-      `INSERT INTO events (id, title, tag, location, date, description, image_url, tier, max_attendees, show_on_main)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-      [id, e.title, e.tag || 'community', e.location || '', e.date, e.description || '',
-       e.image_url ?? null, e.tier || 'all', e.max_attendees ?? 0, e.show_on_main === true]);
+      `INSERT INTO events (id, title, tag, location, date, end_date, description, program, image_url, gallery,
+                           tier, max_attendees, show_on_main, show_in_club, price_chf, discount_price_chf)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15,$16)`,
+      [id, e.title, e.tag || 'community', e.location || '', e.date, e.end_date ?? null, e.description || '',
+       e.program || '', e.image_url ?? null, JSON.stringify(e.gallery ?? []), e.tier || 'all', e.max_attendees ?? 0,
+       e.show_on_main === true, e.show_in_club === true, e.price_chf ?? 0, e.discount_price_chf ?? null]);
     notifyMain().catch(() => {});
     return done(200, { success: true, data: { id } });
   }
-  if (segments.length === 1 && req.method === 'PUT') {
+
+  if (segments.length === 1 && method === 'PUT') {
     const v = validateEventInput(req.body, { partial: true });
     if (!v.ok) return done(400, { success: false, error: v.error });
     const e = v.value;
+    // A price sent without a discount price clears the discount (Free, or a price change in the editor).
+    const setDiscount = e.discount_price_chf !== undefined || e.price_chf !== undefined;
     const r = await db.query(
       `UPDATE events SET
          title = COALESCE($2, title), tag = COALESCE($3, tag), location = COALESCE($4, location),
          date = COALESCE($5, date), description = COALESCE($6, description),
          image_url = CASE WHEN $7::boolean THEN $8 ELSE image_url END,
          tier = COALESCE($9, tier), max_attendees = COALESCE($10, max_attendees),
-         show_on_main = COALESCE($11, show_on_main)
+         show_on_main = COALESCE($11, show_on_main), show_in_club = COALESCE($12, show_in_club),
+         end_date = CASE WHEN $13::boolean THEN $14::timestamptz ELSE end_date END,
+         program = COALESCE($15, program), gallery = COALESCE($16::jsonb, gallery),
+         price_chf = COALESCE($17, price_chf),
+         discount_price_chf = CASE WHEN $18::boolean THEN $19::numeric ELSE discount_price_chf END
        WHERE id = $1`,
       [segments[0], e.title ?? null, e.tag ?? null, e.location ?? null, e.date ?? null,
        e.description ?? null, e.image_url !== undefined, e.image_url ?? null, e.tier ?? null,
-       e.max_attendees ?? null, e.show_on_main ?? null]);
+       e.max_attendees ?? null, e.show_on_main ?? null, e.show_in_club ?? null,
+       e.end_date !== undefined, e.end_date ?? null, e.program ?? null,
+       e.gallery ? JSON.stringify(e.gallery) : null, e.price_chf ?? null,
+       setDiscount, e.discount_price_chf ?? null]);
     if (!r.rowCount) return done(404, { success: false, error: 'not_found' });
     notifyMain().catch(() => {});
     return done(200, { success: true });
+  }
+
+  // Attendees: /api/events/admin/:id/attendees[/:userId]
+  if (segments.length >= 2 && segments[1] === 'attendees') {
+    const eventId = segments[0];
+    const exists = (await db.query('SELECT 1 FROM events WHERE id = $1', [eventId])).rowCount > 0;
+    if (!exists) return done(404, { success: false, error: 'not_found' });
+    if (segments.length === 2 && method === 'GET') {
+      return done(200, { success: true, data: await listAttendees(db, eventId) });
+    }
+    if (segments.length === 2 && method === 'POST') {
+      const userId = typeof req.body?.userId === 'string' ? req.body.userId.trim() : '';
+      if (!userId) return done(400, { success: false, error: 'not_member' });
+      let members;
+      try {
+        members = await companyMembers();
+      } catch {
+        return done(502, { success: false, error: 'members_unavailable' });
+      }
+      if (!members.some((m) => m.userId === userId)) return done(400, { success: false, error: 'not_member' });
+      const who = await whoIs(userId, members);
+      const r = await addRegistration(db, eventId, userId, { ...who, addedBy: adminId, ignoreCapacity: true, clubOnly: false });
+      if (r === 'already') return done(409, { success: false, error: 'already_registered' });
+      return done(200, { success: true });
+    }
+    if (segments.length === 3 && method === 'DELETE') {
+      const userId = decodeURIComponent(segments[2]);
+      const paid = (await db.query(
+        `SELECT 1 FROM event_payments WHERE event_id = $1 AND user_id = $2 AND status IN ('paid', 'refund_failed')`,
+        [eventId, userId])).rowCount > 0;
+      if (!(await removeRegistration(db, eventId, userId))) return done(404, { success: false, error: 'not_found' });
+      return done(200, { success: true, data: { paid } });
+    }
   }
   return done(404, { success: false, error: 'not_found' });
 }
@@ -439,66 +369,33 @@ export default async function handler(req, res) {
 
   const segments = parsePath(req.url);
   const query = parseQuery(req.url);
+  const db = getPool();
 
   try {
-    /* ─── Admin: events kept in the club database (the main site's events page) ─── */
+    /* ─── Admin: the one events list for the club and the main site ─── */
     if (segments[0] === 'admin') {
       const decoded = authenticate(req);
       if (!decoded) return res.status(401).json({ success: false, error: 'unauthorized' });
       try { await requireAdmin(decoded); } catch {
         return res.status(403).json({ success: false, error: 'forbidden' });
       }
-      return await handleAdminEvents(req, res, segments.slice(1));
+      return await handleAdminEvents(req, res, segments.slice(1), decoded.userId || decoded.id || null);
     }
 
-    /* ─── GET /api/events ─── list all events ─── */
+    if (!eventsClubColumns()) {
+      if (req.method === 'GET' && segments.length === 0) {
+        return res.status(200).json({ success: true, data: [], stats: { total: 0, upcoming: 0, past: 0 }, _providerOffline: true });
+      }
+      return res.status(503).json({ success: false, error: 'Events are not available right now.' });
+    }
+
+    /* ─── GET /api/events ─── list the club's events ─── */
     if (req.method === 'GET' && segments.length === 0) {
       const decoded = authenticate(req);
       const userId = decoded?.userId || decoded?.id || null;
-
-      const { data } = await w2Fetch('/event');
-
-      if (!data || !data.events) {
-        return res.status(200).json({
-          success: true,
-          data: [],
-          stats: { total: 0, upcoming: 0, past: 0 },
-          _providerOffline: true,
-        });
-      }
-
-      let events = data.events.map((evt) => mapEvent(evt, userId, null));
-
-      if (userId) {
-        const withRegistration = await Promise.all(
-          events.map(async (evt) => {
-            try {
-              const { data: attData } = await w2Fetch(`/event/${evt.id}/attendees`);
-              const attendees = attData?.attendees || [];
-              const registered = attendees.some((a) => a.attendeeId === userId);
-              return { ...evt, registered, totalAttendees: attendees.length };
-            } catch {
-              return evt;
-            }
-          })
-        );
-        events = withRegistration;
-      }
-
-      if (query.status && query.status !== 'all') {
-        events = events.filter((e) => e.status === query.status);
-      }
-
-      if (query.type && query.type !== 'all') {
-        events = events.filter((e) => e.tag === query.type);
-      }
-
-      events.sort((a, b) => {
-        if (a.status === 'upcoming' && b.status === 'upcoming') return new Date(a.date) - new Date(b.date);
-        if (a.status === 'past' && b.status === 'past') return new Date(b.date) - new Date(a.date);
-        return a.status === 'upcoming' ? -1 : 1;
-      });
-
+      let events = await listClubEvents(db, userId);
+      if (query.status && query.status !== 'all') events = events.filter((e) => e.status === query.status);
+      if (query.type && query.type !== 'all') events = events.filter((e) => e.tag === query.type);
       return res.status(200).json({
         success: true,
         data: events,
@@ -512,86 +409,55 @@ export default async function handler(req, res) {
 
     /* ─── GET /api/events/:eventId ─── single event ─── */
     if (req.method === 'GET' && segments.length === 1) {
-      const eventId = segments[0];
       const decoded = authenticate(req);
       const userId = decoded?.userId || decoded?.id || null;
-
-      const { status, data } = await w2Fetch(`/event/${eventId}`);
-      if (status === 404 || !data) {
-        return res.status(404).json({ success: false, error: 'Event not found' });
-      }
-
-      const evtRaw = data.event || data;
-
-      let attendees = [];
-      try {
-        const { data: attData } = await w2Fetch(`/event/${eventId}/attendees`);
-        attendees = attData?.attendees || [];
-      } catch {}
-
-      const event = mapEvent(evtRaw, userId, attendees);
-      event.totalAttendees = attendees.length;
-      if (userId) {
-        event.registered = attendees.some((a) => a.attendeeId === userId);
-      }
-
-      return res.status(200).json({ success: true, data: event });
+      const row = await clubEventRow(db, segments[0], userId);
+      if (!row) return res.status(404).json({ success: false, error: 'Event not found' });
+      return res.status(200).json({ success: true, data: toClubEvent(row) });
     }
 
     /* ─── POST /api/events/:eventId/register ─── (free events only) */
     if (req.method === 'POST' && segments.length === 2 && segments[1] === 'register') {
       const decoded = authenticate(req);
       if (!decoded) return res.status(401).json({ success: false, error: 'Authentication required' });
-
       const eventId = segments[0];
       const userId = decoded.userId || decoded.id;
 
-      // Payable events must go through /payment-intent + /payments/:id/confirm —
-      // re-check price server-side so a paid event can't be registered for free
-      // by calling this endpoint directly.
-      const { data: evtData } = await w2Fetch(`/event/${eventId}`);
-      const evtRaw = evtData?.event || evtData;
-      const amount = parseFloat(evtRaw?.discountPrice ?? evtRaw?.price ?? 0) || 0;
-      if (amount > 0) {
+      const row = await clubEventRow(db, eventId, userId);
+      if (!row) return res.status(404).json({ success: false, error: 'Event not found' });
+      // Payable events must go through /payment-intent + /payments/:id/confirm, so a
+      // paid event can't be registered for free by calling this endpoint directly.
+      if (listPrice(row) > 0) {
         return res.status(400).json({ success: false, error: 'This event requires payment. Use the checkout flow.' });
       }
+      const no = await refusal(row, userId);
+      if (no) return res.status(no[0]).json({ success: false, error: no[1] });
 
-      const { status, data } = await registerAttendee(eventId, userId);
+      const r = await addRegistration(db, eventId, userId, await whoIs(userId));
+      if (r === 'already') return res.status(409).json({ success: false, error: 'You are already registered for this event.' });
+      if (r === 'full') return res.status(409).json({ success: false, error: 'This event is full.' });
+      if (r === 'not_found') return res.status(404).json({ success: false, error: 'Event not found' });
 
-      if (status >= 400) {
-        const msg = data?.message || data?.error || 'Registration failed';
-        return res.status(status).json({ success: false, error: msg });
-      }
-
-      notifyRegistration({
-        userId,
-        eventTitle: evtRaw?.name || eventId,
-        eventId,
-        amountCHF: 0,
-      });
-
-      return res.status(200).json({ success: true, message: 'Registered successfully', data });
+      notifyRegistration({ userId, eventTitle: row.title, eventId, amountCHF: 0 });
+      return res.status(200).json({ success: true, message: 'Registered successfully' });
     }
 
     /* ─── POST /api/events/:eventId/payment-intent ─── (payable events) */
     if (req.method === 'POST' && segments.length === 2 && segments[1] === 'payment-intent') {
       const decoded = authenticate(req);
       if (!decoded) return res.status(401).json({ success: false, error: 'Authentication required' });
-
       const eventId = segments[0];
       const userId = decoded.userId || decoded.id;
 
-      const { status: evtStatus, data: evtData } = await w2Fetch(`/event/${eventId}`);
-      if (evtStatus === 404 || !evtData) {
-        return res.status(404).json({ success: false, error: 'Event not found' });
-      }
-      const evtRaw = evtData.event || evtData;
-
-      const listAmount = parseFloat(evtRaw.discountPrice ?? evtRaw.price ?? 0) || 0;
+      const row = await clubEventRow(db, eventId, userId);
+      if (!row) return res.status(404).json({ success: false, error: 'Event not found' });
+      const listAmount = listPrice(row);
       if (listAmount <= 0) {
         return res.status(400).json({ success: false, error: 'This event is free — register directly.' });
       }
-      const currency = (evtRaw.currency || 'CHF').toLowerCase();
+      const no = await refusal(row, userId);
+      if (no) return res.status(no[0]).json({ success: false, error: no[1] });
+      const currency = 'chf';
 
       // ── Optional tier event voucher ──
       // Validated here (not trusted from the client) but NOT marked used —
@@ -603,7 +469,7 @@ export default async function handler(req, res) {
       const rawVoucher = req.body && req.body.voucherCode;
       if (rawVoucher) {
         const code = String(rawVoucher).trim().toUpperCase();
-        const v = (await getPool().query(
+        const v = (await db.query(
           `SELECT amount_chf, expires_at, redeemed_at FROM tier_vouchers
             WHERE user_id = $1 AND code = $2`,
           [userId, code]
@@ -622,10 +488,10 @@ export default async function handler(req, res) {
       const amount = Math.max(0, listAmount - voucherDiscount);
 
       // A voucher worth at least the full price leaves nothing to charge, and
-      // Stripe rejects a zero-amount PaymentIntent. Redeem the voucher now and
-      // tell the client to register via the free path instead.
+      // Stripe rejects a zero-amount PaymentIntent. Redeem the voucher and
+      // register the member here: the free route would refuse a priced event.
       if (amount <= 0) {
-        const burn = await getPool().query(
+        const burn = await db.query(
           `UPDATE tier_vouchers SET redeemed_at = NOW(), redeemed_event_id = $3
             WHERE user_id = $1 AND code = $2 AND redeemed_at IS NULL`,
           [userId, voucherCode, eventId]
@@ -633,11 +499,13 @@ export default async function handler(req, res) {
         if (burn.rowCount === 0) {
           return res.status(409).json({ success: false, error: 'Voucher has already been used' });
         }
+        const r = await addRegistration(db, eventId, userId, { ...(await whoIs(userId)), ignoreCapacity: true });
+        if (r === 'ok') notifyRegistration({ userId, eventTitle: row.title, eventId, amountCHF: 0, voucherCode });
         return res.status(200).json({
           success: true,
           data: {
             clientSecret: null, paymentId: null, amount: 0, currency,
-            listAmount, voucherCode, voucherDiscount, fullyCoveredByVoucher: true,
+            listAmount, voucherCode, voucherDiscount, fullyCoveredByVoucher: true, registered: true,
           },
         });
       }
@@ -664,10 +532,10 @@ export default async function handler(req, res) {
 
       const paymentIntent = await createPaymentIntent(stripe, piConfig, chargeContext());
 
-      await getPool().query(
+      await db.query(
         `INSERT INTO event_payments (id, event_id, user_id, event_title, amount_chf, currency, stripe_payment_intent, status, voucher_code, voucher_discount_chf)
          VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending', $8, $9)`,
-        [paymentId, eventId, userId, evtRaw.name || '', amount, currency, paymentIntent.id, voucherCode, voucherDiscount]
+        [paymentId, eventId, userId, row.title || '', amount, currency, paymentIntent.id, voucherCode, voucherDiscount]
       );
 
       return res.status(200).json({
@@ -690,7 +558,7 @@ export default async function handler(req, res) {
       const paymentId = segments[1];
       const userId = decoded.userId || decoded.id;
 
-      const pr = await getPool().query('SELECT * FROM event_payments WHERE id = $1', [paymentId]);
+      const pr = await db.query('SELECT * FROM event_payments WHERE id = $1', [paymentId]);
       if (!pr.rows.length) return res.status(404).json({ success: false, error: 'Payment not found' });
       const payment = pr.rows[0];
 
@@ -722,7 +590,7 @@ export default async function handler(req, res) {
       // member has already paid the discounted amount, so refusing to
       // register them here would be the worse outcome.
       if (payment.voucher_code) {
-        const burn = await getPool().query(
+        const burn = await db.query(
           `UPDATE tier_vouchers SET redeemed_at = NOW(), redeemed_event_id = $3
             WHERE user_id = $1 AND code = $2 AND redeemed_at IS NULL`,
           [userId, payment.voucher_code, payment.event_id]
@@ -735,15 +603,14 @@ export default async function handler(req, res) {
         }
       }
 
-      const { status: regStatus, data: regData } = await registerAttendee(payment.event_id, userId);
+      await db.query(`UPDATE event_payments SET status = 'paid', updated_at = NOW() WHERE id = $1`, [paymentId]);
 
-      await getPool().query(
-        `UPDATE event_payments SET status = 'paid', updated_at = NOW() WHERE id = $1`,
-        [paymentId]
-      );
-
-      if (regStatus >= 400) {
-        console.error(`[events] Payment ${paymentId} succeeded but WalletTwo registration failed:`, regData);
+      // Paid is paid: the place is given even if the event filled up meanwhile.
+      const reg = await addRegistration(db, payment.event_id, userId, {
+        ...(await whoIs(userId)), ignoreCapacity: true, clubOnly: false,
+      });
+      if (reg === 'not_found') {
+        console.error(`[events] Payment ${paymentId} succeeded but event ${payment.event_id} no longer exists.`);
         return res.status(502).json({
           success: false,
           error: 'Payment succeeded but we could not finalize your registration. Please contact support — your payment is safe.',
@@ -759,7 +626,7 @@ export default async function handler(req, res) {
         paymentId,
       });
 
-      return res.status(200).json({ success: true, message: 'Registered successfully', data: regData });
+      return res.status(200).json({ success: true, message: 'Registered successfully' });
     }
 
     /* ─── DELETE /api/events/:eventId/register ─── */
@@ -769,23 +636,24 @@ export default async function handler(req, res) {
 
       const eventId = segments[0];
       const userId = decoded.userId || decoded.id;
+      if (!(await isRegistered(db, eventId, userId))) {
+        return res.status(404).json({ success: false, error: 'You are not registered for this event.' });
+      }
+      const title = (await db.query('SELECT title FROM events WHERE id = $1', [eventId])).rows[0]?.title || eventId;
 
       // If this registration was paid, refund (minus a cancellation fee) before unregistering.
-      const pr = await getPool().query(
+      const pr = await db.query(
         `SELECT * FROM event_payments WHERE event_id = $1 AND user_id = $2 AND status = 'paid'
          ORDER BY created_at DESC LIMIT 1`,
         [eventId, userId]
       );
-      // Hoisted out of the block below so the notification afterwards can say
-      // what actually happened to the money.
-      let refundedPayment = null;
+      // Kept so the notification afterwards can say what actually happened to the money.
       let refundedAmount = null;
       let refundDidFail = false;
 
       if (pr.rows.length) {
         const payment = pr.rows[0];
         const refundAmount = Math.round(parseFloat(payment.amount_chf) * (1 - EVENT_CANCELLATION_FEE_PERCENT / 100) * 100) / 100;
-        refundedPayment = payment;
         try {
           const stripe = await getStripe();
           // The refund has to be issued on the account that holds the charge,
@@ -797,14 +665,14 @@ export default async function handler(req, res) {
             payment_intent: payment.stripe_payment_intent,
             amount: Math.round(refundAmount * 100),
           }, opts));
-          await getPool().query(
+          await db.query(
             `UPDATE event_payments SET status = 'refunded', refund_amount_chf = $2, updated_at = NOW() WHERE id = $1`,
             [payment.id, refundAmount]
           );
           refundedAmount = refundAmount;
         } catch (e) {
           console.error(`[events] Refund failed for payment ${payment.id}:`, e.message);
-          await getPool().query(
+          await db.query(
             `UPDATE event_payments SET status = 'refund_failed', updated_at = NOW() WHERE id = $1`,
             [payment.id]
           );
@@ -812,27 +680,22 @@ export default async function handler(req, res) {
         }
       }
 
-      const { status, data } = await unregisterAttendee(eventId, userId);
-
-      if (status >= 400) {
-        const msg = data?.message || data?.error || 'Unregistration failed';
-        return res.status(status).json({ success: false, error: msg });
-      }
+      await removeRegistration(db, eventId, userId);
 
       notifyCancellation({
         userId,
-        eventTitle: refundedPayment?.event_title || eventId,
+        eventTitle: pr.rows[0]?.event_title || title,
         refundAmount: refundedAmount,
         refundFailed: refundDidFail,
       });
 
-      return res.status(200).json({ success: true, message: 'Unregistered successfully', data });
+      return res.status(200).json({ success: true, message: 'Unregistered successfully' });
     }
 
     return res.status(404).json({ success: false, error: 'Endpoint not found' });
 
   } catch (err) {
     console.error('Events API error:', err);
-    return res.status(500).json({ success: false, error: 'Internal server error', details: err.message });
+    return res.status(500).json({ success: false, error: 'Internal server error' });
   }
 }

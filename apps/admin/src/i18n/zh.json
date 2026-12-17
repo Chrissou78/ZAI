@@ -839,34 +839,6 @@
         "body": "主站正文",
         "bodyHint": "段落之间用空行分隔。",
         "exclusiveWarning": "此故事仅限会员，但也显示在主站：其标题、正文和图片将在主站公开。媒体链接仍只在俱乐部内提供。"
-      },
-      "events": {
-        "new": "新建活动",
-        "loadFailed": "无法加载活动。",
-        "empty": "暂无活动。",
-        "hint": "这些活动保存在俱乐部数据库中，仅用于主站。俱乐部预订仍来自活动服务商。",
-        "editTitle": "编辑活动",
-        "newTitle": "新建活动",
-        "errors": {
-          "title": "必须填写标题。",
-          "date": "请选择有效的日期和时间。",
-          "max": "最大人数：0 或更大的整数。",
-          "image": "图片：https 地址或路径。"
-        },
-        "fields": {
-          "title": "标题",
-          "date": "日期和时间",
-          "location": "地点",
-          "tag": "类型",
-          "maxAttendees": "最大人数（0 = 不限）",
-          "description": "描述",
-          "image": "图片地址"
-        },
-        "descriptionHelp": "第一段是活动卡片上的文字；之后的段落（空一行后）构成卡片下方的小字详情行。",
-        "count_one": "{{count}} 个活动，{{shown}} 个显示在主站",
-        "count_other": "{{count}} 个活动，{{shown}} 个显示在主站",
-        "count_few": "{{count}} 个活动，{{shown}} 个显示在主站",
-        "count_many": "{{count}} 个活动，{{shown}} 个显示在主站"
       }
     },
     "stories": {
@@ -889,6 +861,130 @@
           "main": "仅主站",
           "both": "俱乐部 + 主站"
         }
+      }
+    },
+    "events": {
+      "subtitle": "Experience Club 与主站共用一个活动列表。会员在俱乐部报名；打开\"参与者\"查看谁会来。",
+      "new": "新活动",
+      "loadFailed": "无法加载活动。",
+      "empty": "暂无活动。",
+      "close": "关闭",
+      "filterLabel": "筛选活动",
+      "filters": {
+        "upcoming": "即将举行",
+        "past": "已结束",
+        "all": "全部"
+      },
+      "editTitle": "编辑活动",
+      "newTitle": "新活动",
+      "placement": {
+        "label": "显示位置",
+        "club": "仅 Experience Club",
+        "main": "仅主站",
+        "both": "两者",
+        "hidden": "隐藏",
+        "hiddenHint": "隐藏的活动不会在任何网站显示，也无法报名。",
+        "badge": {
+          "club": "仅俱乐部",
+          "main": "仅主站",
+          "both": "俱乐部 + 主站",
+          "hidden": "隐藏"
+        }
+      },
+      "fields": {
+        "title": "标题",
+        "start": "开始",
+        "end": "结束",
+        "endHint": "可选，用于多日活动。",
+        "location": "地点",
+        "tag": "类型",
+        "tier": "谁可以报名",
+        "tierShort": "对象",
+        "tierHint": "达到此等级及以上的会员（按积分）。优惠券仍然适用。",
+        "maxAttendees": "最多参与人数（0 = 不限）",
+        "description": "描述",
+        "descriptionHint": "俱乐部显示全文。在主站上，第一段是卡片文字，后续段落（空行之后）组成下方的小字行。",
+        "program": "日程",
+        "programHint": "每行一项，例如\"09:00 酒店早餐\"。",
+        "image": "封面图片",
+        "imageN": "图片 {{n}}",
+        "addImage": "添加图片（{{n}}/{{max}}）"
+      },
+      "price": {
+        "label": "价格",
+        "free": "免费",
+        "paid": "付费",
+        "price": "价格（CHF）",
+        "discount": "优惠价（CHF）",
+        "discountHint": "可选。会员实际支付的价格，显示在划线原价旁。"
+      },
+      "errors": {
+        "title": "标题为必填项。",
+        "date": "请选择活动开始时间。",
+        "endDate": "结束时间必须晚于开始时间。",
+        "max": "最多参与人数：0 或更大的整数。",
+        "price": "付费活动需要大于 0 的价格（例如 120 或 120.50）。",
+        "discount": "优惠价必须大于 0 且低于原价。",
+        "image": "图片：https 地址或路径。",
+        "membersUnavailable": "无法从 WalletTwo 读取会员列表，请稍后重试。",
+        "engageUnavailable": "无法读取 Engage，未导入任何内容，请稍后重试。",
+        "alreadyRegistered": "该会员已报名。",
+        "notMember": "此人不是 zai 会员。",
+        "notReady": "活动数据库正在更新，请一分钟后重试。"
+      },
+      "attendees": {
+        "label": "参与者",
+        "open": "{{title}} 的参与者",
+        "title": "参与者 — {{title}}",
+        "full": "已满",
+        "export": "导出 CSV",
+        "add": "添加会员",
+        "empty": "尚无人报名。",
+        "remove": "移除",
+        "removeTitle": "移除此参与者？",
+        "removeBody": "{{name}} 将失去名额，系统不会自动通知对方。",
+        "removePaid": "已付款 {{amount}}。此处不会退款：如需退款，请在 Stripe 中操作。",
+        "removed": "已移除参与者。",
+        "removedPaid": "已移除参与者。如需退款，请在 Stripe 中操作。",
+        "added": "已添加会员。",
+        "addedByTeam": "由团队添加",
+        "addTitle": "添加会员",
+        "addIntro": "选择一位 zai 会员报名此活动。不收费，也不发送电子邮件。",
+        "addFull": "活动已满，添加将超出人数上限。",
+        "addConfirm": "添加",
+        "search": "按姓名或电子邮件搜索",
+        "members": "会员",
+        "noMatch": "没有匹配的会员。",
+        "loadFailed": "无法加载参与者。",
+        "csv": {
+          "name": "姓名",
+          "email": "电子邮件",
+          "registered": "报名时间",
+          "paid": "已付（CHF）"
+        },
+        "count_one": "已报名 {{shown}}",
+        "count_few": "已报名 {{shown}}",
+        "count_many": "已报名 {{shown}}",
+        "count_other": "已报名 {{shown}}"
+      },
+      "import": {
+        "button": "从 Engage 导入",
+        "title": "从 Engage 导入活动？",
+        "body": "将 Engage 中的活动和参与者复制到此列表，设为\"仅 Experience Club\"。已存在的活动会被跳过，因此可以放心重复运行。",
+        "confirm": "导入",
+        "done": "导入完成。新增活动：{{imported}} · 参与者：{{attendees}} · 已存在：{{skipped}}。"
+      },
+      "count_one": "{{count}} 个活动",
+      "count_few": "{{count}} 个活动",
+      "count_many": "{{count}} 个活动",
+      "count_other": "{{count}} 个活动",
+      "tiers": {
+        "all": "所有会员",
+        "white": "White",
+        "blue": "Blue",
+        "red": "Red",
+        "black": "Black",
+        "diamond": "Diamond"
       }
     }
   },

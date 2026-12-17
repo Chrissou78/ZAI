@@ -839,34 +839,6 @@
         "body": "Main-site text",
         "bodyHint": "Separate paragraphs with a blank line.",
         "exclusiveWarning": "This story is members-only but also shown on the main site: its title, text and image become public there. The media link stays in the club."
-      },
-      "events": {
-        "new": "New event",
-        "loadFailed": "The events could not be loaded.",
-        "empty": "No events yet.",
-        "hint": "These events live in the club database and only feed the main site. Club bookings still come from the events provider.",
-        "editTitle": "Edit event",
-        "newTitle": "New event",
-        "errors": {
-          "title": "A title is required.",
-          "date": "Pick a valid date and time.",
-          "max": "Max attendees: a whole number, 0 or more.",
-          "image": "Image: an https address or a path."
-        },
-        "fields": {
-          "title": "Title",
-          "date": "Date and time",
-          "location": "Location",
-          "tag": "Type",
-          "maxAttendees": "Max attendees (0 = no limit)",
-          "description": "Description",
-          "image": "Image address"
-        },
-        "descriptionHelp": "The first paragraph is the text on the event card; later paragraphs (after a blank line) form the small detail line below it.",
-        "count_one": "{{count}} event, {{shown}} shown on the main site",
-        "count_other": "{{count}} events, {{shown}} shown on the main site",
-        "count_few": "{{count}} events, {{shown}} shown on the main site",
-        "count_many": "{{count}} events, {{shown}} shown on the main site"
       }
     },
     "stories": {
@@ -889,6 +861,130 @@
           "main": "Main site only",
           "both": "Club + main site"
         }
+      }
+    },
+    "events": {
+      "subtitle": "One list for the Experience Club and the main site. Members register on the club; open Attendees to see who is coming.",
+      "new": "New event",
+      "loadFailed": "The events could not be loaded.",
+      "empty": "No events here.",
+      "close": "Close",
+      "filterLabel": "Filter events",
+      "filters": {
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "all": "All"
+      },
+      "editTitle": "Edit event",
+      "newTitle": "New event",
+      "placement": {
+        "label": "Where it appears",
+        "club": "Experience Club only",
+        "main": "Main site only",
+        "both": "Both",
+        "hidden": "Hidden",
+        "hiddenHint": "Hidden events appear on neither site. Members cannot register.",
+        "badge": {
+          "club": "Club only",
+          "main": "Main site only",
+          "both": "Club + main site",
+          "hidden": "Hidden"
+        }
+      },
+      "fields": {
+        "title": "Title",
+        "start": "Starts",
+        "end": "Ends",
+        "endHint": "Optional, for events over several days.",
+        "location": "Location",
+        "tag": "Type",
+        "tier": "Who can register",
+        "tierShort": "Who",
+        "tierHint": "Members from this tier up (by their points). Vouchers still apply.",
+        "maxAttendees": "Max attendees (0 = no limit)",
+        "description": "Description",
+        "descriptionHint": "The club shows the whole text. On the main site the first paragraph is the card text and later paragraphs (after a blank line) form the small line below it.",
+        "program": "Program",
+        "programHint": "One item per line, e.g. \"09:00 Breakfast at the hotel\".",
+        "image": "Cover image",
+        "imageN": "Image {{n}}",
+        "addImage": "Add an image ({{n}} of {{max}})"
+      },
+      "price": {
+        "label": "Price",
+        "free": "Free",
+        "paid": "Paid",
+        "price": "Price (CHF)",
+        "discount": "Discount price (CHF)",
+        "discountHint": "Optional. What members pay instead, shown next to the struck-through price."
+      },
+      "errors": {
+        "title": "A title is required.",
+        "date": "Pick when the event starts.",
+        "endDate": "The end must be after the start.",
+        "max": "Max attendees: a whole number, 0 or more.",
+        "price": "Paid events need a price above 0 (e.g. 120 or 120.50).",
+        "discount": "The discount price must be above 0 and below the price.",
+        "image": "Image: an https address or a path.",
+        "membersUnavailable": "The member list could not be read from WalletTwo. Try again in a moment.",
+        "engageUnavailable": "Engage could not be read. Nothing was imported; try again later.",
+        "alreadyRegistered": "This member is already registered.",
+        "notMember": "This person is not a zai member.",
+        "notReady": "The events database is being updated. Try again in a minute."
+      },
+      "attendees": {
+        "label": "Attendees",
+        "open": "Attendees of {{title}}",
+        "title": "Attendees — {{title}}",
+        "full": "Full",
+        "export": "Export CSV",
+        "add": "Add a member",
+        "empty": "Nobody has registered yet.",
+        "remove": "Remove",
+        "removeTitle": "Remove this attendee?",
+        "removeBody": "{{name}} loses their place. They are not told automatically.",
+        "removePaid": "They paid {{amount}}. No refund is made from here: refund them in Stripe if needed.",
+        "removed": "Attendee removed.",
+        "removedPaid": "Attendee removed. Refund them in Stripe if needed.",
+        "added": "Member added.",
+        "addedByTeam": "Added by the team",
+        "addTitle": "Add a member",
+        "addIntro": "Pick a zai member to register for this event. No payment is taken and no e-mail is sent.",
+        "addFull": "The event is full; adding someone goes over the limit.",
+        "addConfirm": "Add",
+        "search": "Search by name or e-mail",
+        "members": "Members",
+        "noMatch": "No member matches.",
+        "loadFailed": "The attendees could not be loaded.",
+        "csv": {
+          "name": "Name",
+          "email": "E-mail",
+          "registered": "Registered",
+          "paid": "Paid (CHF)"
+        },
+        "count_one": "{{shown}} registered",
+        "count_few": "{{shown}} registered",
+        "count_many": "{{shown}} registered",
+        "count_other": "{{shown}} registered"
+      },
+      "import": {
+        "button": "Import from Engage",
+        "title": "Import events from Engage?",
+        "body": "Copies the events and attendees from Engage into this list, as Experience Club only. Events already here are skipped, so it is safe to run again.",
+        "confirm": "Import",
+        "done": "Import finished. Events added: {{imported}} · attendees: {{attendees}} · already here: {{skipped}}."
+      },
+      "count_one": "{{count}} event",
+      "count_few": "{{count}} events",
+      "count_many": "{{count}} events",
+      "count_other": "{{count}} events",
+      "tiers": {
+        "all": "All members",
+        "white": "White",
+        "blue": "Blue",
+        "red": "Red",
+        "black": "Black",
+        "diamond": "Diamond"
       }
     }
   },

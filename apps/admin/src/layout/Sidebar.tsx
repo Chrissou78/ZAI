@@ -29,7 +29,6 @@ export const NAV: Group[] = [
       { to: '/main/products', label: 'admin.nav.products', icon: BoxIcon },
       { to: '/main/orders', label: 'admin.nav.orders', icon: ReceiptIcon, badge: 'mainOrders' },
       { to: '/main/ski-requests', label: 'admin.nav.skiRequests', icon: MailIcon, badge: 'skiRequests' },
-      { to: '/main/events', label: 'admin.nav.events', icon: CalendarIcon },
     ],
   },
   {
@@ -43,7 +42,13 @@ export const NAV: Group[] = [
       { to: '/club/promos', label: 'admin.nav.promos', icon: PercentIcon },
     ],
   },
-  { label: 'admin.nav.content', items: [{ to: '/content/stories', label: 'admin.nav.stories', icon: StoryIcon }] },
+  {
+    label: 'admin.nav.content',
+    items: [
+      { to: '/content/stories', label: 'admin.nav.stories', icon: StoryIcon },
+      { to: '/content/events', label: 'admin.nav.events', icon: CalendarIcon },
+    ],
+  },
   {
     label: 'admin.nav.system',
     items: [

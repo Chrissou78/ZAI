@@ -1,79 +1,40 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DateTimeField } from '../../ui/DateTimeField'
-import { Dialog } from '../../ui/Dialog'
+import { Badge, type Tone } from '../../ui/Badge'
+import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { EmptyState } from '../../ui/EmptyState'
-import { Field } from '../../ui/Field'
 import { LoadError } from '../../ui/LoadError'
 import { PageHeader } from '../../ui/PageHeader'
 import { Table } from '../../ui/Table'
 import { useToast } from '../../ui/Toast'
-import { ImageField } from './ImageField'
-import { describeError, fetchMainEvents, saveMainEvent, type MainEvent } from './shopApi'
+import { EventAttendees } from './EventAttendees'
+import { EventEditor } from './EventEditor'
+import { eventsError, fetchEvents, importFromEngage, type AdminEvent } from './eventsApi'
+import { attendeeCount, eventPlacement, type EventPlacement } from './eventUtil'
 import './main.css'
 
-/** An ISO instant as the local value a datetime-local input wants. */
-const toLocalInput = (iso: string) => {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
-}
+type Filter = 'upcoming' | 'past' | 'all'
+const FILTERS: Filter[] = ['upcoming', 'past', 'all']
+const PLACE_TONE: Record<EventPlacement, Tone> = { club: 'accent', main: 'accent', both: 'ok', hidden: 'muted' }
 
-interface Draft {
-  id: string | null
-  title: string
-  date: string
-  location: string
-  tag: string
-  description: string
-  image_url: string
-  tier: string
-  max_attendees: string
-  show_on_main: boolean
-}
-
-const emptyDraft = (): Draft => ({
-  id: null,
-  title: '',
-  date: '',
-  location: '',
-  tag: 'community',
-  description: '',
-  image_url: '',
-  tier: 'all',
-  max_attendees: '0',
-  show_on_main: true,
-})
-
-const toDraft = (e: MainEvent): Draft => ({
-  id: e.id,
-  title: e.title,
-  date: toLocalInput(e.date),
-  location: e.location ?? '',
-  tag: e.tag ?? 'community',
-  description: e.description ?? '',
-  image_url: e.image_url ?? '',
-  tier: e.tier ?? 'all',
-  max_attendees: String(e.max_attendees ?? 0),
-  show_on_main: e.show_on_main,
-})
+const isPast = (e: Pick<AdminEvent, 'date' | 'end_date'>, now = Date.now()) => new Date(e.end_date ?? e.date).getTime() < now
 
 export default function EventsPage() {
   const { t, i18n } = useTranslation()
+  const L = (k: string, o?: Record<string, unknown>) => String(t(`adminStore.events.${k}`, o ?? {}))
   const toast = useToast()
-  const [events, setEvents] = useState<MainEvent[]>([])
+  const [events, setEvents] = useState<AdminEvent[]>([])
   const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
-  const [draft, setDraft] = useState<Draft | null>(null)
-  const [saving, setSaving] = useState(false)
-  const [uploading, setUploading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [filter, setFilter] = useState<Filter>('upcoming')
+  const [editing, setEditing] = useState<AdminEvent | 'new' | null>(null)
+  const [attendeesOf, setAttendeesOf] = useState<AdminEvent | null>(null)
+  const [importing, setImporting] = useState(false)
 
   const load = useCallback(async () => {
     setLoadFailed(false)
     try {
-      setEvents(await fetchMainEvents())
+      setEvents(await fetchEvents())
     } catch {
       setLoadFailed(true)
     } finally {
@@ -84,74 +45,44 @@ export default function EventsPage() {
     load()
   }, [load])
 
-  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+  const day = (iso: string) => new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+  const chf = (n: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'CHF', maximumFractionDigits: 2 }).format(n)
+  const when = (e: AdminEvent) => (e.end_date ? `${day(e.date)} – ${day(e.end_date)}` : day(e.date))
 
-  const toggle = async (e: MainEvent) => {
-    const next = !e.show_on_main
-    setEvents((list) => list.map((x) => (x.id === e.id ? { ...x, show_on_main: next } : x)))
+  const runImport = async () => {
     try {
-      await saveMainEvent(e.id, { show_on_main: next })
-    } catch (err) {
-      setEvents((list) => list.map((x) => (x.id === e.id ? { ...x, show_on_main: e.show_on_main } : x)))
-      toast(describeError(err, t), 'error')
-    }
-  }
-
-  const set = (p: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...p } : d))
-
-  const save = async () => {
-    if (!draft) return
-    const date = new Date(draft.date)
-    const max = Number(draft.max_attendees)
-    if (!draft.title.trim()) return setError(t('adminStore.mainSite.events.errors.title'))
-    if (!draft.date || Number.isNaN(date.getTime())) return setError(t('adminStore.mainSite.events.errors.date'))
-    if (!Number.isInteger(max) || max < 0) return setError(t('adminStore.mainSite.events.errors.max'))
-    if (draft.image_url.trim() && !/^(https:\/\/|\/)\S+$/.test(draft.image_url.trim())) {
-      return setError(t('adminStore.mainSite.events.errors.image'))
-    }
-    setSaving(true)
-    setError(null)
-    try {
-      await saveMainEvent(draft.id, {
-        title: draft.title.trim(),
-        date: date.toISOString(),
-        location: draft.location.trim(),
-        tag: draft.tag.trim() || 'community',
-        description: draft.description.trim(),
-        image_url: draft.image_url.trim(),
-        tier: draft.tier.trim() || 'all',
-        max_attendees: max,
-        show_on_main: draft.show_on_main,
-      })
-      setDraft(null)
-      toast(t('admin.app.saved'))
+      const r = await importFromEngage()
+      setImporting(false)
+      toast(L('import.done', { imported: r.imported, skipped: r.skipped, attendees: r.attendees }))
       load()
     } catch (e) {
-      setError(describeError(e, t))
-    } finally {
-      setSaving(false)
+      setImporting(false)
+      toast(eventsError(e, t), 'error')
     }
   }
 
   const ready = !loading && !loadFailed
+  const shown = events
+    .filter((e) => filter === 'all' || (filter === 'past') === isPast(e))
+    // Upcoming: soonest first. Past and all: most recent first (the server's order).
+    .sort((a, b) => (filter === 'upcoming' ? a.date.localeCompare(b.date) : 0))
 
   return (
     <>
       <PageHeader
-        eyebrow={t('admin.nav.mainSite')}
+        eyebrow={t('admin.nav.content')}
         title={t('admin.nav.events')}
+        subtitle={L('subtitle')}
         actions={
           ready && (
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={() => {
-                setError(null)
-                setDraft(emptyDraft())
-              }}
-            >
-              {t('adminStore.mainSite.events.new')}
-            </button>
+            <>
+              <button type="button" className="btn" onClick={() => setImporting(true)}>
+                {L('import.button')}
+              </button>
+              <button type="button" className="btn btn--primary" onClick={() => setEditing('new')}>
+                {L('new')}
+              </button>
+            </>
           )
         }
       />
@@ -161,122 +92,128 @@ export default function EventsPage() {
           {t('adminStore.common.loading')}
         </p>
       )}
-      {!loading && loadFailed && <LoadError onRetry={load} message={t('adminStore.mainSite.events.loadFailed')} />}
-      {ready && events.length === 0 && <EmptyState title={t('adminStore.mainSite.events.empty')} />}
+      {!loading && loadFailed && <LoadError onRetry={load} message={L('loadFailed')} />}
 
-      {ready && events.length > 0 && (
-        <>
-          <p className="m-count" style={{ marginBottom: 12 }}>
-            {t('adminStore.mainSite.events.count', { count: events.length, shown: events.filter((e) => e.show_on_main).length })}
-          </p>
-          <Table
-            maxHeight="none"
-            rows={events}
-            rowKey={(e) => e.id}
-            columns={[
-              {
-                key: 'title',
-                header: t('adminStore.mainSite.events.fields.title'),
-                render: (e) => (
-                  <>
-                    <div className="m-pname">{e.title}</div>
-                    <div className="m-pmeta">
-                      {fmt(e.date)}
-                      {e.location ? ` · ${e.location}` : ''}
-                    </div>
-                  </>
-                ),
+      {ready && (
+        <div className="m-bar">
+          <p className="m-count">{L('count', { count: shown.length })}</p>
+          <div className="m-chips" role="tablist" aria-label={L('filterLabel')}>
+            {FILTERS.map((f) => (
+              <button key={f} type="button" role="tab" aria-selected={filter === f} className="m-chip" onClick={() => setFilter(f)}>
+                {L(`filters.${f}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {ready && shown.length === 0 && <EmptyState title={L('empty')} />}
+
+      {ready && shown.length > 0 && (
+        <Table
+          maxHeight="none"
+          rows={shown}
+          rowKey={(e) => e.id}
+          columns={[
+            {
+              key: 'title',
+              header: L('fields.title'),
+              render: (e) => (
+                <>
+                  <div className="m-pname">{e.title}</div>
+                  <div className="m-pmeta">
+                    {when(e)}
+                    {e.location ? ` · ${e.location}` : ''}
+                  </div>
+                </>
+              ),
+            },
+            {
+              key: 'place',
+              header: L('placement.label'),
+              nowrap: true,
+              render: (e) => {
+                const p = eventPlacement(e)
+                return <Badge tone={PLACE_TONE[p]}>{L(`placement.badge.${p}`)}</Badge>
               },
-              {
-                key: 'show',
-                header: t('adminStore.mainSite.show'),
-                nowrap: true,
-                render: (e) => (
-                  <label className="m-erow-check">
-                    <input type="checkbox" checked={e.show_on_main} onChange={() => toggle(e)} />
-                    {t('adminStore.mainSite.show')}
-                  </label>
+            },
+            {
+              key: 'price',
+              header: L('price.label'),
+              nowrap: true,
+              render: (e) =>
+                e.price_chf > 0 ? (
+                  <span>
+                    {e.discount_price_chf != null ? (
+                      <>
+                        <s className="m-dim">{chf(e.price_chf)}</s> {chf(e.discount_price_chf)}
+                      </>
+                    ) : (
+                      chf(e.price_chf)
+                    )}
+                  </span>
+                ) : (
+                  <Badge tone="ok">{L('price.free')}</Badge>
                 ),
-              },
-              {
-                key: 'edit',
-                header: <span className="visually-hidden">{t('adminStore.common.edit')}</span>,
-                align: 'right',
-                width: 80,
-                render: (e) => (
-                  <button
-                    type="button"
-                    className="btn btn--sm"
-                    onClick={() => {
-                      setError(null)
-                      setDraft(toDraft(e))
-                    }}
-                  >
-                    {t('adminStore.common.edit')}
-                  </button>
-                ),
-              },
-            ]}
-          />
-          <p className="m-hint">{t('adminStore.mainSite.events.hint')}</p>
-        </>
+            },
+            {
+              key: 'tier',
+              header: L('fields.tierShort'),
+              nowrap: true,
+              render: (e) => (e.tier && e.tier !== 'all' ? L(`tiers.${e.tier}`) : <span className="m-dim">{L('tiers.all')}</span>),
+            },
+            {
+              key: 'attendees',
+              header: L('attendees.label'),
+              nowrap: true,
+              render: (e) => (
+                <button type="button" className="btn btn--sm" onClick={() => setAttendeesOf(e)} aria-label={L('attendees.open', { title: e.title })}>
+                  {attendeeCount(e.attendees, e.max_attendees)}
+                </button>
+              ),
+            },
+            {
+              key: 'edit',
+              header: <span className="visually-hidden">{t('adminStore.common.edit')}</span>,
+              align: 'right',
+              width: 80,
+              render: (e) => (
+                <button type="button" className="btn btn--sm" onClick={() => setEditing(e)}>
+                  {t('adminStore.common.edit')}
+                </button>
+              ),
+            },
+          ]}
+        />
       )}
 
-      {draft && (
-        <Dialog
-          title={draft.id ? t('adminStore.mainSite.events.editTitle') : t('adminStore.mainSite.events.newTitle')}
-          onClose={() => setDraft(null)}
-          footer={
-            <>
-              {error && (
-                <p className="m-error m-foot-msg" role="alert">
-                  {error}
-                </p>
-              )}
-              <button type="button" className="btn" onClick={() => setDraft(null)}>
-                {t('adminStore.common.cancel')}
-              </button>
-              <button type="button" className="btn btn--primary" onClick={save} disabled={saving || uploading}>
-                {saving ? t('adminStore.common.saving') : draft.id ? t('adminStore.common.update') : t('adminStore.common.create')}
-              </button>
-            </>
-          }
-        >
-          <div className="m-stack">
-            <Field label={t('adminStore.mainSite.events.fields.title')}>
-              <input value={draft.title} maxLength={200} onChange={(e) => set({ title: e.target.value })} />
-            </Field>
-            <div className="m-grid2">
-              <Field label={t('adminStore.mainSite.events.fields.date')}>
-                <DateTimeField value={draft.date} onChange={(v) => set({ date: v })} />
-              </Field>
-              <Field label={t('adminStore.mainSite.events.fields.location')}>
-                <input value={draft.location} maxLength={300} onChange={(e) => set({ location: e.target.value })} />
-              </Field>
-              <Field label={t('adminStore.mainSite.events.fields.tag')}>
-                <input value={draft.tag} maxLength={40} onChange={(e) => set({ tag: e.target.value })} />
-              </Field>
-              <Field label={t('adminStore.mainSite.events.fields.maxAttendees')}>
-                <input inputMode="numeric" value={draft.max_attendees} onChange={(e) => set({ max_attendees: e.target.value })} />
-              </Field>
-            </div>
-            <Field label={t('adminStore.mainSite.events.fields.description')} hint={t('adminStore.mainSite.events.descriptionHelp')}>
-              <textarea value={draft.description} maxLength={5000} onChange={(e) => set({ description: e.target.value })} />
-            </Field>
-            <ImageField
-              label={t('adminStore.mainSite.events.fields.image')}
-              value={draft.image_url}
-              placeholder="https://..."
-              onChange={(u) => set({ image_url: u })}
-              onError={setError}
-              onBusy={setUploading}
-            />
-            <label className="m-check">
-              <input type="checkbox" checked={draft.show_on_main} onChange={(e) => set({ show_on_main: e.target.checked })} />
-              {t('adminStore.mainSite.show')}
-            </label>
-          </div>
-        </Dialog>
+      {editing && (
+        <EventEditor
+          event={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null)
+            toast(t('admin.app.saved'))
+            load()
+          }}
+        />
+      )}
+
+      {attendeesOf && (
+        <EventAttendees
+          event={attendeesOf}
+          onClose={() => setAttendeesOf(null)}
+          onChanged={(count) => setEvents((list) => list.map((x) => (x.id === attendeesOf.id ? { ...x, attendees: count } : x)))}
+        />
+      )}
+
+      {importing && (
+        <ConfirmDialog
+          title={L('import.title')}
+          body={<p>{L('import.body')}</p>}
+          confirmLabel={L('import.confirm')}
+          onConfirm={runImport}
+          onCancel={() => setImporting(false)}
+        />
       )}
     </>
   )

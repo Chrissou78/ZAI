@@ -839,34 +839,6 @@
         "body": "Texte du site principal",
         "bodyHint": "Séparez les paragraphes par une ligne vide.",
         "exclusiveWarning": "Cette story est réservée aux membres mais aussi affichée sur le site principal : son titre, son texte et son image y deviennent publics. Le lien média reste dans le club."
-      },
-      "events": {
-        "new": "Nouvel événement",
-        "loadFailed": "Les événements n'ont pas pu être chargés.",
-        "empty": "Aucun événement pour le moment.",
-        "hint": "Ces événements sont dans la base du club et alimentent uniquement le site principal. Les réservations du club viennent toujours du fournisseur d'événements.",
-        "editTitle": "Modifier l'événement",
-        "newTitle": "Nouvel événement",
-        "errors": {
-          "title": "Un titre est requis.",
-          "date": "Choisissez une date et une heure valides.",
-          "max": "Participants max. : un nombre entier, 0 ou plus.",
-          "image": "Image : une adresse https ou un chemin."
-        },
-        "fields": {
-          "title": "Titre",
-          "date": "Date et heure",
-          "location": "Lieu",
-          "tag": "Type",
-          "maxAttendees": "Participants max. (0 = illimité)",
-          "description": "Description",
-          "image": "Adresse de l'image"
-        },
-        "descriptionHelp": "Le premier paragraphe est le texte de la carte de l'événement ; les paragraphes suivants (après une ligne vide) forment la petite ligne de détails en dessous.",
-        "count_one": "{{count}} événement, {{shown}} sur le site principal",
-        "count_other": "{{count}} événements, {{shown}} sur le site principal",
-        "count_few": "{{count}} événements, {{shown}} sur le site principal",
-        "count_many": "{{count}} événements, {{shown}} sur le site principal"
       }
     },
     "stories": {
@@ -889,6 +861,130 @@
           "main": "Site principal uniquement",
           "both": "Club + site principal"
         }
+      }
+    },
+    "events": {
+      "subtitle": "Une seule liste pour l’Experience Club et le site principal. Les membres s’inscrivent sur le club ; ouvrez Participants pour voir qui vient.",
+      "new": "Nouvel événement",
+      "loadFailed": "Impossible de charger les événements.",
+      "empty": "Aucun événement ici.",
+      "close": "Fermer",
+      "filterLabel": "Filtrer les événements",
+      "filters": {
+        "upcoming": "À venir",
+        "past": "Passés",
+        "all": "Tous"
+      },
+      "editTitle": "Modifier l’événement",
+      "newTitle": "Nouvel événement",
+      "placement": {
+        "label": "Où il apparaît",
+        "club": "Experience Club uniquement",
+        "main": "Site principal uniquement",
+        "both": "Les deux",
+        "hidden": "Masqué",
+        "hiddenHint": "Un événement masqué n’apparaît sur aucun site. Les inscriptions sont impossibles.",
+        "badge": {
+          "club": "Club uniquement",
+          "main": "Site principal uniquement",
+          "both": "Club + site principal",
+          "hidden": "Masqué"
+        }
+      },
+      "fields": {
+        "title": "Titre",
+        "start": "Début",
+        "end": "Fin",
+        "endHint": "Facultatif, pour les événements sur plusieurs jours.",
+        "location": "Lieu",
+        "tag": "Type",
+        "tier": "Qui peut s’inscrire",
+        "tierShort": "Qui",
+        "tierHint": "Les membres à partir de ce niveau (selon leurs points). Les bons restent valables.",
+        "maxAttendees": "Participants max. (0 = sans limite)",
+        "description": "Description",
+        "descriptionHint": "Le club affiche tout le texte. Sur le site principal, le premier paragraphe est le texte de la carte et les suivants (après une ligne vide) forment la petite ligne en dessous.",
+        "program": "Programme",
+        "programHint": "Un élément par ligne, p. ex. « 09:00 Petit-déjeuner à l’hôtel ».",
+        "image": "Image de couverture",
+        "imageN": "Image {{n}}",
+        "addImage": "Ajouter une image ({{n}} sur {{max}})"
+      },
+      "price": {
+        "label": "Prix",
+        "free": "Gratuit",
+        "paid": "Payant",
+        "price": "Prix (CHF)",
+        "discount": "Prix réduit (CHF)",
+        "discountHint": "Facultatif. Ce que paient les membres à la place, affiché à côté du prix barré."
+      },
+      "errors": {
+        "title": "Un titre est requis.",
+        "date": "Choisissez le début de l’événement.",
+        "endDate": "La fin doit être après le début.",
+        "max": "Participants max. : un nombre entier, 0 ou plus.",
+        "price": "Un événement payant demande un prix supérieur à 0 (p. ex. 120 ou 120.50).",
+        "discount": "Le prix réduit doit être supérieur à 0 et inférieur au prix.",
+        "image": "Image : une adresse https ou un chemin.",
+        "membersUnavailable": "Impossible de lire la liste des membres sur WalletTwo. Réessayez dans un instant.",
+        "engageUnavailable": "Impossible de lire Engage. Rien n’a été importé ; réessayez plus tard.",
+        "alreadyRegistered": "Ce membre est déjà inscrit.",
+        "notMember": "Cette personne n’est pas membre zai.",
+        "notReady": "La base des événements est en cours de mise à jour. Réessayez dans une minute."
+      },
+      "attendees": {
+        "label": "Participants",
+        "open": "Participants de {{title}}",
+        "title": "Participants — {{title}}",
+        "full": "Complet",
+        "export": "Exporter en CSV",
+        "add": "Ajouter un membre",
+        "empty": "Personne n’est encore inscrit.",
+        "remove": "Retirer",
+        "removeTitle": "Retirer ce participant ?",
+        "removeBody": "{{name}} perd sa place. La personne n’est pas prévenue automatiquement.",
+        "removePaid": "Payé : {{amount}}. Aucun remboursement n’est fait ici : remboursez dans Stripe si nécessaire.",
+        "removed": "Participant retiré.",
+        "removedPaid": "Participant retiré. Remboursez dans Stripe si nécessaire.",
+        "added": "Membre ajouté.",
+        "addedByTeam": "Ajouté par l’équipe",
+        "addTitle": "Ajouter un membre",
+        "addIntro": "Choisissez un membre zai à inscrire. Aucun paiement n’est demandé et aucun e-mail n’est envoyé.",
+        "addFull": "L’événement est complet ; l’ajout dépasse la limite.",
+        "addConfirm": "Ajouter",
+        "search": "Rechercher par nom ou e-mail",
+        "members": "Membres",
+        "noMatch": "Aucun membre ne correspond.",
+        "loadFailed": "Impossible de charger les participants.",
+        "csv": {
+          "name": "Nom",
+          "email": "E-mail",
+          "registered": "Inscrit le",
+          "paid": "Payé (CHF)"
+        },
+        "count_one": "{{shown}} inscrit",
+        "count_few": "{{shown}} inscrits",
+        "count_many": "{{shown}} inscrits",
+        "count_other": "{{shown}} inscrits"
+      },
+      "import": {
+        "button": "Importer depuis Engage",
+        "title": "Importer les événements depuis Engage ?",
+        "body": "Copie les événements et participants d’Engage dans cette liste, en « Experience Club uniquement ». Les événements déjà présents sont ignorés : on peut relancer sans risque.",
+        "confirm": "Importer",
+        "done": "Import terminé. Événements ajoutés : {{imported}} · participants : {{attendees}} · déjà présents : {{skipped}}."
+      },
+      "count_one": "{{count}} événement",
+      "count_few": "{{count}} événements",
+      "count_many": "{{count}} événements",
+      "count_other": "{{count}} événements",
+      "tiers": {
+        "all": "Tous les membres",
+        "white": "White",
+        "blue": "Blue",
+        "red": "Red",
+        "black": "Black",
+        "diamond": "Diamond"
       }
     }
   },

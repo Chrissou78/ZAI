@@ -160,31 +160,6 @@ export function readAsDataUri(file: File): Promise<string> {
   });
 }
 
-/** Events kept in the club database (shown on the main site when flagged). */
-export interface MainEvent {
-  id: string;
-  title: string;
-  tag: string;
-  location: string;
-  date: string;
-  description: string;
-  image_url: string | null;
-  tier: string;
-  max_attendees: number;
-  show_on_main: boolean;
-}
-
-export async function fetchMainEvents(): Promise<MainEvent[]> {
-  return unwrap(await api.get<Envelope<MainEvent[]>>('/events/admin'), 'load failed');
-}
-
-export async function saveMainEvent(id: string | null, input: Partial<Omit<MainEvent, 'id'>>): Promise<void> {
-  const r = id
-    ? await api.put(`/events/admin/${enc(id)}`, input)
-    : await api.post('/events/admin', input);
-  unwrap(r, 'save failed');
-}
-
 export type OrderFilter = 'to_ship' | 'shipped' | 'pending' | 'expired' | 'cancelled' | 'all';
 export interface ShopOrderLine { variantId: string; sku: string; productName: string; label: string; unitPrice: number; qty: number }
 export interface ShopOrder {

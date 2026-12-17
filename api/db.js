@@ -12,6 +12,7 @@ let dbReady = false;
 let mediaMainCols = false;
 let eventsMainCol = false;
 let mediaClubCol = false;
+let eventsClubCols = false;
 let shopTables = false;
 
 /** True when media_stories has show_on_main, slug and body. */
@@ -23,6 +24,9 @@ export function mediaClubColumn() { return mediaClubCol; }
 /** True when events has show_on_main. */
 export function eventsMainColumn() { return eventsMainCol; }
 
+/** True when events has the club columns (show_in_club, prices, program, gallery …): club events come from this table. */
+export function eventsClubColumns() { return eventsClubCols; }
+
 /** True once initDB created (or found) the shop tables. */
 export function shopTablesReady() { return shopTables; }
 
@@ -30,7 +34,7 @@ export function shopTablesReady() { return shopTables; }
 export function setSchemaFlagsForTests({ media, events, shop } = {}) {
   if (shop !== undefined) shopTables = shop;
   if (media !== undefined) { mediaMainCols = media; mediaClubCol = media; }
-  if (events !== undefined) eventsMainCol = events;
+  if (events !== undefined) { eventsMainCol = events; eventsClubCols = events; }
 }
 
 /**
@@ -854,6 +858,29 @@ async function runInitDB() {
     }
     // Where a story shows: the club (show_in_club), the main site (show_on_main), or both.
     // Its own ALTER, so a failure here never hides the main-site columns above.
+    // Club events managed in the admin (no longer read from Engage): where an
+    // event shows, its price, program and gallery, and who registered.
+    if (eventsMainCol) {
+      try {
+        await alterWithLockTimeout(client, `
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS show_in_club BOOLEAN NOT NULL DEFAULT false;
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS end_date TIMESTAMPTZ;
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS price_chf NUMERIC(10,2) NOT NULL DEFAULT 0;
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS discount_price_chf NUMERIC(10,2);
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS program TEXT NOT NULL DEFAULT '';
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS gallery JSONB NOT NULL DEFAULT '[]';
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS imported_from TEXT;
+          ALTER TABLE event_registrations ADD COLUMN IF NOT EXISTS name TEXT NOT NULL DEFAULT '';
+          ALTER TABLE event_registrations ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
+          ALTER TABLE event_registrations ADD COLUMN IF NOT EXISTS added_by TEXT;
+        `);
+        eventsClubCols = true;
+      } catch (err) {
+        eventsClubCols = await columnsExist(pool, 'events', ['show_in_club', 'end_date', 'price_chf', 'discount_price_chf', 'program', 'gallery', 'imported_from'])
+          && await columnsExist(pool, 'event_registrations', ['name', 'email', 'added_by']);
+        console.error('[DB] Could not add the club columns to events — the club shows no events. Detail:', err.message);
+      }
+    }
     if (mediaMainCols) {
       try {
         await alterWithLockTimeout(client, `

@@ -839,34 +839,6 @@
         "body": "Text pro hlavní web",
         "bodyHint": "Odstavce oddělte prázdným řádkem.",
         "exclusiveWarning": "Tento příběh je jen pro členy, ale zobrazuje se i na hlavním webu: jeho název, text a obrázek tam budou veřejné. Odkaz na média zůstává v klubu."
-      },
-      "events": {
-        "new": "Nová akce",
-        "loadFailed": "Akce se nepodařilo načíst.",
-        "empty": "Zatím žádné akce.",
-        "hint": "Tyto akce jsou v databázi klubu a slouží jen hlavnímu webu. Klubové rezervace stále pocházejí od poskytovatele akcí.",
-        "editTitle": "Upravit akci",
-        "newTitle": "Nová akce",
-        "errors": {
-          "title": "Název je povinný.",
-          "date": "Vyberte platné datum a čas.",
-          "max": "Max. účastníků: celé číslo, 0 nebo více.",
-          "image": "Obrázek: adresa https nebo cesta."
-        },
-        "fields": {
-          "title": "Název",
-          "date": "Datum a čas",
-          "location": "Místo",
-          "tag": "Typ",
-          "maxAttendees": "Max. účastníků (0 = bez limitu)",
-          "description": "Popis",
-          "image": "Adresa obrázku"
-        },
-        "descriptionHelp": "První odstavec je text na kartě akce; další odstavce (po prázdném řádku) tvoří malý řádek s podrobnostmi pod ním.",
-        "count_one": "{{count}} akce, {{shown}} na hlavním webu",
-        "count_other": "{{count}} akcí, {{shown}} na hlavním webu",
-        "count_few": "{{count}} akce, {{shown}} na hlavním webu",
-        "count_many": "{{count}} akce, {{shown}} na hlavním webu"
       }
     },
     "stories": {
@@ -889,6 +861,130 @@
           "main": "Pouze hlavní web",
           "both": "Klub + hlavní web"
         }
+      }
+    },
+    "events": {
+      "subtitle": "Jeden seznam pro Experience Club i hlavní web. Členové se registrují v klubu; kdo přijde, uvidíte pod Účastníky.",
+      "new": "Nová akce",
+      "loadFailed": "Akce se nepodařilo načíst.",
+      "empty": "Žádné akce.",
+      "close": "Zavřít",
+      "filterLabel": "Filtrovat akce",
+      "filters": {
+        "upcoming": "Nadcházející",
+        "past": "Proběhlé",
+        "all": "Vše"
+      },
+      "editTitle": "Upravit akci",
+      "newTitle": "Nová akce",
+      "placement": {
+        "label": "Kde se zobrazí",
+        "club": "Jen Experience Club",
+        "main": "Jen hlavní web",
+        "both": "Obojí",
+        "hidden": "Skrytá",
+        "hiddenHint": "Skrytá akce se nezobrazí na žádném webu. Registrace nejsou možné.",
+        "badge": {
+          "club": "Jen klub",
+          "main": "Jen hlavní web",
+          "both": "Klub + hlavní web",
+          "hidden": "Skrytá"
+        }
+      },
+      "fields": {
+        "title": "Název",
+        "start": "Začátek",
+        "end": "Konec",
+        "endHint": "Volitelné, pro vícedenní akce.",
+        "location": "Místo",
+        "tag": "Typ",
+        "tier": "Kdo se může registrovat",
+        "tierShort": "Kdo",
+        "tierHint": "Členové od této úrovně výše (podle bodů). Poukazy platí dál.",
+        "maxAttendees": "Max. účastníků (0 = bez limitu)",
+        "description": "Popis",
+        "descriptionHint": "Klub zobrazí celý text. Na hlavním webu je první odstavec textem karty a další odstavce (po prázdném řádku) tvoří malý řádek pod ním.",
+        "program": "Program",
+        "programHint": "Jedna položka na řádek, např. „09:00 Snídaně v hotelu“.",
+        "image": "Titulní obrázek",
+        "imageN": "Obrázek {{n}}",
+        "addImage": "Přidat obrázek ({{n}} z {{max}})"
+      },
+      "price": {
+        "label": "Cena",
+        "free": "Zdarma",
+        "paid": "Placená",
+        "price": "Cena (CHF)",
+        "discount": "Zlevněná cena (CHF)",
+        "discountHint": "Volitelné. Kolik členové zaplatí místo toho; zobrazí se vedle přeškrtnuté ceny."
+      },
+      "errors": {
+        "title": "Název je povinný.",
+        "date": "Vyberte začátek akce.",
+        "endDate": "Konec musí být po začátku.",
+        "max": "Max. účastníků: celé číslo, 0 nebo více.",
+        "price": "Placená akce potřebuje cenu vyšší než 0 (např. 120 nebo 120.50).",
+        "discount": "Zlevněná cena musí být vyšší než 0 a nižší než cena.",
+        "image": "Obrázek: adresa https nebo cesta.",
+        "membersUnavailable": "Seznam členů se nepodařilo načíst z WalletTwo. Zkuste to za chvíli znovu.",
+        "engageUnavailable": "Engage se nepodařilo načíst. Nic nebylo importováno; zkuste to později.",
+        "alreadyRegistered": "Tento člen je již registrován.",
+        "notMember": "Tato osoba není členem zai.",
+        "notReady": "Databáze akcí se právě aktualizuje. Zkuste to za minutu."
+      },
+      "attendees": {
+        "label": "Účastníci",
+        "open": "Účastníci akce {{title}}",
+        "title": "Účastníci — {{title}}",
+        "full": "Obsazeno",
+        "export": "Export CSV",
+        "add": "Přidat člena",
+        "empty": "Zatím se nikdo neregistroval.",
+        "remove": "Odebrat",
+        "removeTitle": "Odebrat účastníka?",
+        "removeBody": "{{name}} přijde o místo. Automaticky o tom informován nebude.",
+        "removePaid": "Zaplatil(a) {{amount}}. Zde se nic nevrací: případně vraťte ve Stripe.",
+        "removed": "Účastník odebrán.",
+        "removedPaid": "Účastník odebrán. Případně vraťte platbu ve Stripe.",
+        "added": "Člen přidán.",
+        "addedByTeam": "Přidáno týmem",
+        "addTitle": "Přidat člena",
+        "addIntro": "Vyberte člena zai k registraci. Nic se neúčtuje a neposílá se žádný e-mail.",
+        "addFull": "Akce je obsazená; přidáním se překročí limit.",
+        "addConfirm": "Přidat",
+        "search": "Hledat podle jména nebo e-mailu",
+        "members": "Členové",
+        "noMatch": "Žádný člen neodpovídá.",
+        "loadFailed": "Účastníky se nepodařilo načíst.",
+        "csv": {
+          "name": "Jméno",
+          "email": "E-mail",
+          "registered": "Registrace",
+          "paid": "Zaplaceno (CHF)"
+        },
+        "count_one": "{{shown}} registrován",
+        "count_few": "{{shown}} registrovaní",
+        "count_many": "{{shown}} registrovaných",
+        "count_other": "{{shown}} registrovaných"
+      },
+      "import": {
+        "button": "Importovat z Engage",
+        "title": "Importovat akce z Engage?",
+        "body": "Zkopíruje akce a účastníky z Engage do tohoto seznamu jako „Jen Experience Club“. Akce, které tu už jsou, se přeskočí, takže opakované spuštění je bezpečné.",
+        "confirm": "Importovat",
+        "done": "Import dokončen. Přidané akce: {{imported}} · účastníci: {{attendees}} · již existující: {{skipped}}."
+      },
+      "count_one": "{{count}} akce",
+      "count_few": "{{count}} akce",
+      "count_many": "{{count}} akcí",
+      "count_other": "{{count}} akcí",
+      "tiers": {
+        "all": "Všichni členové",
+        "white": "White",
+        "blue": "Blue",
+        "red": "Red",
+        "black": "Black",
+        "diamond": "Diamond"
       }
     }
   },

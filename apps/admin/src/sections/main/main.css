@@ -103,3 +103,22 @@
 .m-imghint { margin: 0; font-size: 13px; color: var(--muted); }
 .m-imglist { display: grid; gap: 20px; justify-items: start; }
 .m-imglist > .m-imgrow { width: 100%; }
+
+/* Events: placement with four choices, Free / Paid, attendee table */
+.c-place.m-place4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.c-place.m-place2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 320px; }
+.m-price { margin-bottom: 0; }
+.m-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.m-tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.m-atable { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.m-atable th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--muted-soft); }
+.m-atable td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.m-atable tr:last-child td { border-bottom: 0; }
+.m-atable .m-pmeta { display: inline-block; }
+.m-nowrap { white-space: nowrap; }
+.m-right { text-align: right; }
+@media (max-width: 640px) {
+  .c-place.m-place4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c-place.m-place4 .c-place__opt:nth-child(3) { border-left: 0; }
+  .c-place.m-place4 .c-place__opt:nth-child(n + 3) { border-top: 1px solid var(--line-strong); }
+}
