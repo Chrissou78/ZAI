@@ -789,7 +789,12 @@
         "archive": "归档商品",
         "archiveConfirm": "归档 {{name}}？它将从主站和此列表中消失。",
         "variants": "变体与库存",
-        "variantsAfterSave": "请先保存商品，然后在此添加变体。"
+        "variantsAfterSave": "请先保存商品，然后在此添加变体。",
+        "mainImage": "主图",
+        "imageN": "图片 {{n}}",
+        "addImage": "添加图片（额外 {{n}}/4）",
+        "removeImage": "移除",
+        "imagesHint": "最多 5 张图片。第一张为主图；产品页只显示已添加的图片。"
       }
     },
     "mainSite": {

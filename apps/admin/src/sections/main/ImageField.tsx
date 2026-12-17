@@ -11,6 +11,7 @@ export function ImageField({
   onChange,
   onError,
   onBusy,
+  onRemove,
   placeholder,
 }: {
   label: string
@@ -20,6 +21,8 @@ export function ImageField({
   onError: (message: string) => void
   /** Lets the form keep Save disabled while a file is uploading. */
   onBusy?: (busy: boolean) => void
+  /** Shows a Remove button next to Upload. */
+  onRemove?: () => void
   placeholder?: string
 }) {
   const { t } = useTranslation()
@@ -60,9 +63,16 @@ export function ImageField({
             e.target.value = ''
           }}
         />
-        <button type="button" className="btn btn--sm" disabled={busy} onClick={() => input.current?.click()}>
-          {busy ? t('adminStore.shop.editor.uploading') : t('adminStore.shop.editor.upload')}
-        </button>
+        <div className="m-imgactions">
+          <button type="button" className="btn btn--sm" disabled={busy} onClick={() => input.current?.click()}>
+            {busy ? t('adminStore.shop.editor.uploading') : t('adminStore.shop.editor.upload')}
+          </button>
+          {onRemove && (
+            <button type="button" className="btn btn--sm btn--ghost" disabled={busy} onClick={onRemove}>
+              {t('adminStore.shop.editor.removeImage')}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )

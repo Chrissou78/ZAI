@@ -789,7 +789,12 @@
         "archive": "Archivovat produkt",
         "archiveConfirm": "Archivovat {{name}}? Zmizí z hlavního webu i z tohoto seznamu.",
         "variants": "Varianty a zásoby",
-        "variantsAfterSave": "Nejdříve produkt uložte, potom zde přidejte varianty."
+        "variantsAfterSave": "Nejdříve produkt uložte, potom zde přidejte varianty.",
+        "mainImage": "Hlavní obrázek",
+        "imageN": "Obrázek {{n}}",
+        "addImage": "Přidat obrázek ({{n}} ze 4 dalších)",
+        "removeImage": "Odebrat",
+        "imagesHint": "Až 5 obrázků. První je hlavní; stránka produktu ukáže jen přidané obrázky."
       }
     },
     "mainSite": {

@@ -757,6 +757,7 @@ async function runInitDB() {
           card JSONB NOT NULL DEFAULT '{}',
           created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
         );
+        ALTER TABLE shop_products ADD COLUMN IF NOT EXISTS gallery JSONB NOT NULL DEFAULT '[]';
         CREATE TABLE IF NOT EXISTS shop_variants (
           id TEXT PRIMARY KEY,
           product_id TEXT NOT NULL REFERENCES shop_products(id) ON DELETE CASCADE,

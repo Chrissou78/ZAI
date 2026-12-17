@@ -789,7 +789,12 @@
         "archive": "Produkt archivieren",
         "archiveConfirm": "{{name}} archivieren? Es verschwindet von der Hauptseite und aus dieser Liste.",
         "variants": "Varianten und Bestand",
-        "variantsAfterSave": "Zuerst das Produkt speichern, dann hier die Varianten hinzufügen."
+        "variantsAfterSave": "Zuerst das Produkt speichern, dann hier die Varianten hinzufügen.",
+        "mainImage": "Hauptbild",
+        "imageN": "Bild {{n}}",
+        "addImage": "Bild hinzufügen ({{n}} von 4 weiteren)",
+        "removeImage": "Entfernen",
+        "imagesHint": "Bis zu 5 Bilder. Das erste ist das Hauptbild; die Produktseite zeigt nur die hinzugefügten Bilder."
       }
     },
     "mainSite": {

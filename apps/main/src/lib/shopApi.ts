@@ -88,6 +88,7 @@ export interface ApiProduct {
   source?: string | null
   priceChf: number
   imageUrl?: string | null
+  gallery?: unknown
   card?: { name?: string; img?: string; kicker?: string; terrain?: string; tone?: string; isNew?: boolean } | null
   variants?: ApiVariant[]
 }
@@ -117,8 +118,8 @@ export function toProduct(a: ApiProduct): Product {
     price: Number(a.priceChf),
     tagline: text(a.tagline),
     img: text(a.imageUrl),
-    // The API has one image per product; a later club change can fill this.
-    gallery: [],
+    // Extra images set in the admin (at most 4); unused slots simply do not exist.
+    gallery: Array.isArray(a.gallery) ? a.gallery.filter((u): u is string => typeof u === 'string' && u !== '') : [],
     surface: text(a.surface),
     core: text(a.core),
     lead: text(a.lead),

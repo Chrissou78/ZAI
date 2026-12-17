@@ -51,6 +51,8 @@ describe('validation', () => {
     [{ imageUrl: 5 }], [{ imageUrl: 'http://x.ch/a.png' }], [{ imageUrl: 'javascript:alert(1)' }],
     [{ strip: {} }], [{ strip: { a: 'b' } }], [{ strip: 'Waist' }], [{ strip: [1] }], [{ strip: [''] }],
     [{ strip: ['x'.repeat(201)] }], [{ strip: Array(101).fill('Waist') }],
+    [{ gallery: 'https://x.ch/a.png' }], [{ gallery: [5] }], [{ gallery: ['http://x.ch/a.png'] }],
+    [{ gallery: Array(5).fill('https://x.ch/a.png') }],
   ])('rejects %j', (over) => {
     expect(validateProductInput(base(over)).ok).toBe(false);
   });
@@ -66,6 +68,12 @@ describe('validation', () => {
     const s = validateProductInput(base({ strip: ['Waist', 'x'.repeat(200)] }));
     expect(s.ok).toBe(true);
     expect(s.value.strip).toEqual(['Waist', 'x'.repeat(200)]);
+  });
+  it('takes up to 4 extra images, drops blanks, and leaves an absent gallery undefined', () => {
+    const g = validateProductInput(base({ gallery: [' https://x.ch/1.png ', '', '/assets/2.png', 'https://x.ch/3.png', 'https://x.ch/4.png'] }));
+    expect(g.ok).toBe(true);
+    expect(g.value.gallery).toEqual(['https://x.ch/1.png', '/assets/2.png', 'https://x.ch/3.png', 'https://x.ch/4.png']);
+    expect(validateProductInput(base()).value.gallery).toBeUndefined();
   });
   it('validates stock adjustments', () => {
     expect(validateStockAdjustment({ delta: 10_000, reason: 'r' }).ok).toBe(true);
@@ -168,8 +176,12 @@ describe.skipIf(!url)('shop data layer (database)', () => {
     });
     expect(p).toMatchObject({ slug: 'c1', body: ['hello'], card: { name: 'C', isNew: true } });
     expect(p.techTable).toHaveLength(1);
-    const u = await updateProduct(getPool(), p.id, base({ slug: 'c1', name: 'Renamed', priceChf: 250.5 }));
-    expect(u).toMatchObject({ name: 'Renamed', priceChf: 250.5 });
+    expect(p.gallery).toEqual([]);
+    const u = await updateProduct(getPool(), p.id, base({ slug: 'c1', name: 'Renamed', priceChf: 250.5, gallery: ['/assets/a.png'] }));
+    expect(u).toMatchObject({ name: 'Renamed', priceChf: 250.5, gallery: ['/assets/a.png'] });
+    // A save without a gallery (the club's older editor) keeps the images.
+    expect((await updateProduct(getPool(), p.id, base({ slug: 'c1', name: 'Renamed' }))).gallery).toEqual(['/assets/a.png']);
+    expect((await listProducts(getPool())).find(x => x.slug === 'c1').gallery).toEqual(['/assets/a.png']);
     expect(await updateProduct(getPool(), 'missing', base())).toBeNull();
 
     const o2 = await product({ slug: 'c2' });

@@ -26,6 +26,9 @@ import {
 } from './shopApi'
 import './main.css'
 
+/** Extra images besides the main one; the server takes at most 4 (5 in all). */
+const GALLERY_MAX = 4
+
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const TEXT_MAX = 2000
 const CARD_MAX = 500
@@ -70,6 +73,8 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
   const [note, setNote] = useState(product?.note ?? '')
   const [source, setSource] = useState(product?.source ?? '')
   const [imageUrl, setImageUrl] = useState(product?.imageUrl ?? '')
+  const [gallery, setGallery] = useState<string[]>(product?.gallery ?? [])
+  const [galleryBusy, setGalleryBusy] = useState(0)
   const [body, setBody] = useState<string[]>(product?.body ?? [])
   const [specs, setSpecs] = useState<Kv[]>(product?.specs ?? [])
   const [extra, setExtra] = useState<Kv[]>(product?.extra ?? [])
@@ -116,6 +121,8 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
       if (v.length > TEXT_MAX) return e('textLong')
     }
     if (!isImageUrl(imageUrl.trim())) return e('image')
+    const extras = gallery.map((u) => u.trim()).filter(Boolean)
+    if (!extras.every(isImageUrl)) return e('image')
     if (!isImageUrl((card.img ?? '').trim())) return e('cardImage')
     for (const k of ['name', 'img', 'kicker', 'terrain', 'tone'] as const) {
       if ((card[k] ?? '').length > CARD_MAX) return e('cardLong')
@@ -152,6 +159,7 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
       note: note.trim(),
       source: source.trim(),
       imageUrl: imageUrl.trim(),
+      gallery: extras,
       body: body.map((x) => x.trim()).filter(Boolean),
       specs,
       extra,
@@ -235,7 +243,7 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
           <button type="button" className="btn" onClick={onClose}>
             {t('adminStore.common.cancel')}
           </button>
-          <button type="button" className="btn btn--primary" onClick={save} disabled={saving || uploading || cardUploading}>
+          <button type="button" className="btn btn--primary" onClick={save} disabled={saving || uploading || cardUploading || galleryBusy > 0}>
             {saving ? t('adminStore.common.saving') : current ? t('adminStore.common.update') : t('adminStore.common.create')}
           </button>
         </>
@@ -284,7 +292,26 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
       </Section>
 
       <Section title={L('image')}>
-        <ImageField label={L('imageUrl')} value={imageUrl} onChange={setImageUrl} onError={setError} onBusy={setUploading} />
+        <div className="m-imglist">
+        <p className="m-imghint">{L('imagesHint')}</p>
+        <ImageField label={L('mainImage')} value={imageUrl} onChange={setImageUrl} onError={setError} onBusy={setUploading} />
+        {gallery.map((u, i) => (
+          <ImageField
+            key={i}
+            label={t('adminStore.shop.editor.imageN', { n: i + 2 })}
+            value={u}
+            onChange={(v) => setGallery((g) => g.map((x, j) => (j === i ? v : x)))}
+            onError={setError}
+            onBusy={(b) => setGalleryBusy((n) => n + (b ? 1 : -1))}
+            onRemove={() => setGallery((g) => g.filter((_, j) => j !== i))}
+          />
+        ))}
+        {gallery.length < GALLERY_MAX && (
+          <button type="button" className="btn btn--sm" onClick={() => setGallery((g) => [...g, ''])}>
+            {t('adminStore.shop.editor.addImage', { n: gallery.length + 1, max: GALLERY_MAX + 1 })}
+          </button>
+        )}        </div>
+
       </Section>
 
       <Section title={L('story')}>

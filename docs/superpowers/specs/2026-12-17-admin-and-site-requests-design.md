@@ -101,6 +101,9 @@ the main site.
 - **Placement:** the same three-way choice as stories — **Experience Club only / Main site
   only / Both** (new `events.show_in_club BOOLEAN NOT NULL DEFAULT false`, existing
   `show_on_main`).
+- **Free or paid** (owner request, 2026-12-17): the editor has a **Free / Paid** choice. Free
+  hides the price fields and saves `price_chf = 0`; Paid shows them and requires a price above
+  0. The event list shows a Free or the price badge.
 - **New event fields:** `end_date`, `price_chf` (0 = free), `discount_price_chf` (optional),
   `program` (one line per item), `gallery` (up to 4 extra images, as products). Existing:
   title, tag, location, date, description, image, tier (who may register), max attendees.

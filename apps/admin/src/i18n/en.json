@@ -789,7 +789,12 @@
         "archive": "Archive product",
         "archiveConfirm": "Archive {{name}}? It disappears from the main site and this list.",
         "variants": "Variants and stock",
-        "variantsAfterSave": "Save the product first, then add its variants here."
+        "variantsAfterSave": "Save the product first, then add its variants here.",
+        "mainImage": "Main image",
+        "imageN": "Image {{n}}",
+        "addImage": "Add an image ({{n}} of 4 extra)",
+        "removeImage": "Remove",
+        "imagesHint": "Up to 5 images. The first is the main one; the product page shows only the images you add."
       }
     },
     "mainSite": {

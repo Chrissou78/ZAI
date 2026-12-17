@@ -58,6 +58,9 @@ function isCard(c) {
   return c.isNew === undefined || typeof c.isNew === 'boolean';
 }
 
+/** Extra product images besides the main one (5 in all). */
+export const GALLERY_MAX = 4;
+
 /** Check an admin's product body; returns the cleaned value or an error. */
 export function validateProductInput(body) {
   const b = body || {};
@@ -108,11 +111,19 @@ export function validateProductInput(body) {
   }
   const imageUrl = (b.imageUrl ?? '').trim();
   if (!isImageUrl(imageUrl)) return fail('Image must be empty, /assets/... or an https URL');
+  // Extra images after the main one. Absent = leave the saved ones alone on update.
+  let gallery;
+  if (b.gallery !== undefined && b.gallery !== null) {
+    if (!Array.isArray(b.gallery) || !b.gallery.every(isStr)) return fail('Gallery must be a list of image addresses');
+    gallery = b.gallery.map(u => u.trim()).filter(Boolean);
+    if (gallery.length > GALLERY_MAX) return fail(`Gallery takes at most ${GALLERY_MAX} extra images`);
+    if (!gallery.every(isImageUrl)) return fail('Gallery images must be /assets/... or https URLs');
+  }
 
   return {
     ok: true,
     value: {
-      slug, grp: b.grp, status, position, name, ...text, priceChf, imageUrl,
+      slug, grp: b.grp, status, position, name, ...text, priceChf, imageUrl, gallery,
       body: body_, specs, strip, extra, techTable, card,
     },
   };
@@ -167,7 +178,7 @@ export function validateStockAdjustment(body) {
 const PRODUCT_COLUMNS = `p.id, p.slug, p.grp, p.family, p.status, p.position, p.name,
   p.tagline, p.surface, p.core, p.lead, p.body, p.specs, p.strip, p.extra,
   p.tech_table AS "techTable", p.binding, p.pack, p.note, p.source,
-  p.price_chf AS "priceChf", p.image_url AS "imageUrl", p.card`;
+  p.price_chf AS "priceChf", p.image_url AS "imageUrl", p.gallery, p.card`;
 
 const VARIANT_COLUMNS = `v.id, v.product_id AS "productId", v.sku, v.label,
   v.length_cm AS "lengthCm", v.size, v.colour, v.price_chf AS "priceChf",
@@ -284,11 +295,11 @@ export async function createProduct(db, input) {
     INSERT INTO shop_products AS p
       (id, slug, grp, family, status, position, name, tagline, surface, core, lead,
        body, specs, strip, extra, tech_table, binding, pack, note, source,
-       price_chf, image_url, card)
+       price_chf, image_url, card, gallery)
     VALUES ($23, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
-            $16, $17, $18, $19, $20, $21, $22)
+            $16, $17, $18, $19, $20, $21, $22, $24::jsonb)
     RETURNING ${PRODUCT_COLUMNS}
-  `, [...productParams(input), randomUUID()]);
+  `, [...productParams(input), randomUUID(), JSON.stringify(input.gallery ?? [])]);
   return mapProduct(r.rows[0]);
 }
 
@@ -299,10 +310,10 @@ export async function updateProduct(db, id, input) {
            tagline = $7, surface = $8, core = $9, lead = $10, body = $11, specs = $12,
            strip = $13, extra = $14, tech_table = $15, binding = $16, pack = $17,
            note = $18, source = $19, price_chf = $20, image_url = $21, card = $22,
-           updated_at = NOW()
+           gallery = COALESCE($24::jsonb, gallery), updated_at = NOW()
      WHERE p.id = $23
     RETURNING ${PRODUCT_COLUMNS}
-  `, [...productParams(input), id]);
+  `, [...productParams(input), id, input.gallery == null ? null : JSON.stringify(input.gallery)]);
   return r.rows[0] ? mapProduct(r.rows[0]) : null;
 }
 

@@ -99,4 +99,7 @@
 
 @media (max-width: 700px) {
   .m-oact { margin-left: 0; text-align: left; }
-}
+}.m-imgactions { display: flex; flex-wrap: wrap; gap: 8px; }
+.m-imghint { margin: 0; font-size: 13px; color: var(--muted); }
+.m-imglist { display: grid; gap: 20px; justify-items: start; }
+.m-imglist > .m-imgrow { width: 100%; }

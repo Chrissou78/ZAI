@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { answer, buildFixture } from './fixtures/shop-api.mjs'
 import { toProduct, toEvent, toPastEvent, toStory } from '@/lib/shopApi'
+import { galleryImages } from '@/lib/product'
 import { getProducts, getProduct, getSoonProducts, allProducts, getEvents, getStories, getStory, getLineInfo } from '@/lib/catalog'
 
 const API = 'http://shop.test'
@@ -87,6 +88,15 @@ describe('API product → Product', () => {
     expect(toProduct({ ...base, strip: { Waist: '90' } } as never).strip).toBeNull()
     expect(toProduct({ ...base, strip: 'Waist' } as never).strip).toBeNull()
     expect(toProduct({ ...base } as never).strip).toBeNull()
+  })
+
+  it('takes the extra images from the API and nothing else', () => {
+    const base = { slug: 'x', name: 'X', grp: 'ski', priceChf: 10, status: 'live', imageUrl: '/a.png' }
+    const p = toProduct({ ...base, gallery: ['/b.png', '', 5, '/c.png'] } as never)
+    expect(p.gallery).toEqual(['/b.png', '/c.png'])
+    expect(galleryImages(p)).toEqual(['/a.png', '/b.png', '/c.png'])
+    expect(toProduct({ ...base } as never).gallery).toEqual([])
+    expect(galleryImages(toProduct({ ...base, gallery: 'x' } as never))).toEqual(['/a.png'])
   })
 })
 

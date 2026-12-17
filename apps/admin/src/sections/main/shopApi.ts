@@ -49,6 +49,8 @@ export interface AdminProduct {
   source: string;
   priceChf: number;
   imageUrl: string;
+  /** Extra images after the main one, at most 4. */
+  gallery: string[];
   card: ProductCard;
   totalStock: number;
   lowVariants: number;
