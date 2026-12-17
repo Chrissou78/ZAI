@@ -7,6 +7,7 @@ import { LoadError } from '../../ui/LoadError'
 import { PageHeader } from '../../ui/PageHeader'
 import { Table } from '../../ui/Table'
 import { useToast } from '../../ui/Toast'
+import { ImageField } from './ImageField'
 import { describeError, fetchMainEvents, saveMainEvent, type MainEvent } from './shopApi'
 import './main.css'
 
@@ -65,6 +66,7 @@ export default function EventsPage() {
   const [loadFailed, setLoadFailed] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -233,7 +235,7 @@ export default function EventsPage() {
               <button type="button" className="btn" onClick={() => setDraft(null)}>
                 {t('adminStore.common.cancel')}
               </button>
-              <button type="button" className="btn btn--primary" onClick={save} disabled={saving}>
+              <button type="button" className="btn btn--primary" onClick={save} disabled={saving || uploading}>
                 {saving ? t('adminStore.common.saving') : draft.id ? t('adminStore.common.update') : t('adminStore.common.create')}
               </button>
             </>
@@ -260,9 +262,14 @@ export default function EventsPage() {
             <Field label={t('adminStore.mainSite.events.fields.description')} hint={t('adminStore.mainSite.events.descriptionHelp')}>
               <textarea value={draft.description} maxLength={5000} onChange={(e) => set({ description: e.target.value })} />
             </Field>
-            <Field label={t('adminStore.mainSite.events.fields.image')}>
-              <input value={draft.image_url} placeholder="https://..." onChange={(e) => set({ image_url: e.target.value })} />
-            </Field>
+            <ImageField
+              label={t('adminStore.mainSite.events.fields.image')}
+              value={draft.image_url}
+              placeholder="https://..."
+              onChange={(u) => set({ image_url: u })}
+              onError={setError}
+              onBusy={setUploading}
+            />
             <label className="m-check">
               <input type="checkbox" checked={draft.show_on_main} onChange={(e) => set({ show_on_main: e.target.checked })} />
               {t('adminStore.mainSite.show')}

@@ -7,6 +7,7 @@ import { EmptyState } from '../../ui/EmptyState'
 import { Field } from '../../ui/Field'
 import { useToast } from '../../ui/Toast'
 import { draftToTech, KvListEditor, StringListEditor, TechTableEditor, techToDraft, type TechDraft } from './ListEditors'
+import { ImageField } from './ImageField'
 import VariantGrid from './VariantGrid'
 import {
   archiveProduct,
@@ -82,7 +83,6 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [archiving, setArchiving] = useState(false)
-  const fileInput = useRef<HTMLInputElement>(null)
   const cardFileInput = useRef<HTMLInputElement>(null)
 
   const setCardField = (k: keyof ProductCard, v: string | boolean) => setCard((c) => ({ ...c, [k]: v }))
@@ -284,26 +284,7 @@ export default function ProductEditor({ product, defaultGroup, onClose, onChange
       </Section>
 
       <Section title={L('image')}>
-        <div className="m-imgrow">
-          <div className="m-imgprev">{imageUrl ? <img src={mainAsset(imageUrl)} alt="" /> : <span>{L('noImage')}</span>}</div>
-          <div className="m-imgfields">
-            {text(L('imageUrl'), imageUrl, setImageUrl)}
-            <input
-              ref={fileInput}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              hidden
-              aria-label={L('upload')}
-              onChange={(e) => {
-                upload(e.target.files?.[0], setImageUrl, setUploading)
-                e.target.value = ''
-              }}
-            />
-            <button type="button" className="btn btn--sm" disabled={uploading} onClick={() => fileInput.current?.click()}>
-              {uploading ? L('uploading') : L('upload')}
-            </button>
-          </div>
-        </div>
+        <ImageField label={L('imageUrl')} value={imageUrl} onChange={setImageUrl} onError={setError} onBusy={setUploading} />
       </Section>
 
       <Section title={L('story')}>
