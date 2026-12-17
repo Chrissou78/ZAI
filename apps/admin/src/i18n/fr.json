@@ -842,7 +842,17 @@
       "filters": {
         "all": "Toutes",
         "main": "Sur le site principal",
-        "club": "Club uniquement"
+        "club": "Dans le club"
+      },
+      "placement": {
+        "label": "Où il apparaît",
+        "club": "Experience Club uniquement",
+        "main": "Site principal uniquement",
+        "both": "Les deux",
+        "badge": {
+          "main": "Site principal uniquement",
+          "both": "Club + site principal"
+        }
       }
     }
   },

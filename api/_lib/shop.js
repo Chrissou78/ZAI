@@ -465,7 +465,8 @@ export async function listMainStories(db) {
   if (!mediaMainColumns()) return [];
   const r = await db.query(`
     SELECT ${STORY_COLUMNS} FROM media_stories
-     WHERE show_on_main AND active AND slug IS NOT NULL ORDER BY published_at DESC, id
+     WHERE show_on_main AND active AND slug IS NOT NULL AND published_at <= NOW()
+     ORDER BY published_at DESC, id
   `);
   return r.rows.map(mapStory);
 }
@@ -474,13 +475,14 @@ export async function getMainStory(db, slug) {
   if (!mediaMainColumns()) return null;
   const r = await db.query(`
     SELECT ${STORY_COLUMNS} FROM media_stories
-     WHERE show_on_main AND active AND slug = $1
+     WHERE show_on_main AND active AND slug = $1 AND published_at <= NOW()
   `, [slug]);
   return r.rows[0] ? mapStory(r.rows[0]) : null;
 }
 
 /**
- * The main-site fields an admin may set on a club story: show_on_main (bool),
+ * The placement and main-site fields an admin may set on a club story:
+ * show_in_club (bool), show_on_main (bool),
  * slug (product slug rule; "" or null clears it) and body (list of paragraphs).
  * Absent fields stay undefined so an update leaves them untouched.
  */
@@ -490,6 +492,10 @@ export function validateStoryMainFields(b) {
   if (o.show_on_main !== undefined) {
     if (typeof o.show_on_main !== 'boolean') return fail('show_on_main must be true or false');
     value.showOnMain = o.show_on_main;
+  }
+  if (o.show_in_club !== undefined) {
+    if (typeof o.show_in_club !== 'boolean') return fail('show_in_club must be true or false');
+    value.showInClub = o.show_in_club;
   }
   if (o.slug !== undefined) {
     if (o.slug === null || o.slug === '') value.slug = null;

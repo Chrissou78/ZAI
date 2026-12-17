@@ -842,7 +842,17 @@
       "filters": {
         "all": "Alle",
         "main": "Auf der Hauptseite",
-        "club": "Nur Club"
+        "club": "Im Club"
+      },
+      "placement": {
+        "label": "Wo er erscheint",
+        "club": "Nur Experience Club",
+        "main": "Nur Hauptseite",
+        "both": "Beide",
+        "badge": {
+          "main": "Nur Hauptseite",
+          "both": "Club + Hauptseite"
+        }
       }
     }
   },

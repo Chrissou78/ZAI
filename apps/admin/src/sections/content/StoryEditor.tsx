@@ -7,7 +7,7 @@ import { Dialog } from '../../ui/Dialog'
 import { Field } from '../../ui/Field'
 import { imageProblem } from '../club/dealUtil'
 import { readAsDataUri, saveStory, uploadStoryImage, type Story, type StoryInput } from './storiesApi'
-import { bodyToText, parseBody, slugValid, toLocalInput } from './storyUtil'
+import { bodyToText, parseBody, placementFlags, placementOf, slugValid, toLocalInput, type Placement } from './storyUtil'
 import './content.css'
 
 const TYPES = [
@@ -16,6 +16,7 @@ const TYPES = [
   ['photo', 'photo'],
   ['product_launch', 'productLaunch'],
 ] as const
+const PLACEMENTS: Placement[] = ['club', 'main', 'both']
 const CATEGORIES = [
   ['editorial', 'editorial'],
   ['behind_the_scenes', 'behindTheScenes'],
@@ -35,7 +36,7 @@ interface Draft {
   exclusive: boolean
   featured: boolean
   published_at: string | null
-  showOnMain: boolean
+  placement: Placement
   slug: string
   bodyText: string
 }
@@ -52,7 +53,7 @@ function toDraft(s: Story | null): Draft {
     exclusive: s ? s.exclusive !== false : true,
     featured: s?.featured === true,
     published_at: s?.published_at ?? new Date().toISOString(),
-    showOnMain: s?.show_on_main === true,
+    placement: s ? placementOf(s) : 'club',
     slug: s?.slug || '',
     bodyText: bodyToText(s?.body),
   }
@@ -107,7 +108,7 @@ export default function StoryEditor({
       featured: d.featured,
       published_at: d.published_at,
       // Without the main-site columns these are not sent, so saving never changes them.
-      ...(mainSiteFields ? { showOnMain: d.showOnMain, slug, body: parseBody(d.bodyText) } : {}),
+      ...(mainSiteFields ? { ...placementFlags(d.placement), slug, body: parseBody(d.bodyText) } : {}),
     }
     setSaving(true)
     setError(null)
@@ -239,25 +240,33 @@ export default function StoryEditor({
 
         {mainSiteFields && (
           <fieldset className="c-main">
-            <legend>{t('adminStore.mainSite.badge')}</legend>
-            <label className="s-check" style={{ fontWeight: 600 }}>
-              <input type="checkbox" checked={d.showOnMain} onChange={(e) => set('showOnMain', e.target.checked)} />
-              {t('adminStore.mainSite.show')}
-            </label>
-            {d.showOnMain && d.exclusive && (
+            <legend>{t('adminStore.stories.placement.label')}</legend>
+            <div className="c-place" role="radiogroup" aria-label={t('adminStore.stories.placement.label')}>
+              {PLACEMENTS.map((p) => (
+                <label key={p} className="c-place__opt">
+                  <input type="radio" name="story-placement" value={p} checked={d.placement === p} onChange={() => set('placement', p)} />
+                  <span>{t(`adminStore.stories.placement.${p}`)}</span>
+                </label>
+              ))}
+            </div>
+            {d.placement !== 'club' && d.exclusive && (
               <p className="s-error" role="note">
                 {t('adminStore.mainSite.story.exclusiveWarning')}
               </p>
             )}
-            <Field
-              label={t('adminStore.mainSite.story.slug')}
-              error={d.showOnMain && !d.slug.trim() ? t('adminStore.mainSite.story.slugNeeded') : undefined}
-            >
-              <input value={d.slug} onChange={(e) => set('slug', e.target.value.toLowerCase())} placeholder="my-story" />
-            </Field>
-            <Field label={t('adminStore.mainSite.story.body')} hint={t('adminStore.mainSite.story.bodyHint')}>
-              <textarea className="c-body" value={d.bodyText} onChange={(e) => set('bodyText', e.target.value)} />
-            </Field>
+            {d.placement !== 'club' && (
+              <>
+                <Field
+                  label={t('adminStore.mainSite.story.slug')}
+                  error={!d.slug.trim() ? t('adminStore.mainSite.story.slugNeeded') : undefined}
+                >
+                  <input value={d.slug} onChange={(e) => set('slug', e.target.value.toLowerCase())} placeholder="my-story" />
+                </Field>
+                <Field label={t('adminStore.mainSite.story.body')} hint={t('adminStore.mainSite.story.bodyHint')}>
+                  <textarea className="c-body" value={d.bodyText} onChange={(e) => set('bodyText', e.target.value)} />
+                </Field>
+              </>
+            )}
           </fieldset>
         )}
       </div>

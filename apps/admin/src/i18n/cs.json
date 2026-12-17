@@ -842,7 +842,17 @@
       "filters": {
         "all": "Vše",
         "main": "Na hlavním webu",
-        "club": "Jen klub"
+        "club": "V klubu"
+      },
+      "placement": {
+        "label": "Kde se zobrazí",
+        "club": "Pouze Experience Club",
+        "main": "Pouze hlavní web",
+        "both": "Obojí",
+        "badge": {
+          "main": "Pouze hlavní web",
+          "both": "Klub + hlavní web"
+        }
       }
     }
   },

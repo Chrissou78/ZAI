@@ -841,8 +841,18 @@
       "filterLabel": "筛选故事",
       "filters": {
         "all": "全部",
-        "main": "主站展示",
-        "club": "仅俱乐部"
+        "main": "在主站",
+        "club": "在俱乐部"
+      },
+      "placement": {
+        "label": "显示位置",
+        "club": "仅 Experience Club",
+        "main": "仅主站",
+        "both": "两者",
+        "badge": {
+          "main": "仅主站",
+          "both": "俱乐部 + 主站"
+        }
       }
     }
   },

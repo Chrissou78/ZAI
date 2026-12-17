@@ -11,7 +11,7 @@ import { Table } from '../../ui/Table'
 import { useToast } from '../../ui/Toast'
 import StoryEditor from './StoryEditor'
 import { archiveStory, fetchStories, type Story } from './storiesApi'
-import { filterStories, isScheduled, type StoryFilter } from './storyUtil'
+import { filterStories, isScheduled, placementOf, type StoryFilter } from './storyUtil'
 import '../club/store.css'
 import './content.css'
 
@@ -129,7 +129,7 @@ export default function StoriesPage() {
                       <div className="s-badges">
                         <span className="s-dealname">{s.title}</span>
                         {s.featured && <Badge tone="accent">{t('adminStore.common.featured')}</Badge>}
-                        {mainSiteFields && s.show_on_main && <Badge tone="ok">{t('adminStore.mainSite.badge')}</Badge>}
+                        {mainSiteFields && placementOf(s) !== 'club' && <Badge tone="ok">{t(`adminStore.stories.placement.badge.${placementOf(s)}`)}</Badge>}
                         {isScheduled(s) && <Badge tone="warn">{t('adminStore.stories.scheduled')}</Badge>}
                       </div>
                       <div className="s-dim">

@@ -117,6 +117,23 @@ describe.skipIf(!url)('main-site toggles on stories and events', () => {
       const denied = await S('POST', '/api/store/media/admin', { token: member(), body: story() });
       expect(denied.status).toBe(403);
     });
+
+    it('shows a story in the club unless it is placed on the main site only', async () => {
+      const both = (await S('POST', '/api/store/media/admin', A(story({ show_on_main: true, slug: 'toggle-both' })))).body.data.id;
+      const mainOnly = (await S('POST', '/api/store/media/admin',
+        A(story({ show_on_main: true, show_in_club: false, slug: 'toggle-main-only' })))).body.data.id;
+      expect((await getPool().query('SELECT show_in_club FROM media_stories WHERE id = $1', [both])).rows[0].show_in_club).toBe(true);
+      const ids = (await S('GET', '/api/store/media', { token: member() })).body.data.map(s => s.id);
+      expect(ids).toContain(both);
+      expect(ids).not.toContain(mainOnly);
+      expect((await S('GET', `/api/store/media/${mainOnly}`, { token: member() })).status).toBe(404);
+      // Admins see every story with its placement, and can move it back to the club.
+      const adminRow = (await S('GET', '/api/store/media/admin', { token: admin() })).body.data.find(s => s.id === mainOnly);
+      expect(adminRow).toMatchObject({ show_in_club: false, show_on_main: true });
+      expect((await S('PUT', `/api/store/media/admin/${mainOnly}`, A({ show_in_club: true }))).status).toBe(200);
+      expect((await S('GET', `/api/store/media/${mainOnly}`, { token: member() })).status).toBe(200);
+      expect((await S('POST', '/api/store/media/admin', A(story({ show_in_club: 'no' })))).status).toBe(400);
+    });
   });
 
   describe('when initDB could not add the main-site columns', () => {

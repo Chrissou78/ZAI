@@ -169,10 +169,20 @@ describe('story helpers', () => {
     expect(isScheduled({ published_at: '2026-12-03T11:00:00Z' }, now)).toBe(false)
   })
 
-  it('filters on main site / club only', () => {
-    const list = [{ id: 'a', show_on_main: true }, { id: 'b', show_on_main: false }, { id: 'c' }] as any[]
-    expect(filterStories(list, 'all')).toHaveLength(3)
-    expect(filterStories(list, 'main').map((s) => s.id)).toEqual(['a'])
-    expect(filterStories(list, 'club').map((s) => s.id)).toEqual(['b', 'c'])
+  it('filters on where a story appears, so a story on both is in each list', () => {
+    const list = [
+      { id: 'a', show_on_main: true },
+      { id: 'b', show_on_main: false },
+      { id: 'c' },
+      { id: 'd', show_on_main: true, show_in_club: false },
+    ] as any[]
+    expect(filterStories(list, 'all')).toHaveLength(4)
+    expect(filterStories(list, 'main').map((s) => s.id)).toEqual(['a', 'd'])
+    expect(filterStories(list, 'club').map((s) => s.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('sends show_in_club only when set', () => {
+    expect(storyPayload({ ...storyInput, showInClub: false, showOnMain: true })).toMatchObject({ show_in_club: false, show_on_main: true })
+    expect(storyPayload(storyInput)).not.toHaveProperty('show_in_club')
   })
 })

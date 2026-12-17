@@ -33,6 +33,8 @@ export interface Story {
   featured: boolean
   /** Only present when the database has the main-site columns. */
   show_on_main?: boolean
+  /** false = on the main site only; absent on older databases (= in the club). */
+  show_in_club?: boolean
   slug?: string | null
   body?: string[] | null
 }
@@ -50,6 +52,7 @@ export interface StoryInput {
   published_at: string | null
   featured: boolean
   showOnMain?: boolean
+  showInClub?: boolean
   slug?: string
   body?: string[]
 }
@@ -63,9 +66,10 @@ export async function fetchStories(): Promise<{ stories: Story[]; mainSiteFields
 
 /** The request body: main-site fields only when the editor set them, so a save never changes what it did not show. */
 export function storyPayload(input: StoryInput): Record<string, unknown> {
-  const { showOnMain, slug, body, ...rest } = input
+  const { showOnMain, showInClub, slug, body, ...rest } = input
   const out: Record<string, unknown> = { ...rest }
   if (showOnMain !== undefined) out.show_on_main = showOnMain
+  if (showInClub !== undefined) out.show_in_club = showInClub
   if (slug !== undefined) out.slug = slug
   if (body !== undefined) out.body = body
   return out

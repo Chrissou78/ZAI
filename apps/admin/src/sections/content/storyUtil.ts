@@ -26,11 +26,24 @@ export function isScheduled(s: { published_at: string }, now: number = Date.now(
   return Number.isFinite(t) && t > now
 }
 
+/** Where a story appears: the Experience Club only, the main site only, or both. */
+export type Placement = 'club' | 'main' | 'both'
+
+export function placementOf(s: { show_on_main?: boolean; show_in_club?: boolean }): Placement {
+  if (s.show_on_main !== true) return 'club'
+  return s.show_in_club === false ? 'main' : 'both'
+}
+
+export function placementFlags(p: Placement): { showInClub: boolean; showOnMain: boolean } {
+  return { showInClub: p !== 'main', showOnMain: p !== 'club' }
+}
+
 export type StoryFilter = 'all' | 'main' | 'club'
 
+/** "main" and "club" list the stories that appear there, so a story on both is in each. */
 export function filterStories(stories: Story[], filter: StoryFilter): Story[] {
-  if (filter === 'main') return stories.filter((s) => s.show_on_main === true)
-  if (filter === 'club') return stories.filter((s) => s.show_on_main !== true)
+  if (filter === 'main') return stories.filter((s) => placementOf(s) !== 'club')
+  if (filter === 'club') return stories.filter((s) => placementOf(s) !== 'main')
   return stories
 }
 

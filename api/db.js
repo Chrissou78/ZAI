@@ -11,10 +11,14 @@ let dbReady = false;
 // that is not there.
 let mediaMainCols = false;
 let eventsMainCol = false;
+let mediaClubCol = false;
 let shopTables = false;
 
 /** True when media_stories has show_on_main, slug and body. */
 export function mediaMainColumns() { return mediaMainCols; }
+
+/** True when media_stories has show_in_club (false = the story is on the main site only). */
+export function mediaClubColumn() { return mediaClubCol; }
 
 /** True when events has show_on_main. */
 export function eventsMainColumn() { return eventsMainCol; }
@@ -25,7 +29,7 @@ export function shopTablesReady() { return shopTables; }
 /** Tests only: simulate a database where the main-site columns or shop tables could not be added. */
 export function setSchemaFlagsForTests({ media, events, shop } = {}) {
   if (shop !== undefined) shopTables = shop;
-  if (media !== undefined) mediaMainCols = media;
+  if (media !== undefined) { mediaMainCols = media; mediaClubCol = media; }
   if (events !== undefined) eventsMainCol = events;
 }
 
@@ -835,6 +839,19 @@ async function runInitDB() {
     } catch (err) {
       mediaMainCols = await columnsExist(pool, 'media_stories', ['show_on_main', 'slug', 'body']);
       console.error('[DB] Could not add main-site columns to events/media_stories — the main site will not show events/stories. Detail:', err.message);
+    }
+    // Where a story shows: the club (show_in_club), the main site (show_on_main), or both.
+    // Its own ALTER, so a failure here never hides the main-site columns above.
+    if (mediaMainCols) {
+      try {
+        await alterWithLockTimeout(client, `
+          ALTER TABLE media_stories ADD COLUMN IF NOT EXISTS show_in_club BOOLEAN NOT NULL DEFAULT true
+        `);
+        mediaClubCol = true;
+      } catch (err) {
+        mediaClubCol = await columnsExist(pool, 'media_stories', ['show_in_club']);
+        console.error('[DB] Could not add media_stories.show_in_club — every story stays in the club. Detail:', err.message);
+      }
     }
     if (mediaMainCols) {
       try {

@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { getPool, initDB, requireAdmin, isAdmin, mediaMainColumns, shopTablesReady } from '../db.js';
+import { getPool, initDB, requireAdmin, isAdmin, mediaClubColumn, mediaMainColumns, shopTablesReady } from '../db.js';
 import { onPaymentSucceeded } from '../_lib/shopCheckout.js';
 import { countOrdersToShip } from '../_lib/shopOrders.js';
 import { pointsForAmount, chfForPoints, categoryEarnsPoints, pointsToCoverCHF, TIERS, VOUCHER_VALID_YEARS, tierForPoints, effectivePriceCHF } from '../points.js';
@@ -1638,6 +1638,8 @@ async function handleCollectibles(req, res, segments, method, userId) {
 // written when mediaMainColumns() says they exist, and members never get them.
 const MEDIA_COLUMNS = `id, title, media_type, category, description, media_url,
               thumbnail_url, duration, exclusive, published_at, featured`;
+// A story placed on the main site only is hidden from members.
+const inClub = () => (mediaClubColumn() ? ' AND show_in_club' : '');
 
 async function handleMedia(req, res, segments, method, decoded) {
 
@@ -1646,7 +1648,7 @@ async function handleMedia(req, res, segments, method, decoded) {
     const r = await getPool().query(
       `SELECT ${MEDIA_COLUMNS}
        FROM media_stories
-       WHERE active = true AND published_at <= NOW()
+       WHERE active = true AND published_at <= NOW()${inClub()}
        ORDER BY featured DESC, published_at DESC`
     );
     return res.json({ success: true, data: r.rows });
@@ -1657,7 +1659,7 @@ async function handleMedia(req, res, segments, method, decoded) {
   if (method === 'GET' && segments.length === 1 && segments[0] === 'admin') {
     await requireAdmin(decoded);
     const r = await getPool().query(
-      `SELECT ${MEDIA_COLUMNS}${mediaMainColumns() ? ', slug, show_on_main, body' : ''}
+      `SELECT ${MEDIA_COLUMNS}${mediaMainColumns() ? ', slug, show_on_main, body' : ''}${mediaClubColumn() ? ', show_in_club' : ''}
        FROM media_stories
        WHERE active = true
        ORDER BY featured DESC, published_at DESC`
@@ -1668,7 +1670,7 @@ async function handleMedia(req, res, segments, method, decoded) {
   // GET /api/store/media/:id
   if (method === 'GET' && segments.length === 1 && segments[0] !== 'admin') {
     const r = await getPool().query(
-      `SELECT ${MEDIA_COLUMNS}, active, created_at FROM media_stories WHERE id = $1 AND active = true`,
+      `SELECT ${MEDIA_COLUMNS}, active, created_at FROM media_stories WHERE id = $1 AND active = true${inClub()}`,
       [segments[0]]
     );
     if (!r.rows.length) return res.status(404).json({ error: 'Not found' });
@@ -1693,6 +1695,10 @@ async function handleMedia(req, res, segments, method, decoded) {
       cols.push('show_on_main', 'slug', 'body');
       vals.push(main.value.showOnMain === true, main.value.slug ?? null,
                 JSON.stringify(main.value.body ?? []));
+    }
+    if (mediaClubColumn()) {
+      cols.push('show_in_club');
+      vals.push(main.value.showInClub !== false);
     }
     const placeholders = cols.map((c, i) => `$${i + 1}${c === 'body' ? '::jsonb' : ''}`);
     try {
@@ -1726,6 +1732,11 @@ async function handleMedia(req, res, segments, method, decoded) {
            show_on_main = COALESCE($13, show_on_main),
            slug = CASE WHEN $14::boolean THEN $15 ELSE slug END,
            body = COALESCE($16::jsonb, body)`;
+    }
+    if (mediaClubColumn()) {
+      params.push(m.showInClub ?? null);
+      mainSet += `,
+           show_in_club = COALESCE($${params.length}, show_in_club)`;
     }
     try {
       await getPool().query(

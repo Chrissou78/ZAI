@@ -11,3 +11,14 @@
 .c-main legend { padding: 0 6px; font-size: 12px; font-weight: 600; color: var(--accent); }
 .c-main > * + * { margin-top: 14px; }
 .c-body { min-height: 140px; }
+
+/* Where a story appears: three equal choices in one row. */
+.c-place { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.c-place__opt { position: relative; display: flex; }
+.c-place__opt + .c-place__opt { border-left: 1px solid var(--line-strong); }
+.c-place__opt input { position: absolute; opacity: 0; pointer-events: none; }
+.c-place__opt span { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 38px; padding: 6px 10px; font-size: 13px; font-weight: 500; text-align: center; color: var(--ink-2); cursor: pointer; }
+.c-place__opt span:hover { background: var(--hover); }
+.c-place__opt input:checked + span { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.c-place__opt input:focus-visible + span { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--surface); }
+@media (max-width: 480px) { .c-place { grid-template-columns: 1fr; } .c-place__opt + .c-place__opt { border-left: 0; border-top: 1px solid var(--line-strong); } }

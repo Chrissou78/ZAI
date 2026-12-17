@@ -297,6 +297,9 @@ describe.skipIf(!url)('shop data layer (database)', () => {
     await ins('inactive', 'inactive-story', { active: false });
     await ins('noslug', null);
     await ins('members', 'members-story', { at: '2025-06-01T00:00:00Z', exclusive: true });
+    // Scheduled: the main site waits for the publish date, like the club does.
+    await ins('later', 'later-story', { at: new Date(Date.now() + 86_400_000).toISOString() });
+    expect(await getMainStory(getPool(), 'later-story')).toBeNull();
     const list = await listMainStories(getPool());
     expect(list.map(s => s.slug)).toEqual(['new-story', 'old-story', 'members-story']);
     expect(list[0]).toMatchObject({ title: 'S new', thumbnailUrl: '/t.png', category: 'editorial', mediaUrl: 'https://media.example/new.mp4' });

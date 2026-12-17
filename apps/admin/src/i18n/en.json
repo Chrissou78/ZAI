@@ -841,8 +841,18 @@
       "filterLabel": "Filter stories",
       "filters": {
         "all": "All",
-        "main": "On main site",
-        "club": "Club only"
+        "main": "On the main site",
+        "club": "In the club"
+      },
+      "placement": {
+        "label": "Where it appears",
+        "club": "Experience Club only",
+        "main": "Main site only",
+        "both": "Both",
+        "badge": {
+          "main": "Main site only",
+          "both": "Club + main site"
+        }
       }
     }
   },
