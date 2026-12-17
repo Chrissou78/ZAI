@@ -760,6 +760,15 @@ async function runInitDB() {
         ALTER TABLE shop_products ADD COLUMN IF NOT EXISTS gallery JSONB NOT NULL DEFAULT '[]';
         ALTER TABLE shop_products ADD COLUMN IF NOT EXISTS arrivals TEXT NOT NULL DEFAULT 'auto'
           CHECK (arrivals IN ('auto','always','never'));
+        CREATE TABLE IF NOT EXISTS ski_requests (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL,
+          product_id TEXT REFERENCES shop_products(id) ON DELETE SET NULL,
+          product_name TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          handled_at TIMESTAMPTZ
+        );
+        CREATE INDEX IF NOT EXISTS idx_ski_requests_created ON ski_requests(created_at DESC);
         CREATE TABLE IF NOT EXISTS shop_variants (
           id TEXT PRIMARY KEY,
           product_id TEXT NOT NULL REFERENCES shop_products(id) ON DELETE CASCADE,

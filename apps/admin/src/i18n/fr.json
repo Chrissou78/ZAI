@@ -45,7 +45,8 @@
       "promos": "Promotions",
       "stories": "Récits",
       "checks": "Vérifications",
-      "admins": "Administrateurs"
+      "admins": "Administrateurs",
+      "skiRequests": "Demandes de skis"
     },
     "header": {
       "label": "admin",
@@ -177,7 +178,8 @@
       "lowNone": "Aucun produit en ligne n’a un stock faible.",
       "outOfStock": "Rupture de stock",
       "lowVariants": "Variantes à stock faible : {{count}}",
-      "more": "+{{count}} de plus"
+      "more": "+{{count}} de plus",
+      "skiRequests": "Demandes de skis à traiter"
     },
     "checks": {
       "subtitle": "Configuration du serveur, e-mail, paiements et derniers mints.",
@@ -804,6 +806,26 @@
         "never": "Ne jamais afficher",
         "badgeAlways": "Accueil : toujours",
         "badgeNever": "Accueil : jamais"
+      },
+      "skiRequests": {
+        "subtitle": "Demandes envoyées via le formulaire « Demander un ski » du site principal. Répondez par e-mail ou téléphone, puis marquez-les traitées.",
+        "filterLabel": "Filtrer les demandes",
+        "filters": {
+          "open": "À traiter",
+          "handled": "Traitées",
+          "all": "Toutes"
+        },
+        "empty": "Aucune demande ici.",
+        "loadFailed": "Impossible de charger les demandes de skis.",
+        "received": "Reçue",
+        "handled": "Traitée",
+        "markHandled": "Marquer comme traitée",
+        "undoHandled": "Annuler « traitée »",
+        "productGone": "produit supprimé",
+        "count_one": "{{count}} demande",
+        "count_other": "{{count}} demandes",
+        "count_few": "{{count}} demandes",
+        "count_many": "{{count}} demandes"
       }
     },
     "mainSite": {

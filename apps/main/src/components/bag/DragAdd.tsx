@@ -8,9 +8,10 @@ import { useBag } from './BagProvider'
 /**
  * A product card link that can be dragged into the bag on pointer devices (mouse, trackpad).
  * Touch and keyboard are unaffected: the link behaves as before and the Add-to-bag buttons stay.
+ * Without a product (skis, which are not sold online) it is a plain link.
  */
 export default function DragAdd({ product, href, className, style, children }: {
-  product: DropProduct
+  product?: DropProduct
   href: string
   className?: string
   style?: CSSProperties
@@ -28,6 +29,7 @@ export default function DragAdd({ product, href, className, style, children }: {
   }, [])
 
   const onDragStart = (e: DragEvent<HTMLAnchorElement>) => {
+    if (!product) return
     e.dataTransfer.setData(DRAG_TYPE, product.slug)
     e.dataTransfer.effectAllowed = 'copy'
     const shot = e.currentTarget.querySelector('img')
@@ -40,7 +42,7 @@ export default function DragAdd({ product, href, className, style, children }: {
       href={href}
       className={className}
       style={style}
-      {...(fine ? { draggable: true, onDragStart, onDragEnd: endDrag } : {})}
+      {...(fine && product ? { draggable: true, onDragStart, onDragEnd: endDrag } : {})}
     >
       {children}
     </Link>

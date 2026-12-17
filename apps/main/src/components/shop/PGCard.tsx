@@ -62,6 +62,6 @@ export default function PGCard({ p, index }: { p: Product; index: number }) {
   return p.soon ? (
     <a className={cls} style={style}>{inner}</a>
   ) : (
-    <DragAdd href={`/collection/${p.slug}`} className={cls} style={style} product={{ slug: p.slug, name: p.name, img: p.img, variants: p.variants }}>{inner}</DragAdd>
+    <DragAdd href={`/collection/${p.slug}`} className={cls} style={style} product={p.group === 'ski' ? undefined : { slug: p.slug, name: p.name, img: p.img, variants: p.variants }}>{inner}</DragAdd>
   )
 }

@@ -189,7 +189,8 @@ function esc(v) {
   ));
 }
 
-function wrap(title, rows, footNote) {
+/** `brand` is the header line: the club by default, "zai" for main-site mail. */
+function wrap(title, rows, footNote, brand = 'zai experience club') {
   const body = rows.map(([k, v]) => `
     <tr>
       <td style="padding:8px 0;color:${GRAY};font-size:12px;letter-spacing:.06em;
@@ -200,7 +201,7 @@ function wrap(title, rows, footNote) {
       font-family:Helvetica,Arial,sans-serif;padding:28px;">
     <div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid ${BORDER};">
       <div style="background:${RED};padding:18px 24px;color:#fff;font-size:13px;
-                  letter-spacing:.22em;text-transform:uppercase;">zai experience club</div>
+                  letter-spacing:.22em;text-transform:uppercase;">${esc(brand)}</div>
       <div style="padding:24px;">
         <h1 style="margin:0 0 18px;font-size:19px;font-weight:400;color:${BLACK};">${esc(title)}</h1>
         <table style="width:100%;border-collapse:collapse;">${body}</table>
@@ -244,10 +245,10 @@ export function sendMail({ to, subject, html }) {
  * `greeting` carries the member's name when we know it. Falls back to a plain
  * opening rather than "Hi undefined" or "Hi Member".
  */
-export function notifyMember({ to, subject, title, greeting, rows, footNote }) {
+export function notifyMember({ to, subject, title, greeting, rows, footNote, brand }) {
   if (!to) return Promise.resolve(false);
   const intro = greeting ? `<p style="font-size:14px;color:${BLACK};margin:0 0 16px;">${esc(greeting)}</p>` : '';
-  const html = wrap(title, rows, footNote).replace(
+  const html = wrap(title, rows, footNote, brand).replace(
     `<table style="width:100%;border-collapse:collapse;">`,
     `${intro}<table style="width:100%;border-collapse:collapse;">`
   );
@@ -267,7 +268,7 @@ export function notifyMember({ to, subject, title, greeting, rows, footNote }) {
 export const SALES_COPY_TO = (process.env.SALES_NOTIFY_CC ?? 'frigg.steinmann@onlyswissproducts.com')
   .split(',').map(s => s.trim()).filter(Boolean);
 
-export function notifyOrder({ title, rows, footNote, subject, cc }) {
+export function notifyOrder({ title, rows, footNote, subject, cc, brand }) {
   if (!mailConfigured()) {
     console.warn('[notify] SMTP not configured — skipping:', subject);
     return Promise.resolve(false);
@@ -276,7 +277,7 @@ export function notifyOrder({ title, rows, footNote, subject, cc }) {
   return Promise.resolve()
     .then(() => getTransporter())
     .then(t => t.sendMail({
-      from: FROM, to: ADMIN_INBOX, subject, html: wrap(title, rows, footNote),
+      from: FROM, to: ADMIN_INBOX, subject, html: wrap(title, rows, footNote, brand),
       ...(copy.length ? { cc: copy } : {}),
     }))
     .then(() => { console.log('[notify] sent:', subject, copy.length ? `(cc ${copy.join(', ')})` : ''); return true; })

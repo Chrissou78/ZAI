@@ -202,6 +202,28 @@ export async function fetchOrders(filter: OrderFilter): Promise<ShopOrder[]> {
   return unwrap(await api.get<Envelope<ShopOrder[]>>(`/shop/admin/orders${q}`), 'load failed');
 }
 
+/** A visitor's "Inquire ski" request from the main site's /ski-request form. */
+export interface SkiRequest {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  productId: string | null;
+  productName: string;
+  /** null when the product was deleted since. */
+  productSlug: string | null;
+  createdAt: string;
+  handledAt: string | null;
+}
+
+export async function fetchSkiRequests(): Promise<SkiRequest[]> {
+  return unwrap(await api.get<Envelope<SkiRequest[]>>('/shop/admin/ski-requests'), 'load failed');
+}
+
+export async function setSkiRequestHandled(id: string, handled: boolean): Promise<SkiRequest> {
+  return unwrap(await api.put<Envelope<SkiRequest>>(`/shop/admin/ski-requests/${enc(id)}`, { handled }), 'save failed');
+}
+
 export async function setShipped(id: string, shipped: boolean): Promise<void> {
   unwrap(await api.post(`/shop/admin/orders/${enc(id)}/ship`, { shipped }), 'save failed');
 }

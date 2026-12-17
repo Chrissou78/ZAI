@@ -66,7 +66,8 @@ function arrivals(products: Product[]): Arrival[] {
     img: p.img,
     href: `/collection/${p.slug}`,
     tint: TONES[p.cardTone ?? ''] ?? TINTS[i % TINTS.length],
-    product: { slug: p.slug, name: p.name, img: p.img, variants: p.variants },
+    // Skis are not sold online, so they cannot be dragged into the bag.
+    product: p.group === 'ski' ? undefined : { slug: p.slug, name: p.name, img: p.img, variants: p.variants },
   }))
 }
 

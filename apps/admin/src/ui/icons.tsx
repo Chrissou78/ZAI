@@ -54,6 +54,13 @@ export const CalendarIcon = (p: IconProps) => (
   </Icon>
 )
 
+export const MailIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" />
+    <path d="m4 7 8 6 8-6" />
+  </Icon>
+)
+
 export const InboxIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M3.5 13.5 6 5h12l2.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19z" />

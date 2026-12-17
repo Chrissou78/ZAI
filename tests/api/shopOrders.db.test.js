@@ -92,7 +92,7 @@ describe.skipIf(!url)('order data layer', () => {
 
   /** A live product with variants; stock is set directly (fixture only). */
   async function variant({ stock = 5, price = null, productPrice = 100, status = 'live', active = true, slug = 'p' } = {}) {
-    const p = await createProduct(db, { slug, grp: 'ski', name: `Product ${slug}`, status, priceChf: productPrice });
+    const p = await createProduct(db, { slug, grp: 'acc', name: `Product ${slug}`, status, priceChf: productPrice });
     const v = await createVariant(db, p.id, { sku: `SKU-${slug}`.toUpperCase(), label: '165 cm', lengthCm: 165, priceChf: price, active });
     await db.query('UPDATE shop_variants SET stock = $2 WHERE id = $1', [v.id, stock]);
     return v;

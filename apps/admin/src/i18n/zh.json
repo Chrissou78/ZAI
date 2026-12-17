@@ -45,7 +45,8 @@
       "promos": "促销",
       "stories": "报道",
       "checks": "检查",
-      "admins": "管理员"
+      "admins": "管理员",
+      "skiRequests": "滑雪板咨询"
     },
     "header": {
       "label": "管理",
@@ -177,7 +178,8 @@
       "lowNone": "没有在售商品库存偏低。",
       "outOfStock": "缺货",
       "lowVariants": "库存偏低的规格:{{count}}",
-      "more": "另有 {{count}} 项"
+      "more": "另有 {{count}} 项",
+      "skiRequests": "待回复的滑雪板咨询"
     },
     "checks": {
       "subtitle": "服务器配置、邮件、支付和最近的铸造。",
@@ -804,6 +806,26 @@
         "never": "从不显示",
         "badgeAlways": "首页：始终",
         "badgeNever": "首页：从不"
+      },
+      "skiRequests": {
+        "subtitle": "来自主站「咨询滑雪板」表单的请求。通过电子邮件或电话回复后，将其标记为已处理。",
+        "filterLabel": "筛选咨询",
+        "filters": {
+          "open": "待回复",
+          "handled": "已处理",
+          "all": "全部"
+        },
+        "empty": "暂无咨询。",
+        "loadFailed": "无法加载滑雪板咨询。",
+        "received": "收到时间",
+        "handled": "已处理",
+        "markHandled": "标记为已处理",
+        "undoHandled": "撤销已处理",
+        "productGone": "产品已删除",
+        "count_one": "{{count}} 条咨询",
+        "count_other": "{{count}} 条咨询",
+        "count_few": "{{count}} 条咨询",
+        "count_many": "{{count}} 条咨询"
       }
     },
     "mainSite": {

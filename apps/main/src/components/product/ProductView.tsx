@@ -16,6 +16,9 @@ const GLOSS = {
 
 const price = (n: number) => `CHF ${n.toLocaleString('de-CH')}`
 
+/** zai does not sell skis online: a ski is asked for through the ski request form. */
+const inquireHref = (p: Product) => `/ski-request?ski=${encodeURIComponent(p.slug)}`
+
 /** The short inline prompt for whatever the visitor still has to choose, or null when the choice is complete. */
 function missingPrompt(p: Product, c: Choice): string | null {
   if (findVariant(p, c)) return null
@@ -51,8 +54,10 @@ export default function ProductView({ p, related }: { p: Product; related: Produ
 
   const choice: Choice = { length: len, size, colour }
   const variant = findVariant(p, choice)
-  const out = soldOut(p)
-  const msg = out ? null : missingPrompt(p, choice) ?? (variant && !variant.inStock ? 'Sold out — choose another' : null)
+  // Skis are inquired about, not bought: stock and "choose a length" do not apply.
+  const inquire = p.group === 'ski'
+  const out = !inquire && soldOut(p)
+  const msg = out || inquire ? null : missingPrompt(p, choice) ?? (variant && !variant.inStock ? 'Sold out — choose another' : null)
 
   const addToBag = () => {
     const v = addableVariant(p, choice)
@@ -73,7 +78,7 @@ export default function ProductView({ p, related }: { p: Product; related: Produ
     setColour(next.colour ?? '')
   }
 
-  const hero: HeroProps = { p, variant, out, len, setLen, size, colour, pickSoft, msg: tried ? msg : null, onAdd: addToBag }
+  const hero: HeroProps = { p, variant, out, len, setLen, size, colour, pickSoft, msg: tried ? msg : null, onAdd: addToBag, inquire }
   return (
     <>
       <ProductHero {...hero} />
@@ -81,7 +86,7 @@ export default function ProductView({ p, related }: { p: Product; related: Produ
       <TechData p={p} len={len} setLen={setLen} />
       <Included p={p} />
       <RelatedSkis related={related} />
-      <BuyBar p={p} variant={variant} out={out} msg={msg} onAdd={addToBag} />
+      <BuyBar p={p} variant={variant} out={out} msg={msg} onAdd={addToBag} inquire={inquire} />
     </>
   )
 }
@@ -98,6 +103,8 @@ interface HeroProps {
   pickSoft: (dim: 'size' | 'colour', value: string) => void
   msg: string | null
   onAdd: () => void
+  /** A ski: Inquire ski and Find a zai dealer instead of Add to bag. */
+  inquire: boolean
 }
 
 function ProductHero(props: HeroProps) {
@@ -136,7 +143,7 @@ function HeroGallery({ p }: { p: Product }) {
   )
 }
 
-function HeroShell({ p, variant, out, strip, config, variants, msg, onAdd }: Pick<HeroProps, 'p' | 'variant' | 'out' | 'msg' | 'onAdd'> & { strip: { k: string; v: string }[]; config?: React.ReactNode; variants?: React.ReactNode }) {
+function HeroShell({ p, variant, out, strip, config, variants, msg, onAdd, inquire }: Pick<HeroProps, 'p' | 'variant' | 'out' | 'msg' | 'onAdd' | 'inquire'> & { strip: { k: string; v: string }[]; config?: React.ReactNode; variants?: React.ReactNode }) {
   const back = p.group === 'apparel' ? '/collection#apparel' : p.group === 'acc' ? '/collection#accessories' : '/collection#ski'
   return (
     <section className="ph2">
@@ -151,12 +158,22 @@ function HeroShell({ p, variant, out, strip, config, variants, msg, onAdd }: Pic
               <span className="mono ph2__price-k">from</span>
               <span className="display ph2__price-v">{price(shownPrice(p, variant))}</span>
             </div>
-            {variant?.inStock && variant.low && <p className="mono ph2__low">only a few left</p>}
+            {!inquire && variant?.inStock && variant.low && <p className="mono ph2__low">only a few left</p>}
             {variants}
             <div className="ph2__actions">
-              <Magnetic><button type="button" className="btn btn--solid ph2__cta" onClick={onAdd} disabled={out}>{out ? 'Sold out' : 'Add to bag'}</button></Magnetic>
-              <Link className="btn ph2__cta" href="/events">{p.group === 'ski' ? 'Test it at an event →' : 'Meet us at an event →'}</Link>
+              {inquire ? (
+                <>
+                  <Magnetic><Link className="btn btn--solid ph2__cta" href={inquireHref(p)}>Inquire ski</Link></Magnetic>
+                  <Link className="btn ph2__cta" href="/dealers">Find a zai dealer →</Link>
+                </>
+              ) : (
+                <>
+                  <Magnetic><button type="button" className="btn btn--solid ph2__cta" onClick={onAdd} disabled={out}>{out ? 'Sold out' : 'Add to bag'}</button></Magnetic>
+                  <Link className="btn ph2__cta" href="/events">Meet us at an event →</Link>
+                </>
+              )}
             </div>
+            {inquire && <Link className="mono ph2__event" href="/events">Test it at an event →</Link>}
             {msg && <p className="mono ph2__msg" role="alert">{msg}</p>}
           </div>
           <HeroGallery p={p} />
@@ -200,7 +217,7 @@ function Pills({ label, options, value, isOut, onPick }: { label: string; option
   )
 }
 
-function HeroSoft({ p, variant, out, size, colour, pickSoft, msg, onAdd }: HeroProps) {
+function HeroSoft({ p, variant, out, size, colour, pickSoft, msg, onAdd, inquire }: HeroProps) {
   const hasChoice = !!p.sizes?.length || !!p.colours?.length
   return (
     <HeroShell
@@ -210,6 +227,7 @@ function HeroSoft({ p, variant, out, size, colour, pickSoft, msg, onAdd }: HeroP
       strip={stripSpecs(p)}
       msg={msg}
       onAdd={onAdd}
+      inquire={inquire}
       variants={hasChoice ? (
         <div className="pd-var">
           {!!p.sizes?.length && <Pills label="size" options={p.sizes} value={size} isOut={(o) => pillSoldOut(p, 'size', o)} onPick={(o) => pickSoft('size', o)} />}
@@ -229,7 +247,7 @@ function Spec({ k, v, tip }: { k: string; v: string; tip?: string }) {
   )
 }
 
-function HeroSki({ p, variant, out, len, setLen, msg, onAdd }: HeroProps) {
+function HeroSki({ p, variant, out, len, setLen, msg, onAdd, inquire }: HeroProps) {
   const table = p.table!
   const lengths = variantLengths(p)
   const row = table.find((r) => r.l === len) || table[0]
@@ -242,6 +260,7 @@ function HeroSki({ p, variant, out, len, setLen, msg, onAdd }: HeroProps) {
       strip={[]}
       msg={msg}
       onAdd={onAdd}
+      inquire={inquire}
       config={(
         <div className="pd-cfg">
           <div className="pd-cfg__lengths">
@@ -251,7 +270,7 @@ function HeroSki({ p, variant, out, len, setLen, msg, onAdd }: HeroProps) {
             ) : (
               <div className="pd-cfg__pills">
                 {lengths.map((l) => (
-                  <Pill key={l} on={l === len} out={pillSoldOut(p, 'length', l)} onPick={() => setLen(l)}>{l}</Pill>
+                  <Pill key={l} on={l === len} out={!inquire && pillSoldOut(p, 'length', l)} onPick={() => setLen(l)}>{l}</Pill>
                 ))}
               </div>
             )}
@@ -269,7 +288,7 @@ function HeroSki({ p, variant, out, len, setLen, msg, onAdd }: HeroProps) {
   )
 }
 
-function BuyBar({ p, variant, out, msg, onAdd }: { p: Product; variant: Variant | undefined; out: boolean; msg: string | null; onAdd: () => void }) {
+function BuyBar({ p, variant, out, msg, onAdd, inquire }: { p: Product; variant: Variant | undefined; out: boolean; msg: string | null; onAdd: () => void; inquire: boolean }) {
   const [on, setOn] = useState(false)
   const st = useRef(false)
   useEffect(() => {
@@ -282,7 +301,7 @@ function BuyBar({ p, variant, out, msg, onAdd }: { p: Product; variant: Variant 
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
   }, [])
-  const label = variant && variant.inStock && variant.label !== '—' ? variant.label : ''
+  const label = variant && (inquire || variant.inStock) && variant.label !== '—' ? variant.label : ''
   return (
     <div className={`pd-bar${on ? ' is-on' : ''}`} aria-hidden={!on}>
       <div className="container pd-bar__in">
@@ -294,7 +313,11 @@ function BuyBar({ p, variant, out, msg, onAdd }: { p: Product; variant: Variant 
         </div>
         <div className="pd-bar__end">
           <span className="mono pd-bar__price">{price(shownPrice(p, variant))}</span>
-          <button type="button" className="btn btn--accent pd-bar__cta" tabIndex={on ? 0 : -1} onClick={onAdd} disabled={out}>{out ? 'Sold out' : 'Add to bag'}</button>
+          {inquire ? (
+            <Link className="btn btn--accent pd-bar__cta" tabIndex={on ? 0 : -1} href={inquireHref(p)}>Inquire ski</Link>
+          ) : (
+            <button type="button" className="btn btn--accent pd-bar__cta" tabIndex={on ? 0 : -1} onClick={onAdd} disabled={out}>{out ? 'Sold out' : 'Add to bag'}</button>
+          )}
         </div>
       </div>
     </div>

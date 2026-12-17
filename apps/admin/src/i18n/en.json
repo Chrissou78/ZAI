@@ -45,7 +45,8 @@
       "promos": "Promos",
       "stories": "Stories",
       "checks": "Checks",
-      "admins": "Admins"
+      "admins": "Admins",
+      "skiRequests": "Ski requests"
     },
     "header": {
       "label": "admin",
@@ -177,7 +178,8 @@
       "lowNone": "No live product is low on stock.",
       "outOfStock": "Out of stock",
       "lowVariants": "Low variants: {{count}}",
-      "more": "+{{count}} more"
+      "more": "+{{count}} more",
+      "skiRequests": "Ski requests to answer"
     },
     "checks": {
       "subtitle": "Server configuration, mail, payments and recent mints.",
@@ -804,6 +806,26 @@
         "never": "Never show",
         "badgeAlways": "Home: always",
         "badgeNever": "Home: never"
+      },
+      "skiRequests": {
+        "subtitle": "Requests from the \"Inquire ski\" form on the main site. Answer by e-mail or phone, then mark them handled.",
+        "filterLabel": "Filter requests",
+        "filters": {
+          "open": "To answer",
+          "handled": "Handled",
+          "all": "All"
+        },
+        "empty": "No requests here.",
+        "loadFailed": "Could not load ski requests.",
+        "received": "Received",
+        "handled": "Handled",
+        "markHandled": "Mark handled",
+        "undoHandled": "Undo handled",
+        "productGone": "product deleted",
+        "count_one": "{{count}} request",
+        "count_other": "{{count}} requests",
+        "count_few": "{{count}} requests",
+        "count_many": "{{count}} requests"
       }
     },
     "mainSite": {

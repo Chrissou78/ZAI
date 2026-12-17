@@ -12,6 +12,9 @@ import {
   validateCheckoutInput, adminListOrders, setOrderShipped, ORDER_FILTERS, getOrderForBuyer, buyerView,
 } from '../_lib/shopOrders.js';
 import { startCheckout, confirmOrder, cancelOrder, expireStaleOrders } from '../_lib/shopCheckout.js';
+import {
+  validateSkiRequest, createSkiRequest, listSkiRequests, setSkiRequestHandled, sendSkiRequestMails,
+} from '../_lib/skiRequests.js';
 
 /*
  * Shop API for the main site. Public reads (no token) and admin writes under
@@ -38,7 +41,7 @@ function refreshMain(paths) {
 
 // ── Checkout (public, never cached) ───────────────────────────────────────
 
-const CHECKOUT_STATUS = { unavailable: 409, too_many_pending: 409, invalid_total: 400, invalid_contact: 400, payment_unavailable: 502 };
+const CHECKOUT_STATUS = { ski_not_sold: 400, unavailable: 409, too_many_pending: 409, invalid_total: 400, invalid_contact: 400, payment_unavailable: 502 };
 
 const digest = (s) => createHash('sha256').update(s).digest();
 let warnedNoMainSecret = false;
@@ -78,6 +81,17 @@ async function handleCheckout(req, res, segments, method, query) {
     if (r.status === 'ok') return ok(res, r.data);
     return res.status(CHECKOUT_STATUS[r.status] || 500)
       .json({ success: false, error: r.status, ...(r.variantIds ? { variantIds: r.variantIds } : {}), ...(r.fields ? { fields: r.fields } : {}) });
+  }
+
+  // POST /api/shop/ski-requests: the /ski-request form, through the main site (which rate-limits it).
+  if (segments.length === 1 && segments[0] === 'ski-requests' && method === 'POST') {
+    if (!fromMainSite(req)) return fail(res, 403, 'forbidden');
+    const v = validateSkiRequest(req.body);
+    if (!v.ok) return res.status(400).json({ success: false, error: 'invalid_request', fields: v.fields });
+    const r = await createSkiRequest(db, v.value);
+    if (r.status === 'unknown_ski') return res.status(400).json({ success: false, error: 'invalid_request', fields: ['ski'] });
+    sendSkiRequestMails(r.request).catch(e => console.error('[ski-request] mails failed:', e.message));
+    return ok(res, { id: r.request.id });
   }
 
   if (segments[0] === 'orders' && segments.length === 3 && segments[2] === 'confirm' && method === 'POST') {
@@ -226,6 +240,15 @@ async function handleAdmin(req, res, segments, method, decoded) {
     }
   }
 
+  if (resource === 'ski-requests') {
+    if (segments.length === 1 && method === 'GET') return ok(res, await listSkiRequests(db));
+    if (segments.length === 2 && method === 'PUT') {
+      if (typeof body?.handled !== 'boolean') return fail(res, 400, 'invalid_handled');
+      const r = await setSkiRequestHandled(db, id, body.handled);
+      return r ? ok(res, r) : notFound(res);
+    }
+  }
+
   if (resource === 'orders') {
     if (segments.length === 1 && method === 'GET') {
       const q = new URLSearchParams(req.url.split('?')[1] || '');
@@ -276,7 +299,7 @@ export default async function handler(req, res) {
     let segments;
     try { segments = fullPath.split('/').filter(Boolean).map(decodeURIComponent); }
     catch { return fail(res, 400, 'invalid_path'); }
-    if (segments[0] === 'checkout' || segments[0] === 'orders') return await handleCheckout(req, res, segments, method, query);
+    if (segments[0] === 'checkout' || segments[0] === 'orders' || segments[0] === 'ski-requests') return await handleCheckout(req, res, segments, method, query);
     if (segments[0] !== 'admin') return await handlePublic(req, res, segments, method, query);
 
     let decoded;

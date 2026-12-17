@@ -147,6 +147,12 @@ export async function createPendingOrder(pool, { lines, contact: given, userId =
         [id, orderRef, token, userId, contact.email, contact.firstName, contact.familyName, contact.street,
           contact.postcode, contact.city, contact.phone, contact.country, HOLD_MINUTES]);
 
+      // zai does not sell skis online: they are asked for through /ski-request.
+      const skis = await c.query(`
+        SELECT v.id FROM shop_variants v JOIN shop_products p ON p.id = v.product_id
+         WHERE v.id = ANY($1::text[]) AND p.grp = 'ski' ORDER BY v.id`, [lines.map(l => l.variantId)]);
+      if (skis.rows.length) throw new Refusal({ status: 'ski_not_sold', variantIds: skis.rows.map(r => r.id) });
+
       const res = await reserve(c, id, orderRef, lines, 'reserved');
       if (!res.ok) throw new Refusal({ status: 'unavailable', variantIds: res.variantIds });
 

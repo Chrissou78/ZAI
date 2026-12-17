@@ -45,7 +45,8 @@
       "promos": "Aktionen",
       "stories": "Beiträge",
       "checks": "Prüfungen",
-      "admins": "Administratoren"
+      "admins": "Administratoren",
+      "skiRequests": "Ski-Anfragen"
     },
     "header": {
       "label": "admin",
@@ -177,7 +178,8 @@
       "lowNone": "Kein aktives Produkt hat niedrigen Bestand.",
       "outOfStock": "Nicht auf Lager",
       "lowVariants": "Varianten mit niedrigem Bestand: {{count}}",
-      "more": "+{{count}} weitere"
+      "more": "+{{count}} weitere",
+      "skiRequests": "Offene Ski-Anfragen"
     },
     "checks": {
       "subtitle": "Serverkonfiguration, E-Mail, Zahlungen und letzte Mints.",
@@ -804,6 +806,26 @@
         "never": "Nie zeigen",
         "badgeAlways": "Start: immer",
         "badgeNever": "Start: nie"
+      },
+      "skiRequests": {
+        "subtitle": "Anfragen aus dem Formular «Ski anfragen» der Hauptseite. Per E-Mail oder Telefon antworten, dann als erledigt markieren.",
+        "filterLabel": "Anfragen filtern",
+        "filters": {
+          "open": "Offen",
+          "handled": "Erledigt",
+          "all": "Alle"
+        },
+        "empty": "Keine Anfragen.",
+        "loadFailed": "Ski-Anfragen konnten nicht geladen werden.",
+        "received": "Eingegangen",
+        "handled": "Erledigt",
+        "markHandled": "Als erledigt markieren",
+        "undoHandled": "Erledigt rückgängig",
+        "productGone": "Produkt gelöscht",
+        "count_one": "{{count}} Anfrage",
+        "count_other": "{{count}} Anfragen",
+        "count_few": "{{count}} Anfragen",
+        "count_many": "{{count}} Anfragen"
       }
     },
     "mainSite": {

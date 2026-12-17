@@ -136,6 +136,8 @@
   .pd-var{margin-top:28px;display:flex;flex-direction:column;gap:20px}
   .pd-var .pd-cfg__label{margin-bottom:10px}
   .ph2__msg{margin:14px 0 0;color:#7D1E2C}
+  .ph2__event{display:inline-block;margin-top:16px;font-size:.72rem;color:rgba(10,22,40,.6);text-decoration:none}
+  .ph2__event:hover{color:var(--ink)}
   .pd-bar__msg{color:rgba(245,241,232,0.62)}
 
   /* STOCK: sold-out pills and buttons, "only a few left" (new, phase 2) */

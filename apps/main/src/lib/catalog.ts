@@ -72,10 +72,15 @@ export async function productSlugs(): Promise<{ slug: string }[]> {
   }
 }
 
-/** Current details of bag lines by variant id; null for a variant no longer on sale. */
+/**
+ * Current details of bag lines by variant id; null for a variant no longer on sale.
+ * Skis are never on sale online (they are inquired about), so a ski left in a bag
+ * from before shows as no longer available and stays out of the checkout.
+ */
 export async function getLineInfo(ids: string[]): Promise<Record<string, LineInfo | null>> {
   const byId = new Map<string, LineInfo>()
   for (const p of await getProducts()) {
+    if (p.group === 'ski') continue
     for (const v of p.variants) {
       byId.set(v.id, { slug: p.slug, name: p.name, label: v.label, img: p.img, price: v.price, inStock: v.inStock, low: v.low })
     }

@@ -11,6 +11,7 @@ import ChecksPage from './sections/system/ChecksPage'
 import StoriesPage from './sections/content/StoriesPage'
 import EventsPage from './sections/main/EventsPage'
 import OrdersPage from './sections/main/OrdersPage'
+import SkiRequestsPage from './sections/main/SkiRequestsPage'
 import ProductsPage from './sections/main/ProductsPage'
 
 /*
@@ -24,6 +25,7 @@ export function AppRoutes() {
 
       <Route path="/main/products" element={<ProductsPage />} />
       <Route path="/main/orders" element={<OrdersPage />} />
+      <Route path="/main/ski-requests" element={<SkiRequestsPage />} />
       <Route path="/main/events" element={<EventsPage />} />
 
       <Route path="/club/claims" element={<ClaimsPage />} />

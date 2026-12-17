@@ -34,7 +34,7 @@ describe.skipIf(!url)('checkout orchestration', () => {
   beforeEach(async () => {
     vi.mocked(sendShopOrderMails).mockClear();
     for (const t of ['shop_order_lines', 'shop_orders', 'shop_stock_moves', 'shop_variants', 'shop_products']) await db.query(`DELETE FROM ${t}`);
-    const p = await createProduct(db, { slug: 'c', grp: 'ski', name: 'C', status: 'live', priceChf: 500 });
+    const p = await createProduct(db, { slug: 'c', grp: 'acc', name: 'C', status: 'live', priceChf: 500 });
     v = await createVariant(db, p.id, { sku: 'C-1', label: '—' });
     await db.query('UPDATE shop_variants SET stock = 2 WHERE id = $1', [v.id]);
   });

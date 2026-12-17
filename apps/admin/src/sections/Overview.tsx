@@ -6,7 +6,7 @@ import { loadClubOrdersCount } from '../layout/badgeMath'
 import { Badge } from '../ui/Badge'
 import { LoadError } from '../ui/LoadError'
 import { PageHeader } from '../ui/PageHeader'
-import { fetchProducts, isShopUnavailable, type AdminProduct } from './main/shopApi'
+import { fetchProducts, fetchSkiRequests, isShopUnavailable, type AdminProduct } from './main/shopApi'
 import './overview.css'
 
 type State<T> = { status: 'loading' } | { status: 'error' } | { status: 'unavailable' } | { status: 'ok'; value: T }
@@ -40,6 +40,8 @@ const loadMainOrders = async () => {
 // The club's pending count includes main-site orders; only a not-set-up shop counts as zero of them.
 const loadClubOrders = () =>
   loadClubOrdersCount(async () => asCount((await api.get('/store/admin/orders/pending-count')).data?.count), loadMainOrders, isShopUnavailable)
+
+const loadSkiRequests = async () => (await fetchSkiRequests()).filter((r) => !r.handledAt).length
 
 export const isLowStock = (p: AdminProduct) => p.status === 'live' && (p.lowVariants > 0 || p.totalStock === 0)
 const loadLow = async () => (await fetchProducts()).filter(isLowStock)
@@ -81,6 +83,7 @@ export default function Overview() {
   const [clubOrders, retryClub] = useCard(loadClubOrders)
   const [mainOrders, retryMain] = useCard(loadMainOrders, true)
   const [low, retryLow] = useCard(loadLow, true)
+  const [ski, retrySki] = useCard(loadSkiRequests, true)
 
   return (
     <>
@@ -89,6 +92,7 @@ export default function Overview() {
         <CountCard label={t('admin.overview.claims')} to="/club/claims" state={claims} onRetry={retryClaims} />
         <CountCard label={t('admin.overview.clubOrders')} to="/club/orders" state={clubOrders} onRetry={retryClub} />
         <CountCard label={t('admin.overview.mainOrders')} to="/main/orders" state={mainOrders} onRetry={retryMain} />
+        <CountCard label={t('admin.overview.skiRequests')} to="/main/ski-requests" state={ski} onRetry={retrySki} />
       </div>
 
       <section className="ov-low" aria-labelledby="ov-low-title">

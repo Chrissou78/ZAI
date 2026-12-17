@@ -7,6 +7,7 @@ import {
   CalendarIcon,
   CardsIcon,
   InboxIcon,
+  MailIcon,
   OverviewIcon,
   PercentIcon,
   PulseIcon,
@@ -27,6 +28,7 @@ export const NAV: Group[] = [
     items: [
       { to: '/main/products', label: 'admin.nav.products', icon: BoxIcon },
       { to: '/main/orders', label: 'admin.nav.orders', icon: ReceiptIcon, badge: 'mainOrders' },
+      { to: '/main/ski-requests', label: 'admin.nav.skiRequests', icon: MailIcon, badge: 'skiRequests' },
       { to: '/main/events', label: 'admin.nav.events', icon: CalendarIcon },
     ],
   },

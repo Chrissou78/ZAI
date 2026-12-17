@@ -180,11 +180,11 @@ describe('catalogue (from the API)', () => {
 describe('bag line info', () => {
   it('gives the current name, label, image, price and availability per variant id', async () => {
     mockApi()
-    const info = await getLineInfo(['var-titan-160', 'var-titan-155', 'var-lip-balm', 'var-summit-pro', 'nope'])
-    expect(info['var-titan-160']).toEqual({
-      slug: 'titan', name: 'zai Titan', label: '160 cm', img: '/assets/ski-titan.png', price: 2960, inStock: true, low: false,
+    const info = await getLineInfo(['var-hoodie-s-dark-red', 'var-titan-160', 'var-lip-balm', 'var-summit-pro', 'nope'])
+    expect(info['var-hoodie-s-dark-red']).toEqual({
+      slug: 'hoodie', name: 'zai Hoodie', label: 'S · Dark red', img: '/assets/apparel-hoodie.jpg', price: 250, inStock: true, low: false,
     })
-    expect(info['var-titan-155']?.inStock).toBe(false)
+    expect(info['var-titan-160']).toBeNull() // skis are inquired about, never bought online
     expect(info['var-lip-balm']?.inStock).toBe(false)
     expect(info['var-summit-pro']).toBeNull() // coming soon: not orderable
     expect(info.nope).toBeNull()

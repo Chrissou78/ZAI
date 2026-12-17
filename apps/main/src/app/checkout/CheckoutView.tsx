@@ -175,6 +175,12 @@ export default function CheckoutView({ publishableKey }: { publishableKey: strin
       if (res.ok && body?.success && body.data) {
         setShort({})
         setStart({ data: body.data, key: sent, fresh: sentFresh })
+      } else if (body?.error === 'ski_not_sold') {
+        // A ski from an older bag: skis are inquired about, not bought online.
+        const ids = body.variantIds ?? []
+        setShort(markShort(lines, ids))
+        refresh(ids.length ? ids : lines.map((l) => l.variantId))
+        setFormError('Skis are not sold online. Please remove the ski from your bag and send us a ski request instead.')
       } else if (res.status === 409 && body?.error === 'unavailable') {
         // Marked whatever the catalogue says: there may be some left, just fewer than asked.
         const ids = body.variantIds?.length ? body.variantIds : []
