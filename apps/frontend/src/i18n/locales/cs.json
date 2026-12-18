@@ -965,6 +965,7 @@
       "pastSubtitle": "Akce, kterých se zúčastníte, se zobrazí zde"
     },
     "tag": {
+      "testDays": "TESTOVACÍ DNY",
       "demoDay": "TESTOVACÍ DEN",
       "factoryInviteOnly": "VÝROBA · POUZE NA POZVÁNKU",
       "partnerEvent": "PARTNERSKÁ AKCE",

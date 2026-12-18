@@ -955,6 +955,7 @@
       "pastSubtitle": "Events, an denen Sie teilnehmen, erscheinen hier"
     },
     "tag": {
+      "testDays": "TESTTAGE",
       "demoDay": "DEMO DAY",
       "factoryInviteOnly": "FABRIK · NUR AUF EINLADUNG",
       "partnerEvent": "PARTNER-EVENT",

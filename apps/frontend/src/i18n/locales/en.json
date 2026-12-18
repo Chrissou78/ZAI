@@ -955,6 +955,7 @@
       "pastSubtitle": "Events you attend will appear here"
     },
     "tag": {
+      "testDays": "TEST DAYS",
       "demoDay": "DEMO DAY",
       "factoryInviteOnly": "FACTORY · INVITE ONLY",
       "partnerEvent": "PARTNER EVENT",

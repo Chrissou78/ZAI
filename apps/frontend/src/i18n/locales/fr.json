@@ -955,6 +955,7 @@
       "pastSubtitle": "Les événements auxquels vous participez apparaîtront ici"
     },
     "tag": {
+      "testDays": "JOURNÉES D'ESSAI",
       "demoDay": "JOURNÉE D'ESSAI",
       "factoryInviteOnly": "MANUFACTURE · SUR INVITATION",
       "partnerEvent": "ÉVÉNEMENT PARTENAIRE",

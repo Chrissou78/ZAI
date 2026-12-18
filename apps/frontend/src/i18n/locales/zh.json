@@ -955,6 +955,7 @@
       "pastSubtitle": "您参加过的活动将在此展示"
     },
     "tag": {
+      "testDays": "试滑活动",
       "demoDay": "试滑日",
       "factoryInviteOnly": "工厂参观 · 仅限受邀",
       "partnerEvent": "合作伙伴活动",

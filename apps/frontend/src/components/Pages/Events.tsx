@@ -5,6 +5,7 @@ import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-
 import { stripeFor } from '../../lib/stripe';
 import { useAppContext } from '../../context/AppContext';
 import { apiService } from '../../services/api';
+import { parseDate, getTagLabel } from './eventDisplay';
 
 // ─── Types ───
 
@@ -131,30 +132,6 @@ const Sk: React.FC<{w?:string;h?:string;s?:React.CSSProperties}> = ({w='100%',h=
 function toNum(v: unknown): number {
   const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''));
   return Number.isFinite(n) ? n : 0;
-}
-
-function parseDate(dateStr: string) {
-  try {
-    const date = new Date(dateStr);
-    return {
-      day: date.getDate(),
-      month: date.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
-      year: date.getFullYear(),
-      full: date.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
-      short: `${date.getDate()} ${date.toLocaleString('en-US', { month: 'long' })} ${date.getFullYear()}`,
-    };
-  } catch {
-    return { day: '?', month: '?', year: '', full: dateStr, short: dateStr };
-  }
-}
-
-function getTagLabel(tag: string, tFn: (key: string) => string) {
-  const lower = tag?.toLowerCase() || '';
-  if (lower.includes('demo')) return tFn('events.tag.demoDay');
-  if (lower.includes('factory')) return tFn('events.tag.factoryInviteOnly');
-  if (lower.includes('partner')) return tFn('events.tag.partnerEvent');
-  if (lower.includes('community')) return tFn('events.tag.community');
-  return tag?.toUpperCase() || tFn('events.tag.fallback');
 }
 
 function getTagColor(tag: string) {
