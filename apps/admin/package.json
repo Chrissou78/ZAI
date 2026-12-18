@@ -1,0 +1,15 @@
+{
+  "name": "zai-admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "tsc --noEmit -p . && vite build", "start": "node server.mjs" },
+  "dependencies": {
+    "axios": "^1.15.2", "i18next": "^26.3.6", "react": "^18.2.0", "react-dom": "^18.2.0",
+    "react-i18next": "^17.0.11", "react-router-dom": "^7.14.2", "express": "^4.21.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14", "@types/react-dom": "^19.2.3", "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^5.0.0", "vite": "^4.5.14"
+  }
+}

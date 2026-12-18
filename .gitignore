@@ -44,3 +44,6 @@ tsconfig.tsbuildinfo
 
 # zai company details staged for a Stripe submission — never commit
 stripe-kyc.json
+
+# main site original images (large, local only)
+apps/main/design/src-assets/

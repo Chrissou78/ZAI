@@ -1,0 +1,26 @@
+/* /ski-request. Fields come from checkout.css (co-*); design tokens only. */
+.page-ski__title { text-transform: none; max-width: 18ch; }
+.page-ski__intro { margin: 18px 0 0; max-width: 56ch; color: var(--fg-2); line-height: 1.6; }
+
+.ski-req__actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ski-req__actions .co-form__btn { margin-top: 28px; }
+
+.ski-req__photo {
+  position: sticky; top: 110px; aspect-ratio: 4 / 5;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-2); border: 1px solid var(--line); overflow: hidden;
+}
+.ski-req__photo img { width: 100%; height: 100%; object-fit: contain; padding: 24px; }
+.ski-req__photo-empty { color: var(--fg-2); font-size: 0.72rem; }
+
+.ski-req__done-title { margin: 0; font-size: var(--step-3); font-weight: 200; line-height: 1.15; }
+.ski-req__done-ski { margin: 16px 0 0; color: var(--fg-2); }
+.ski-req__done .ski-req__actions { margin-top: 28px; }
+
+/* Honeypot: kept out of sight and out of the tab order. */
+.ski-req__hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+@media (max-width: 900px) {
+  .ski-req__photo { position: static; order: -1; aspect-ratio: auto; height: 220px; }
+  .ski-req__actions .btn { width: 100%; justify-content: center; }
+}

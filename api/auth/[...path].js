@@ -164,6 +164,8 @@ async function handleLogin(req, res) {
       userKeys: Object.keys(userProfile),
       sessionKeys: exchangeResponse.data.session ? Object.keys(exchangeResponse.data.session) : [],
       hasWallet: !!(userProfile.wallet || userProfile.walletAddress || userProfile.address),
+      // The role WalletTwo reports for this account, to learn whether it is the Engage admin role.
+      walletTwoRole: userProfile.role ?? null,
     }));
 
     if (!sessionToken) {

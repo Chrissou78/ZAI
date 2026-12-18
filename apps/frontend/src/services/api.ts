@@ -26,6 +26,8 @@ const CACHE_RULES: Record<string, { maxAge: number; staleAge: number }> = {
 // Endpoints that should never be cached
 const NO_CACHE_PATTERNS = [
   '/auth/',
+  '/shop/admin',     // admin stock and product lists must always be live
+  '/events/admin',
   '/claim-upload/',
   '/claim-request',
   'mine=true',

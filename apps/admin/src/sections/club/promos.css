@@ -1,0 +1,25 @@
+/* Club promos (list, editor, claims), built on the admin tokens. Shares the s-* helpers of store.css. */
+
+.p-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.p-chip { height: 28px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface);
+  font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.p-chip:hover { background: var(--bg); }
+.p-chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.p-banner { display: block; width: 100%; max-width: 360px; aspect-ratio: 12 / 5; margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; object-fit: cover; }
+
+.p-eyebrow { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+
+.p-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+.p-top img { width: 160px; aspect-ratio: 12 / 5; flex: none; border: 1px solid var(--line); border-radius: 6px; object-fit: cover; }
+.p-top p { flex: 1 1 240px; min-width: 0; line-height: 1.6; word-break: break-word; }
+.p-msg { white-space: pre-line; color: var(--ink-2); }
+
+.p-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin-bottom: 18px; }
+.p-stat { padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--muted-soft); }
+.p-stat__v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.p-stat__l { font-size: 12px; color: var(--muted); }
+
+.p-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.p-head h3 { font-size: 14px; }
+.p-search { width: 240px; max-width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.p-search:focus-visible { border-color: var(--accent); }

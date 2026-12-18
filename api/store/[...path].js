@@ -1,5 +1,7 @@
 import { randomUUID } from 'crypto';
-import { getPool, initDB, requireAdmin, isAdmin } from '../db.js';
+import { getPool, initDB, requireAdmin, isAdmin, mediaClubColumn, mediaMainColumns, shopTablesReady } from '../db.js';
+import { onPaymentSucceeded } from '../_lib/shopCheckout.js';
+import { countOrdersToShip } from '../_lib/shopOrders.js';
 import { pointsForAmount, chfForPoints, categoryEarnsPoints, pointsToCoverCHF, TIERS, VOUCHER_VALID_YEARS, tierForPoints, effectivePriceCHF } from '../points.js';
 import { applyCors, authenticate } from '../middleware.js';
 import { notifyOrder, notifyMember, mailStatus, SALES_COPY_TO } from '../_lib/mailer.js';
@@ -10,6 +12,7 @@ import {
   findActivePromo, claimPromo, listPromos, createPromo, updatePromo, removePromo,
   listClaims, validatePromoInput,
 } from '../_lib/promos.js';
+import { validateStoryMainFields, notifyMain } from '../_lib/shop.js';
 
 // ══════════════════════════════════════════════════════════
 // TIERS — the table lives in api/points.js (single source of truth,
@@ -611,7 +614,11 @@ async function handleStoreAdmin(req, res, segments, method, decoded) {
       `SELECT COUNT(*)::int AS count FROM deal_redemptions
         WHERE status = 'paid' AND COALESCE(fulfilment_status, 'to_process') = 'to_process'`
     );
-    return res.json({ success: true, count: r.rows[0].count });
+    // The shop count is extra: when it fails, the deal count still answers.
+    const shopCount = shopTablesReady()
+      ? await countOrdersToShip(getPool()).catch(e => { console.error('[store] shop pending count failed:', e.message); return 0; })
+      : 0;
+    return res.json({ success: true, count: r.rows[0].count + shopCount });
   }
 
   // GET /api/store/admin/orders — everything the fulfilment team needs.
@@ -1626,24 +1633,45 @@ async function handleCollectibles(req, res, segments, method, userId) {
 }
 
 // ── MEDIA ───────────────────────────────────────────────
+// The club's own story columns. The main-site columns (show_on_main, slug,
+// body) are added by initDB on a best-effort basis, so they are only read or
+// written when mediaMainColumns() says they exist, and members never get them.
+const MEDIA_COLUMNS = `id, title, media_type, category, description, media_url,
+              thumbnail_url, duration, exclusive, published_at, featured`;
+// A story placed on the main site only is hidden from members.
+const inClub = () => (mediaClubColumn() ? ' AND show_in_club' : '');
+
 async function handleMedia(req, res, segments, method, decoded) {
 
   // GET /api/store/media
   if (method === 'GET' && segments.length === 0) {
     const r = await getPool().query(
-      `SELECT id, title, media_type, category, description, media_url,
-              thumbnail_url, duration, exclusive, published_at, featured
+      `SELECT ${MEDIA_COLUMNS}
        FROM media_stories
-       WHERE active = true AND published_at <= NOW()
+       WHERE active = true AND published_at <= NOW()${inClub()}
        ORDER BY featured DESC, published_at DESC`
     );
     return res.json({ success: true, data: r.rows });
   }
 
+  // GET /api/store/media/admin — every active story, scheduled ones too, with
+  // the main-site fields when the database has them.
+  if (method === 'GET' && segments.length === 1 && segments[0] === 'admin') {
+    await requireAdmin(decoded);
+    const r = await getPool().query(
+      `SELECT ${MEDIA_COLUMNS}${mediaMainColumns() ? ', slug, show_on_main, body' : ''}${mediaClubColumn() ? ', show_in_club' : ''}
+       FROM media_stories
+       WHERE active = true
+       ORDER BY featured DESC, published_at DESC`
+    );
+    return res.json({ success: true, data: r.rows, mainSiteFields: mediaMainColumns() });
+  }
+
   // GET /api/store/media/:id
   if (method === 'GET' && segments.length === 1 && segments[0] !== 'admin') {
     const r = await getPool().query(
-      'SELECT * FROM media_stories WHERE id = $1 AND active = true', [segments[0]]
+      `SELECT ${MEDIA_COLUMNS}, active, created_at FROM media_stories WHERE id = $1 AND active = true${inClub()}`,
+      [segments[0]]
     );
     if (!r.rows.length) return res.status(404).json({ error: 'Not found' });
     return res.json({ success: true, data: r.rows[0] });
@@ -1654,16 +1682,35 @@ async function handleMedia(req, res, segments, method, decoded) {
     await requireAdmin(decoded);
     const { title, media_type, category, description, media_url,
             thumbnail_url, duration, exclusive, published_at, featured } = req.body;
+    const main = validateStoryMainFields(req.body);
+    if (!main.ok) return res.status(400).json({ success: false, error: main.error });
     const id = randomUUID();
-    await getPool().query(
-      `INSERT INTO media_stories (id, title, media_type, category, description, media_url,
-                                  thumbnail_url, duration, exclusive, published_at, featured)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-      [id, title, media_type || 'article', category || 'editorial',
-       description || '', media_url || '', thumbnail_url || '',
-       duration || '', exclusive !== false, published_at || new Date().toISOString(),
-       featured === true]
-    );
+    const cols = ['id', 'title', 'media_type', 'category', 'description', 'media_url',
+                  'thumbnail_url', 'duration', 'exclusive', 'published_at', 'featured'];
+    const vals = [id, title, media_type || 'article', category || 'editorial',
+                  description || '', media_url || '', thumbnail_url || '',
+                  duration || '', exclusive !== false, published_at || new Date().toISOString(),
+                  featured === true];
+    if (mediaMainColumns()) {
+      cols.push('show_on_main', 'slug', 'body');
+      vals.push(main.value.showOnMain === true, main.value.slug ?? null,
+                JSON.stringify(main.value.body ?? []));
+    }
+    if (mediaClubColumn()) {
+      cols.push('show_in_club');
+      vals.push(main.value.showInClub !== false);
+    }
+    const placeholders = cols.map((c, i) => `$${i + 1}${c === 'body' ? '::jsonb' : ''}`);
+    try {
+      await getPool().query(
+        `INSERT INTO media_stories (${cols.join(', ')}) VALUES (${placeholders.join(', ')})`,
+        vals
+      );
+    } catch (e) {
+      if (e?.code === '23505') return res.status(409).json({ success: false, error: 'conflict' });
+      throw e;
+    }
+    notifyMain().catch(() => {});
     return res.json({ success: true, data: { id } });
   }
 
@@ -1672,18 +1719,42 @@ async function handleMedia(req, res, segments, method, decoded) {
     await requireAdmin(decoded);
     const { title, media_type, category, description, media_url,
             thumbnail_url, duration, exclusive, published_at, featured, active } = req.body;
-    await getPool().query(
-      `UPDATE media_stories SET
-         title = COALESCE($2, title), media_type = COALESCE($3, media_type),
-         category = COALESCE($4, category), description = COALESCE($5, description),
-         media_url = COALESCE($6, media_url), thumbnail_url = COALESCE($7, thumbnail_url),
-         duration = COALESCE($8, duration), exclusive = COALESCE($9, exclusive),
-         published_at = COALESCE($10, published_at), featured = COALESCE($11, featured),
-         active = COALESCE($12, active)
-       WHERE id = $1`,
-      [segments[1], title, media_type, category, description, media_url,
-       thumbnail_url, duration, exclusive, published_at, featured, active]
-    );
+    const main = validateStoryMainFields(req.body);
+    if (!main.ok) return res.status(400).json({ success: false, error: main.error });
+    const m = main.value;
+    const params = [segments[1], title, media_type, category, description, media_url,
+                    thumbnail_url, duration, exclusive, published_at, featured, active];
+    let mainSet = '';
+    if (mediaMainColumns()) {
+      params.push(m.showOnMain ?? null, m.slug !== undefined, m.slug ?? null,
+                  m.body ? JSON.stringify(m.body) : null);
+      mainSet = `,
+           show_on_main = COALESCE($13, show_on_main),
+           slug = CASE WHEN $14::boolean THEN $15 ELSE slug END,
+           body = COALESCE($16::jsonb, body)`;
+    }
+    if (mediaClubColumn()) {
+      params.push(m.showInClub ?? null);
+      mainSet += `,
+           show_in_club = COALESCE($${params.length}, show_in_club)`;
+    }
+    try {
+      await getPool().query(
+        `UPDATE media_stories SET
+           title = COALESCE($2, title), media_type = COALESCE($3, media_type),
+           category = COALESCE($4, category), description = COALESCE($5, description),
+           media_url = COALESCE($6, media_url), thumbnail_url = COALESCE($7, thumbnail_url),
+           duration = COALESCE($8, duration), exclusive = COALESCE($9, exclusive),
+           published_at = COALESCE($10, published_at), featured = COALESCE($11, featured),
+           active = COALESCE($12, active)${mainSet}
+         WHERE id = $1`,
+        params
+      );
+    } catch (e) {
+      if (e?.code === '23505') return res.status(409).json({ success: false, error: 'conflict' });
+      throw e;
+    }
+    notifyMain().catch(() => {});
     return res.json({ success: true });
   }
 
@@ -1691,6 +1762,7 @@ async function handleMedia(req, res, segments, method, decoded) {
   if (method === 'DELETE' && segments[0] === 'admin' && segments.length === 2) {
     await requireAdmin(decoded);
     await getPool().query('UPDATE media_stories SET active = false WHERE id = $1', [segments[1]]);
+    notifyMain().catch(() => {});
     return res.json({ success: true });
   }
 
@@ -1784,6 +1856,12 @@ async function handleStripe(req, res, segments) {
     // paid-but-unfulfilled order SHOULD keep alerting rather than be silently
     // swallowed with a 200).
     try {
+    // Main-site shop orders carry shopOrderId; they never reach the deal flow.
+    if (event.type === 'payment_intent.succeeded' && event.data.object?.metadata?.shopOrderId) {
+      if (shopTablesReady()) await onPaymentSucceeded(getPool(), event.data.object);
+      return res.json({ received: true });
+    }
+
     // ── Handle PaymentIntent succeeded (embedded payment flow) ──
     // Fulfillment logic lives in the shared fulfillDealRedemption() helper —
     // the exact same function the client-triggered /redemptions/:id/confirm

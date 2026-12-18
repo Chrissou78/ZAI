@@ -5,6 +5,67 @@ const { Pool } = pg;
 let pool;
 let dbReady = false;
 
+// Main-site columns added to existing club tables by initDB. They start false
+// and turn true only once the column is known to exist (the ALTER succeeded or
+// information_schema shows it), so the club's own routes never touch a column
+// that is not there.
+let mediaMainCols = false;
+let eventsMainCol = false;
+let mediaClubCol = false;
+let eventsClubCols = false;
+let shopTables = false;
+
+/** True when media_stories has show_on_main, slug and body. */
+export function mediaMainColumns() { return mediaMainCols; }
+
+/** True when media_stories has show_in_club (false = the story is on the main site only). */
+export function mediaClubColumn() { return mediaClubCol; }
+
+/** True when events has show_on_main. */
+export function eventsMainColumn() { return eventsMainCol; }
+
+/** True when events has the club columns (show_in_club, prices, program, gallery …): club events come from this table. */
+export function eventsClubColumns() { return eventsClubCols; }
+
+/** True once initDB created (or found) the shop tables. */
+export function shopTablesReady() { return shopTables; }
+
+/** Tests only: simulate a database where the main-site columns or shop tables could not be added. */
+export function setSchemaFlagsForTests({ media, events, shop } = {}) {
+  if (shop !== undefined) shopTables = shop;
+  if (media !== undefined) { mediaMainCols = media; mediaClubCol = media; }
+  if (events !== undefined) { eventsMainCol = events; eventsClubCols = events; }
+}
+
+/**
+ * ALTER on a busy club table: give up after 3 s instead of queueing behind a
+ * long transaction (and making every later query on the table queue behind
+ * us). Rolls back and rethrows on any error.
+ */
+async function alterWithLockTimeout(client, sql) {
+  await client.query('BEGIN');
+  try {
+    await client.query("SET LOCAL lock_timeout = '3s'");
+    await client.query(sql);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  }
+}
+
+async function columnsExist(db, table, columns) {
+  try {
+    const r = await db.query(
+      `SELECT column_name FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = $1 AND column_name = ANY($2::text[])`,
+      [table, columns]);
+    return r.rowCount === columns.length;
+  } catch {
+    return false;
+  }
+}
+
 // ── Contract addresses ──
 export const ZAI_PRODUCTS_CONTRACT = '0xedd1a9446a2c0e50a8287c9527bf2a7498bfbc55';
 export const ZAI_EXPERIENCE_CARD_CONTRACT = '0x3ec471e2a68238ee75b395eff068e04b6b5da5d';
@@ -88,8 +149,20 @@ export async function ensureAdminFromEmail(userId, email) {
   }
 }
 
-export async function initDB() {
-  if (dbReady) return;
+// The schema setup in flight, shared by concurrent callers. A fresh process gets its first
+// requests in parallel; two setups at once deadlock in Postgres (40P01) and one request 500s.
+// Cleared on failure so the next request retries.
+let initRun = null;
+
+export function initDB() {
+  if (dbReady) return Promise.resolve();
+  if (!initRun) {
+    initRun = runInitDB().finally(() => { initRun = null; });
+  }
+  return initRun;
+}
+
+async function runInitDB() {
   const client = await getPool().connect();
   try {
     await client.query(`
@@ -664,6 +737,170 @@ export async function initDB() {
       await pool.query('ALTER TABLE user_roles ADD COLUMN IF NOT EXISTS wallet TEXT');
     } catch (err) {
       console.error('[DB] Could not add user_roles.wallet — admin checks by wallet may fail on a fresh database. Detail:', err.message);
+    }
+
+    // ── Shop (main site): products, variants, stock audit; main-site flags on events/stories ──
+    // Guarded: a failure here must not stop the club from starting. The shop
+    // routes answer 503 shop_unavailable while shopTablesReady() is false.
+    try {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS shop_products (
+          id TEXT PRIMARY KEY,
+          slug TEXT UNIQUE NOT NULL,
+          grp TEXT NOT NULL CHECK (grp IN ('ski','apparel','acc')),
+          family TEXT NOT NULL DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','live','soon','archived')),
+          position INT NOT NULL DEFAULT 0,
+          name TEXT NOT NULL,
+          tagline TEXT DEFAULT '', surface TEXT DEFAULT '', core TEXT DEFAULT '', lead TEXT DEFAULT '',
+          body JSONB NOT NULL DEFAULT '[]', specs JSONB NOT NULL DEFAULT '[]', strip JSONB,
+          extra JSONB NOT NULL DEFAULT '[]', tech_table JSONB,
+          binding TEXT DEFAULT '', pack TEXT DEFAULT '', note TEXT DEFAULT '', source TEXT DEFAULT '',
+          price_chf NUMERIC(10,2) NOT NULL DEFAULT 0,
+          image_url TEXT DEFAULT '',
+          card JSONB NOT NULL DEFAULT '{}',
+          created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        ALTER TABLE shop_products ADD COLUMN IF NOT EXISTS gallery JSONB NOT NULL DEFAULT '[]';
+        ALTER TABLE shop_products ADD COLUMN IF NOT EXISTS arrivals TEXT NOT NULL DEFAULT 'auto'
+          CHECK (arrivals IN ('auto','always','never'));
+        CREATE TABLE IF NOT EXISTS ski_requests (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL,
+          product_id TEXT REFERENCES shop_products(id) ON DELETE SET NULL,
+          product_name TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          handled_at TIMESTAMPTZ
+        );
+        CREATE INDEX IF NOT EXISTS idx_ski_requests_created ON ski_requests(created_at DESC);
+        CREATE TABLE IF NOT EXISTS shop_variants (
+          id TEXT PRIMARY KEY,
+          product_id TEXT NOT NULL REFERENCES shop_products(id) ON DELETE CASCADE,
+          sku TEXT UNIQUE NOT NULL,
+          length_cm INT, size TEXT, colour TEXT,
+          label TEXT NOT NULL,
+          price_chf NUMERIC(10,2),
+          stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
+          position INT NOT NULL DEFAULT 0,
+          active BOOLEAN NOT NULL DEFAULT true
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_shop_variant_key
+          ON shop_variants(product_id, COALESCE(length_cm, -1), COALESCE(size, ''), COALESCE(colour, ''));
+        CREATE TABLE IF NOT EXISTS shop_stock_moves (
+          id TEXT PRIMARY KEY,
+          variant_id TEXT NOT NULL REFERENCES shop_variants(id) ON DELETE CASCADE,
+          delta INT NOT NULL, reason TEXT NOT NULL, admin_id TEXT,
+          created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS idx_shop_moves_variant ON shop_stock_moves(variant_id, created_at DESC);
+        ALTER TABLE shop_stock_moves ADD COLUMN IF NOT EXISTS order_id TEXT;
+        CREATE SEQUENCE IF NOT EXISTS shop_order_ref_seq START 1001;
+        CREATE TABLE IF NOT EXISTS shop_orders (
+          id TEXT PRIMARY KEY,
+          order_ref TEXT UNIQUE NOT NULL,
+          token TEXT NOT NULL,
+          user_id TEXT,
+          email TEXT NOT NULL, first_name TEXT NOT NULL, family_name TEXT NOT NULL,
+          street TEXT NOT NULL, postcode TEXT NOT NULL, city TEXT NOT NULL, phone TEXT NOT NULL,
+          country TEXT NOT NULL DEFAULT 'CH',
+          subtotal_chf NUMERIC(10,2) NOT NULL, shipping_chf NUMERIC(10,2) NOT NULL DEFAULT 0,
+          total_chf NUMERIC(10,2) NOT NULL,
+          status TEXT NOT NULL CHECK (status IN ('pending','paid','expired','cancelled')),
+          fulfilment_status TEXT NOT NULL DEFAULT 'to_process' CHECK (fulfilment_status IN ('to_process','shipped')),
+          stock_conflict BOOLEAN NOT NULL DEFAULT false,
+          stripe_payment_intent TEXT,
+          expires_at TIMESTAMPTZ NOT NULL,
+          paid_at TIMESTAMPTZ, shipped_at TIMESTAMPTZ,
+          created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS idx_shop_orders_status ON shop_orders(status, expires_at);
+        CREATE INDEX IF NOT EXISTS idx_shop_orders_email ON shop_orders(email, status);
+        CREATE TABLE IF NOT EXISTS shop_order_lines (
+          id TEXT PRIMARY KEY,
+          order_id TEXT NOT NULL REFERENCES shop_orders(id) ON DELETE CASCADE,
+          variant_id TEXT NOT NULL REFERENCES shop_variants(id),
+          sku TEXT NOT NULL, product_name TEXT NOT NULL, label TEXT NOT NULL,
+          unit_price_chf NUMERIC(10,2) NOT NULL,
+          qty INT NOT NULL CHECK (qty BETWEEN 1 AND 9)
+        );
+        CREATE INDEX IF NOT EXISTS idx_shop_order_lines_order ON shop_order_lines(order_id);
+      `);
+      shopTables = true;
+    } catch (err) {
+      shopTables = false;
+      console.error('[DB] Could not create the shop tables — the main-site shop API will fail; the club is unaffected. Detail:', err.message);
+    }
+    // Guarded apart from the batch: Postgres checks table ownership before
+    // IF NOT EXISTS, so a database where these tables have another owner would
+    // otherwise roll back the shop tables too.
+    // The club's routes read mediaMainColumns()/eventsMainColumn() and leave
+    // these columns out of their SQL while the flags are false.
+    try {
+      await alterWithLockTimeout(client, `
+        ALTER TABLE events ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false
+      `);
+      eventsMainCol = true;
+    } catch (err) {
+      eventsMainCol = await columnsExist(pool, 'events', ['show_on_main']);
+      console.error('[DB] Could not add main-site columns to events/media_stories — the main site will not show events/stories. Detail:', err.message);
+    }
+    try {
+      await alterWithLockTimeout(client, `
+        ALTER TABLE media_stories
+          ADD COLUMN IF NOT EXISTS show_on_main BOOLEAN NOT NULL DEFAULT false,
+          ADD COLUMN IF NOT EXISTS slug TEXT,
+          ADD COLUMN IF NOT EXISTS body JSONB NOT NULL DEFAULT '[]'
+      `);
+      mediaMainCols = true;
+    } catch (err) {
+      mediaMainCols = await columnsExist(pool, 'media_stories', ['show_on_main', 'slug', 'body']);
+      console.error('[DB] Could not add main-site columns to events/media_stories — the main site will not show events/stories. Detail:', err.message);
+    }
+    // Where a story shows: the club (show_in_club), the main site (show_on_main), or both.
+    // Its own ALTER, so a failure here never hides the main-site columns above.
+    // Club events managed in the admin (no longer read from Engage): where an
+    // event shows, its price, program and gallery, and who registered.
+    if (eventsMainCol) {
+      try {
+        await alterWithLockTimeout(client, `
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS show_in_club BOOLEAN NOT NULL DEFAULT false;
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS end_date TIMESTAMPTZ;
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS price_chf NUMERIC(10,2) NOT NULL DEFAULT 0;
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS discount_price_chf NUMERIC(10,2);
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS program TEXT NOT NULL DEFAULT '';
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS gallery JSONB NOT NULL DEFAULT '[]';
+          ALTER TABLE events ADD COLUMN IF NOT EXISTS imported_from TEXT;
+          ALTER TABLE event_registrations ADD COLUMN IF NOT EXISTS name TEXT NOT NULL DEFAULT '';
+          ALTER TABLE event_registrations ADD COLUMN IF NOT EXISTS email TEXT NOT NULL DEFAULT '';
+          ALTER TABLE event_registrations ADD COLUMN IF NOT EXISTS added_by TEXT;
+        `);
+        eventsClubCols = true;
+      } catch (err) {
+        eventsClubCols = await columnsExist(pool, 'events', ['show_in_club', 'end_date', 'price_chf', 'discount_price_chf', 'program', 'gallery', 'imported_from'])
+          && await columnsExist(pool, 'event_registrations', ['name', 'email', 'added_by']);
+        console.error('[DB] Could not add the club columns to events — the club shows no events. Detail:', err.message);
+      }
+    }
+    if (mediaMainCols) {
+      try {
+        await alterWithLockTimeout(client, `
+          ALTER TABLE media_stories ADD COLUMN IF NOT EXISTS show_in_club BOOLEAN NOT NULL DEFAULT true
+        `);
+        mediaClubCol = true;
+      } catch (err) {
+        mediaClubCol = await columnsExist(pool, 'media_stories', ['show_in_club']);
+        console.error('[DB] Could not add media_stories.show_in_club — every story stays in the club. Detail:', err.message);
+      }
+    }
+    if (mediaMainCols) {
+      try {
+        await pool.query(`
+          CREATE UNIQUE INDEX IF NOT EXISTS idx_media_stories_slug
+            ON media_stories(slug) WHERE slug IS NOT NULL
+        `);
+      } catch (idxErr) {
+        console.error('[DB] Could not create idx_media_stories_slug — story slugs are not enforced unique. Detail:', idxErr.message);
+      }
     }
 
     // ── Seed owner role from env var (no hardcoded ID) ──

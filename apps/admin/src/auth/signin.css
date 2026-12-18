@@ -1,0 +1,136 @@
+.signin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 32px 16px 20px;
+}
+
+.signin__panel {
+  width: 100%;
+  max-width: 440px;
+  margin: auto 0;
+  padding: 28px 28px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.signin__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+  color: var(--ink);
+}
+.signin__brand-label {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.signin__brand .env-pill {
+  margin-left: auto;
+}
+
+.signin__title {
+  font-size: 22px;
+}
+.signin__title:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.signin__intro {
+  margin-top: 6px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.signin__error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid #ecc9c6;
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.signin__frame {
+  position: relative;
+  height: 560px;
+  max-height: calc(100dvh - 330px);
+  min-height: 440px;
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.signin__frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.signin__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.signin__noaccess {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.signin__noaccess-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.signin__signout {
+  margin-top: 22px;
+}
+
+.signin__foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 480px) {
+  .signin {
+    padding: 16px 12px;
+  }
+  .signin__panel {
+    padding: 22px 16px 16px;
+    border-radius: 8px;
+  }
+  .signin__frame {
+    margin-left: -4px;
+    margin-right: -4px;
+  }
+}

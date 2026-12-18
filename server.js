@@ -167,7 +167,10 @@ app.all('/api/events', vercelToExpress(() => import('./api/events/[...path].js')
 app.all('/api/community/*', vercelToExpress(() => import('./api/community/[...path].js')));
 app.all('/api/users/*', vercelToExpress(() => import('./api/users/[...path].js')));
 app.all('/api/store/*', vercelToExpress(() => import('./api/store/[...path].js')));
+app.all('/api/shop/*', vercelToExpress(() => import('./api/shop/[...path].js')));
 app.all('/api/wallettwo/*', vercelToExpress(() => import('./api/wallettwo/[...path].js')));
+app.all('/api/admins/*', vercelToExpress(() => import('./api/admins/[...path].js')));
+app.all('/api/admins', vercelToExpress(() => import('./api/admins/[...path].js')));
 
 // Health check. Defined inline here rather than delegating to api/health.js,
 // so it needs the CORS helper applied explicitly like every other route.
@@ -187,6 +190,12 @@ app.get('*', (req, res) => {
   }
   res.sendFile(path.join(distPath, 'index.html'));
 });
+
+// Main-site shop: every 5 minutes, give back stock held by checkouts nobody
+// paid (30-minute hold). Quiet until initDB has created the shop tables.
+setInterval(() => {
+  import('./api/_lib/shopCheckout.js').then(m => m.sweepIfReady()).catch(e => console.error('[shop] sweep load failed:', e.message));
+}, 5 * 60_000).unref();
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`[ZAI] Server running on port ${PORT}`);

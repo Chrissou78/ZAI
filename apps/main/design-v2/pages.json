@@ -1,0 +1,38 @@
+{
+  "Home": {
+    "title": "zai — the world's finest ski",
+    "comp": "Home"
+  },
+  "Shop": {
+    "title": "The Collection — zai",
+    "comp": "ShopPage"
+  },
+  "Product": {
+    "title": "zai — Product",
+    "comp": "ProductPage"
+  },
+  "Events": {
+    "title": "Events — zai",
+    "comp": "EventsPage"
+  },
+  "About": {
+    "title": "About — zai",
+    "comp": "AboutPage"
+  },
+  "Story": {
+    "title": "The zai Journal",
+    "comp": "StoryPage"
+  },
+  "Dealer": {
+    "title": "Dealers — zai",
+    "comp": "DealerPage"
+  },
+  "Shipping": {
+    "title": "Shipping — zai",
+    "comp": "ShippingPage"
+  },
+  "Experience": {
+    "title": "zai Experience Club",
+    "comp": "ExperiencePage"
+  }
+}

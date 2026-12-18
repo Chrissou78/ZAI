@@ -22,6 +22,9 @@ import { ZaiWordmark } from '../Icons/LogoIcons';
 
 /* ── Derive a clean display name from user fields ── */
 
+/** When set, the admin links leave for the standalone admin app (plain links, same tab). */
+const ADMIN_URL = String(import.meta.env.VITE_ADMIN_URL || '').trim().replace(/\/+$/, '');
+
 const Sidebar: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAppContext();
@@ -151,8 +154,8 @@ const Sidebar: React.FC = () => {
     ...(isAdminUser ? [{
       section: t('nav.sections.admin'),
       items: [
-        { path: '/admin', label: t('nav.items.claimRequests'), icon: <ProductsIcon />, badge: adminPendingCount },
-        { path: '/admin/store', label: t('nav.items.storeContent'), icon: <UpdatesIcon />, badge: ordersPendingCount },
+        { path: '/admin', href: ADMIN_URL ? ADMIN_URL + '/club/claims' : undefined, label: t('nav.items.claimRequests'), icon: <ProductsIcon />, badge: adminPendingCount },
+        { path: '/admin/store', href: ADMIN_URL ? ADMIN_URL + '/' : undefined, label: t('nav.items.storeContent'), icon: <UpdatesIcon />, badge: ordersPendingCount },
       ],
     }] : []),
   ];
@@ -249,10 +252,11 @@ const Sidebar: React.FC = () => {
             </div>
             {section.items.map((item) => {
               const active = isActive(item.path);
+              const LinkTag: any = 'href' in item && item.href ? 'a' : Link;
               return (
-                <Link
+                <LinkTag
                   key={item.path}
-                  to={item.path}
+                  {...(('href' in item && item.href) ? { href: item.href } : { to: item.path })}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -327,7 +331,7 @@ const Sidebar: React.FC = () => {
                       {(item as any).badge > 9 ? '9+' : (item as any).badge}
                     </span>
                   )}
-                </Link>
+                </LinkTag>
               );
             })}
           </div>

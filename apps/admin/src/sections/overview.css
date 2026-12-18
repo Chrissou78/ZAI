@@ -1,0 +1,34 @@
+/* Overview dashboard and checks page. */
+
+.ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.ov-card { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow-sm); color: var(--ink); text-decoration: none; min-height: 112px; }
+a.ov-card:hover { border-color: var(--line-strong); background: var(--hover); }
+.ov-card__label { font-size: 12.5px; color: var(--muted); }
+.ov-card__value { font-size: 32px; font-weight: 600; line-height: 1.1; }
+.ov-card__value.is-alert { color: var(--accent); }
+.ov-card__hint { font-size: 12.5px; color: var(--muted); }
+.ov-card .load-error { margin: 0; }
+
+.ov-low { margin-top: 24px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.ov-low h2 { font-size: 14px; margin-bottom: 10px; }
+.ov-low ul { list-style: none; margin: 0; padding: 0; }
+.ov-low li + li { border-top: 1px solid var(--line); }
+.ov-low a { display: flex; align-items: center; gap: 10px; padding: 9px 0; color: var(--ink); text-decoration: none; font-size: 14px; }
+.ov-low a:hover .ov-low__name { text-decoration: underline; }
+.ov-low__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-low__more { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+
+.ck-stack > section + section { margin-top: 28px; }
+.ck-stack h2 { font-size: 14px; margin-bottom: 4px; }
+.ck-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+.ck-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0 0 10px; font-size: 13.5px; }
+.ck-facts dt { color: var(--muted); }
+.ck-facts dd { margin: 0; word-break: break-word; }
+.ck-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ck-group { margin-top: 14px; }
+.ck-group h3 { font-size: 13px; margin-bottom: 6px; }
+.ck-warn { margin: 6px 0; font-size: 13px; color: var(--warn); }
+.ck-bad { font-size: 13px; color: var(--danger); word-break: break-word; }
+.ck-results { margin-top: 10px; font-size: 13.5px; }
+.ck-results ul { margin: 6px 0 0; padding-left: 18px; }
