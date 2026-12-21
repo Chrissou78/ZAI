@@ -1,20 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { clearedCookie, clubLogin, displayName, jwtMaxAge, memberCookie } from '@/lib/member'
+import { sameOrigin } from '@/lib/sameOrigin'
 
 export const dynamic = 'force-dynamic'
 
 const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.length > 0
-
-function sameOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get('origin')
-  if (!origin) return true
-  const host = (req.headers.get('x-forwarded-host') || req.headers.get('host') || req.nextUrl.host).split(',')[0].trim().toLowerCase()
-  try {
-    return new URL(origin).host.toLowerCase() === host
-  } catch {
-    return false
-  }
-}
 
 export async function POST(req: NextRequest) {
   if (!(req.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) {
