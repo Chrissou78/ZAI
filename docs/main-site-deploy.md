@@ -53,6 +53,10 @@ Main site service (`apps/main/.env.example`):
   the shop pages show the error page.
 - `REVALIDATE_SECRET`: the same value as the club's `MAIN_REVALIDATE_SECRET`.
 - `NEXT_PUBLIC_CLUB_URL`, `NEXT_PUBLIC_WALLETTWO_COMPANY_ID`: see the example file.
+  These two are written into the pages at build time: on Dokploy set them as
+  **Build-time Arguments** (then rebuild). Set only as runtime environment they
+  have no effect, and every Experience Club link points at
+  `https://zai.onchainlabs.ch`. On the preview: `NEXT_PUBLIC_CLUB_URL=https://zai-expe.qwilon.com`.
 
 ## Checkout (Stripe)
 

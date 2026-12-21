@@ -19,6 +19,11 @@ RUN corepack pnpm@8.15.9 install --frozen-lockfile --filter zai-main... \
       --reporter=append-only --config.confirmModulesPurge=false
 
 COPY apps/main apps/main
+# NEXT_PUBLIC_* values are written into the pages at build time, so they must be
+# build arguments (Dokploy: Build-time Arguments); set only at run time they are
+# ignored and the defaults in src/lib/club.ts and AccountPanel.tsx are used.
+ARG NEXT_PUBLIC_CLUB_URL
+ARG NEXT_PUBLIC_WALLETTWO_COMPANY_ID
 RUN corepack pnpm@8.15.9 --filter zai-main build
 
 FROM node:24-bookworm-slim AS runtime
