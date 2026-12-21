@@ -5,8 +5,6 @@ import type { ZaiEvent } from '@/lib/content'
 import { useDialogFocus } from '@/lib/useDialogFocus'
 import { findUpcoming } from '@/lib/eventHash'
 
-const LOGO = '/assets/zai-logo-stacked.svg'
-
 /** Upcoming events (club events marked for the main site), soonest first. */
 export default function Upcoming({ events }: { events: ZaiEvent[] }) {
   const [open, setOpen] = useState<ZaiEvent | null>(null)
@@ -47,7 +45,6 @@ export default function Upcoming({ events }: { events: ZaiEvent[] }) {
               <div className="ev-card__visual">
                 <img loading="lazy" decoding="async" src={e.img} alt="" aria-hidden="true" />
                 <div className="ev-card__date"><span className="ev-card__d">{e.d}</span><span className="ev-card__m">{e.m}</span></div>
-                <img loading="lazy" decoding="async" className="ev-card__mark" src={LOGO} alt="zai" />
               </div>
               <div className="ev-card__body">
                 <span className="mono ev-card__cat">{e.cat}</span>
@@ -82,11 +79,6 @@ function EventModal({ e, onClose }: { e: ZaiEvent; onClose: () => void }) {
         <button className="ev-modal__x" onClick={onClose} aria-label="Close">×</button>
         <div className="ev-modal__visual">
           <img loading="lazy" decoding="async" src={e.img} alt="" aria-hidden="true" />
-          <img loading="lazy" decoding="async" className="ev-modal__mark" src={LOGO} alt="zai" />
-          <div className="ev-modal__poster">
-            <div className="ev-modal__poster-1">{e.title.replace(/^zai /, '')}</div>
-            <div className="ev-modal__poster-2">{e.full}</div>
-          </div>
         </div>
         <div className="ev-modal__body">
           <span className="mono ev-modal__cat">{e.cat}</span>
