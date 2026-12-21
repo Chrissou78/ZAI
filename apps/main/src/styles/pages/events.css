@@ -61,6 +61,21 @@
 .ev-modal__text{margin:14px 0 0;font-size:0.88rem;line-height:1.6;color:var(--fg-2)}
 .ev-modal__btn{display:block;margin-top:24px;padding:15px;background:#7D1E2C;color:#f5f1e8;text-align:center;text-decoration:none;font-size:0.78rem;letter-spacing:0.18em;text-transform:uppercase;transition:background 220ms}
 .ev-modal__btn:hover{background:#6a1925}
+
+/* Price and registration */
+.ev-card__price{display:block;margin-top:10px;color:var(--ink)}
+.ev-card__price s,.ev-modal__price s{color:var(--fg-2);margin-right:4px}
+.ev-modal__price{display:block;margin-top:10px;font-size:0.95rem;font-weight:500;color:var(--ink)}
+.ev-reg{margin-top:24px}
+.ev-reg__btn{width:100%;border:0;font-family:var(--ff-sans);cursor:pointer;margin-top:0}
+.ev-reg__btn:disabled{cursor:default;background:#7D1E2C;opacity:0.55}
+.ev-reg__ok{padding:16px;border:1px solid rgba(10,22,40,0.12);background:#fff}
+.ev-reg__ok p{margin:0;font-size:0.95rem;font-weight:500;color:var(--ink)}
+.ev-reg__ok a{display:inline-block;margin-top:6px;font-size:0.84rem;color:#7D1E2C}
+.ev-reg__error{margin:12px 0 0;font-size:0.84rem;line-height:1.5;color:#7D1E2C}
+.ev-reg__note{margin:12px 0 0;font-size:0.8rem;line-height:1.5;color:var(--fg-2)}
+.ev-reg__note a{color:var(--ink)}
+.ev-pay{display:flex;flex-direction:column;gap:16px}
 /* Desktop: image left, details right */
 @media (min-width: 900px){
   .ev-modal__box{width:min(980px,100%);display:grid;grid-template-columns:1.05fr 1fr;overflow:hidden}

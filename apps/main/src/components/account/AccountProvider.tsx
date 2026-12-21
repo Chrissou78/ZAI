@@ -11,6 +11,10 @@ interface AccountContextValue {
   /** Called after the club accepted a sign-in: shows the member at once, then loads the full profile. */
   signedIn: (m: Member) => void
   signedOut: () => void
+  /** The account panel (sign in / create account), opened from the header icon or from an event window. */
+  panelOpen: boolean
+  openPanel: () => void
+  closePanel: () => void
 }
 
 const AccountContext = createContext<AccountContextValue | null>(null)
@@ -59,6 +63,13 @@ export default function AccountProvider({ children }: { children: React.ReactNod
     setState('out')
   }, [])
 
-  const value = useMemo(() => ({ state, member, signedIn, signedOut }), [state, member, signedIn, signedOut])
+  const [panelOpen, setPanelOpen] = useState(false)
+  const openPanel = useCallback(() => setPanelOpen(true), [])
+  const closePanel = useCallback(() => setPanelOpen(false), [])
+
+  const value = useMemo(
+    () => ({ state, member, signedIn, signedOut, panelOpen, openPanel, closePanel }),
+    [state, member, signedIn, signedOut, panelOpen, openPanel, closePanel],
+  )
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>
 }

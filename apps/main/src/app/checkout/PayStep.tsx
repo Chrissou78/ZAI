@@ -2,21 +2,12 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { loadStripe, type Appearance } from '@stripe/stripe-js'
+import { loadStripe } from '@stripe/stripe-js'
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
 import { useBag } from '@/components/bag/BagProvider'
 import { formatChf } from '@/lib/bag'
 import { claimPaidOrder, doneHref, paidOrderStore, type CheckoutStart } from '@/lib/checkout'
-
-// Tokens from src/styles/tokens.css: --ink, --paper, --btn-fill (burgundy), --line, --fg-2, Montserrat, square corners.
-const appearance: Appearance = {
-  theme: 'flat',
-  variables: {
-    colorPrimary: '#0a0a0a', colorBackground: '#ffffff', colorText: '#0a0a0a', colorTextSecondary: '#4a5368', colorDanger: '#7D1E2C',
-    fontFamily: 'Montserrat, system-ui, sans-serif', borderRadius: '0px', spacingUnit: '4px',
-  },
-  rules: { '.Input': { border: '1px solid #d9d0bb' }, '.Label': { textTransform: 'uppercase', letterSpacing: '0.12em', fontSize: '11px' } },
-}
+import { stripeAppearance as appearance, stripeFonts } from '@/lib/stripeAppearance'
 
 /** `onBusy` tells the page while a payment is being confirmed (3-D Secure included), so it is never cancelled mid-flight. */
 export default function PayStep({ start, publishableKey, onBusy }: { start: CheckoutStart; publishableKey: string; onBusy?: (busy: boolean) => void }) {
@@ -25,7 +16,7 @@ export default function PayStep({ start, publishableKey, onBusy }: { start: Chec
     [publishableKey, start.stripeAccount],
   )
   return (
-    <Elements stripe={stripePromise} options={{ clientSecret: start.clientSecret, appearance, fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap' }] }}>
+    <Elements stripe={stripePromise} options={{ clientSecret: start.clientSecret, appearance, fonts: stripeFonts }}>
       <PayForm start={start} onBusy={onBusy} />
     </Elements>
   )
