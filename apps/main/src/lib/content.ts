@@ -17,6 +17,10 @@ export interface ZaiEvent {
   body: string
   meta?: string
   img: string
+  /** CHF a member pays to register; 0 = free. */
+  price: number
+  /** The full price when a member price applies (shown struck through), else null. */
+  was: number | null
 }
 
 export interface PastEvent {

@@ -202,10 +202,17 @@ describe('events and journal', () => {
       id: 'e1', d: '7', m: 'Dec', cat: 'Community', full: 'Monday, December 7, 2026', short: '07.12.2026',
       title: 'zai Ski Experience Days in Samnaun', place: 'Samnaun, Switzerland',
       body: 'Body text.', meta: '07.–10.12.2026 · Hotel Chasa Montana*****', img: '/assets/quiz-corvatsch.jpg',
+      price: 0, was: null,
     })
     const t = toEvent({ id: 'e2', title: 'T', tag: 'test-days', location: 'X', date: '2026-10-21T12:00:00Z', description: '', imageUrl: '' })
     expect(t).toMatchObject({ d: '21', m: 'Oct', cat: 'Test days', body: '', meta: undefined })
     expect(t.img).toMatch(/^\/assets\//)
+  })
+
+  it('carries what a member pays for an event', () => {
+    const base = { id: 'e3', title: 'Paid', date: '2026-12-23T09:30:00Z' }
+    expect(toEvent({ ...base, priceChf: 1555, discountPriceChf: null })).toMatchObject({ price: 1555, was: null })
+    expect(toEvent({ ...base, priceChf: 1555, discountPriceChf: 1200 })).toMatchObject({ price: 1200, was: 1555 })
   })
 
   it('maps a past event', () => {

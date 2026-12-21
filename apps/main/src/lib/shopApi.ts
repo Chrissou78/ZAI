@@ -1,6 +1,7 @@
 import 'server-only'
 import type { Group, Product, Variant } from '@/lib/product'
 import type { PastEvent, Story, ZaiEvent } from '@/lib/content'
+import { memberPrice } from '@/lib/eventPrice'
 
 /*
  * The club's public shop API (api/shop/[...path].js), read server-side over
@@ -160,6 +161,8 @@ export interface ApiEvent {
   date: string
   description?: string | null
   imageUrl?: string | null
+  priceChf?: number | null
+  discountPriceChf?: number | null
 }
 
 export interface ApiStory {
@@ -203,6 +206,7 @@ export function toEvent(e: ApiEvent): ZaiEvent {
     body,
     meta: rest.length ? rest.join(' · ') : undefined,
     img: e.imageUrl || EVENT_FALLBACK_IMG,
+    ...memberPrice(e),
   }
 }
 
