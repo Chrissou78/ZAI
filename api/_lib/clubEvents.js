@@ -209,9 +209,15 @@ export async function listClubEvents(db, userId) {
   return [...up, ...past];
 }
 
-/** One club-visible event row (with attendees / registered), or null. */
+/** Shown on either site: the club or the main site. Hidden events take no registrations. */
+const SHOWN = '(show_in_club OR show_on_main)';
+
+/**
+ * One event row (with attendees / registered) that members may register for, or null:
+ * a club event or a main-site event (the main site registers its visitors through these routes).
+ */
 export async function clubEventRow(db, id, userId) {
-  const r = await db.query(`${CLUB_SELECT} WHERE e.id = $2 AND e.show_in_club`, [userId || '', id]);
+  const r = await db.query(`${CLUB_SELECT} WHERE e.id = $2 AND (e.show_in_club OR e.show_on_main)`, [userId || '', id]);
   return r.rows[0] ?? null;
 }
 
@@ -221,13 +227,14 @@ export async function clubEventRow(db, id, userId) {
  * Adds a registration. The event row is locked so two members cannot both take
  * the last place. Returns 'ok' | 'already' | 'full' | 'not_found'.
  * `ignoreCapacity`: a confirmed payment or a team member adding someone.
+ * `shownOnly`: only an event shown on the club or the main site (false: a hidden one too).
  */
-export async function addRegistration(db, eventId, userId, { name = '', email = '', addedBy = null, ignoreCapacity = false, clubOnly = true } = {}) {
+export async function addRegistration(db, eventId, userId, { name = '', email = '', addedBy = null, ignoreCapacity = false, shownOnly = true } = {}) {
   const c = await db.connect();
   try {
     await c.query('BEGIN');
     const e = (await c.query(
-      `SELECT max_attendees FROM events WHERE id = $1 ${clubOnly ? 'AND show_in_club' : ''} FOR UPDATE`, [eventId])).rows[0];
+      `SELECT max_attendees FROM events WHERE id = $1 ${shownOnly ? `AND ${SHOWN}` : ''} FOR UPDATE`, [eventId])).rows[0];
     if (!e) { await c.query('ROLLBACK'); return 'not_found'; }
     const has = await c.query('SELECT 1 FROM event_registrations WHERE event_id = $1 AND user_id = $2', [eventId, userId]);
     if (has.rowCount) { await c.query('ROLLBACK'); return 'already'; }

@@ -179,8 +179,25 @@ describe.skipIf(!url)('club events from the local tables', () => {
       expect(anon.body.data.find(e => e.id === club.id).registered).toBe(false);
 
       expect((await call('GET', `/api/events/${club.id}`, { token: tok(ANNA) })).body.data).toMatchObject({ id: club.id, registered: true, totalAttendees: 1 });
-      const hidden = (await getPool().query(`SELECT id FROM events WHERE title = 'Main only' AND id LIKE 'test-ev-%'`)).rows[0].id;
-      expect((await call('GET', `/api/events/${hidden}`)).status).toBe(404);
+      // A main-site-only event is not listed in the club, but it can be looked up (the main site registers for it).
+      const mainOnly = (await getPool().query(`SELECT id FROM events WHERE title = 'Main only' AND id LIKE 'test-ev-%'`)).rows[0].id;
+      expect((await call('GET', `/api/events/${mainOnly}`, { token: tok(ANNA) })).body.data).toMatchObject({ id: mainOnly, registered: false });
+      const hidden = await event({ show_in_club: false, show_on_main: false });
+      expect((await call('GET', `/api/events/${hidden.id}`)).status).toBe(404);
+    });
+
+    it('registers for an event shown only on the main site', async () => {
+      const e = await event({ show_in_club: false, show_on_main: true, max_attendees: 5 });
+      expect((await call('POST', `/api/events/${e.id}/register`, { token: tok(ANNA) })).status).toBe(200);
+      expect(await regs(e.id)).toEqual([ANNA]);
+    });
+
+    it('starts a payment for a paid event shown only on the main site', async () => {
+      const e = await event({ show_in_club: false, show_on_main: true, price_chf: 80 });
+      stripe.create.mockResolvedValue({ id: 'pi_test_main', client_secret: 'cs_main' });
+      const r = await call('POST', `/api/events/${e.id}/payment-intent`, { token: tok(ANNA), body: {} });
+      expect(r.status).toBe(200);
+      expect(r.body.data).toMatchObject({ clientSecret: 'cs_main', amount: 80 });
     });
 
     it('registers for a free event once, and mails the team and the member', async () => {
@@ -209,7 +226,7 @@ describe.skipIf(!url)('club events from the local tables', () => {
       const paid = await event({ price_chf: 50 });
       expect((await call('POST', `/api/events/${paid.id}/register`, { token: tok(ANNA) })).status).toBe(400);
 
-      const hidden = await event({ show_in_club: false, show_on_main: true });
+      const hidden = await event({ show_in_club: false, show_on_main: false });
       expect((await call('POST', `/api/events/${hidden.id}/register`, { token: tok(ANNA) })).status).toBe(404);
 
       const red = await event({ tier: 'red' });

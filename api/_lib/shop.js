@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { eventsMainColumn, mediaMainColumns } from '../db.js';
+import { eventsClubColumns, eventsMainColumn, mediaMainColumns } from '../db.js';
 
 /*
  * Shop data layer for the main site: products with variants (sizes, lengths,
@@ -445,8 +445,12 @@ export async function listStockMoves(db, variantId) {
 
 const iso = (d) => (d instanceof Date ? d.toISOString() : d);
 
-const EVENT_COLUMNS = `id, title, tag, location, date, description,
-  COALESCE(image_url, '') AS "imageUrl", tier, max_attendees AS "maxAttendees"`;
+// Prices only exist with the club columns; without them every event is free.
+const eventColumns = () => `id, title, tag, location, date, description,
+  COALESCE(image_url, '') AS "imageUrl", tier, max_attendees AS "maxAttendees",
+  ${eventsClubColumns()
+    ? `COALESCE(price_chf, 0)::float8 AS "priceChf", discount_price_chf::float8 AS "discountPriceChf"`
+    : `0::float8 AS "priceChf", NULL::float8 AS "discountPriceChf"`}`;
 
 function mapEvent(row) {
   return { ...row, date: iso(row.date) };
@@ -459,9 +463,9 @@ export async function listMainEvents(db, now = new Date()) {
   const from = new Date(now);
   from.setUTCFullYear(from.getUTCFullYear() - 1);
   const [up, past] = await Promise.all([
-    db.query(`SELECT ${EVENT_COLUMNS} FROM events
+    db.query(`SELECT ${eventColumns()} FROM events
                WHERE show_on_main AND date >= $1 ORDER BY date ASC, id`, [now]),
-    db.query(`SELECT ${EVENT_COLUMNS} FROM events
+    db.query(`SELECT ${eventColumns()} FROM events
                WHERE show_on_main AND date < $1 AND date >= $2 ORDER BY date DESC, id`, [now, from]),
   ]);
   return { upcoming: up.rows.map(mapEvent), past: past.rows.map(mapEvent) };

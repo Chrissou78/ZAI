@@ -340,7 +340,7 @@ async function handleAdminEvents(req, res, segments, adminId) {
       }
       if (!members.some((m) => m.userId === userId)) return done(400, { success: false, error: 'not_member' });
       const who = await whoIs(userId, members);
-      const r = await addRegistration(db, eventId, userId, { ...who, addedBy: adminId, ignoreCapacity: true, clubOnly: false });
+      const r = await addRegistration(db, eventId, userId, { ...who, addedBy: adminId, ignoreCapacity: true, shownOnly: false });
       if (r === 'already') return done(409, { success: false, error: 'already_registered' });
       return done(200, { success: true });
     }
@@ -607,7 +607,7 @@ export default async function handler(req, res) {
 
       // Paid is paid: the place is given even if the event filled up meanwhile.
       const reg = await addRegistration(db, payment.event_id, userId, {
-        ...(await whoIs(userId)), ignoreCapacity: true, clubOnly: false,
+        ...(await whoIs(userId)), ignoreCapacity: true, shownOnly: false,
       });
       if (reg === 'not_found') {
         console.error(`[events] Payment ${paymentId} succeeded but event ${payment.event_id} no longer exists.`);

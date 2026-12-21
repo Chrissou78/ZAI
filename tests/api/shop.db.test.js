@@ -302,7 +302,11 @@ describe.skipIf(!url)('shop data layer (database)', () => {
     expect(past.map(e => e.id)).toEqual(['shoptest-recent', 'shoptest-older']);
     expect(upcoming[0]).toMatchObject({
       title: 'E soon', tag: 'community', location: 'Zug', imageUrl: '/x.png', tier: 'all', maxAttendees: 10,
+      priceChf: 0, discountPriceChf: null,
     });
+    await getPool().query(`UPDATE events SET price_chf = 1555, discount_price_chf = 1200.5 WHERE id = 'shoptest-later'`);
+    const again = await listMainEvents(getPool(), now);
+    expect(again.upcoming[1]).toMatchObject({ priceChf: 1555, discountPriceChf: 1200.5 });
   });
 
   it('lists main-site stories and looks one up by slug', async () => {
