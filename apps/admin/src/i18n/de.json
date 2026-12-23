@@ -428,7 +428,8 @@
         "lifestyle": "Lifestyle",
         "product": "Produkt"
       },
-      "description": "Beschreibung",
+      "description": "Zusammenfassung",
+      "descriptionHint": "Kurzer Text auf den Story-Karten, auf beiden Seiten.",
       "mediaUrl": "Medien-URL (Video-/Artikel-Link)",
       "thumbnailUrl": "Vorschaubild-URL",
       "duration": "Dauer (für Video)",
@@ -836,8 +837,8 @@
         "slugInvalid": "Slug: Kleinbuchstaben, Ziffern und einzelne Bindestriche, höchstens 80 Zeichen.",
         "slugTaken": "Dieser Slug wird bereits von einer anderen Story verwendet.",
         "slugNeeded": "Eine Story braucht einen Slug, bevor sie auf der Hauptseite erscheinen kann.",
-        "body": "Text für die Hauptseite",
-        "bodyHint": "Absätze durch eine Leerzeile trennen.",
+        "body": "Artikeltext",
+        "bodyHint": "Der ganze Artikel, sichtbar beim Öffnen der Story, auf beiden Seiten. Absätze durch eine Leerzeile trennen. Bleibt das Feld leer, wird die Zusammenfassung gezeigt.",
         "exclusiveWarning": "Diese Story ist nur für Mitglieder, wird aber auch auf der Hauptseite gezeigt: Titel, Text und Bild sind dort öffentlich. Der Medienlink bleibt im Club."
       }
     },
@@ -930,7 +931,9 @@
         "engageUnavailable": "Engage konnte nicht gelesen werden. Nichts wurde importiert; bitte später nochmals versuchen.",
         "alreadyRegistered": "Dieses Mitglied ist bereits angemeldet.",
         "notMember": "Diese Person ist kein zai-Mitglied.",
-        "notReady": "Die Anlass-Datenbank wird gerade aktualisiert. Bitte in einer Minute nochmals versuchen."
+        "notReady": "Die Anlass-Datenbank wird gerade aktualisiert. Bitte in einer Minute nochmals versuchen.",
+        "deletePaid": "Nicht gelöscht: Jemand hat für diesen Anlass bezahlt. Erstatte zuerst den Betrag in Stripe und entferne die Person unter Teilnehmende, oder verbirg den Anlass.",
+        "deleteCollectible": "Nicht gelöscht: Ein Sammelobjekt ist für die Teilnehmenden dieses Anlasses reserviert. Verbirg den Anlass stattdessen."
       },
       "attendees": {
         "label": "Teilnehmende",
@@ -985,6 +988,16 @@
         "red": "Red",
         "black": "Black",
         "diamond": "Diamond"
+      },
+      "delete": {
+        "button": "Löschen",
+        "open": "{{title}} löschen",
+        "title": "Diesen Anlass löschen?",
+        "body": "Er verschwindet endgültig aus dem Club und von der Hauptseite. Das lässt sich nicht rückgängig machen. Um ihn nur von beiden Seiten zu nehmen, bearbeite ihn und wähle «Verborgen».",
+        "attendees": "Angemeldete Personen: {{n}}. Sie verlieren ihren Platz und werden nicht automatisch informiert.",
+        "engage": "Er stammt aus Engage: Ein erneuter Import aus Engage würde ihn zurückbringen.",
+        "confirm": "Endgültig löschen",
+        "done": "Anlass gelöscht."
       }
     }
   },

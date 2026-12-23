@@ -102,17 +102,18 @@ describe.skipIf(!url)('main-site toggles on stories and events', () => {
       expect((await readStory(id)).slug).toBeNull();
     });
 
-    it('lists the new fields to admins only and still refuses non-admins', async () => {
-      const c = await S('POST', '/api/store/media/admin', A(story({ show_on_main: true, slug: 'toggle-list' })));
+    it('gives members the article text, keeps the main-site fields for admins and still refuses non-admins', async () => {
+      const c = await S('POST', '/api/store/media/admin', A(story({ show_on_main: true, slug: 'toggle-list', body: ['One', 'Two'] })));
       const id = c.body.data.id;
       const adminList = await S('GET', '/api/store/media/admin', { token: admin() });
-      expect(adminList.body.data.find(s => s.id === id)).toMatchObject({ show_on_main: true, slug: 'toggle-list', body: [] });
+      expect(adminList.body.data.find(s => s.id === id)).toMatchObject({ show_on_main: true, slug: 'toggle-list', body: ['One', 'Two'] });
       const list = await S('GET', '/api/store/media', { token: member() });
       const row = list.body.data.find(s => s.id === id);
-      expect(row).toMatchObject({ title: 'Toggle story' });
-      for (const k of ['slug', 'show_on_main', 'body']) expect(row).not.toHaveProperty(k);
+      expect(row).toMatchObject({ title: 'Toggle story', body: ['One', 'Two'] });
+      for (const k of ['slug', 'show_on_main']) expect(row).not.toHaveProperty(k);
       const detail = await S('GET', `/api/store/media/${id}`, { token: member() });
-      for (const k of ['slug', 'show_on_main', 'body']) expect(detail.body.data).not.toHaveProperty(k);
+      expect(detail.body.data.body).toEqual(['One', 'Two']);
+      for (const k of ['slug', 'show_on_main']) expect(detail.body.data).not.toHaveProperty(k);
       expect((await S('GET', '/api/store/media/admin', { token: member() })).status).toBe(403);
       const denied = await S('POST', '/api/store/media/admin', { token: member(), body: story() });
       expect(denied.status).toBe(403);

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppContext } from '../../context/AppContext';
 import { getDisplayName } from '../../lib/displayName';
+import { articleText } from './storyText';
 
 /**
  * The API cleans these already, but a name reaching the feed is shown to every
@@ -478,7 +479,7 @@ function ZaiInsights({ stories, fmtDate, C, t }: { stories: any[]; fmtDate: (d: 
   // "Read"/"Watch"/the play button, and clicking a story at all, did nothing —
   // none of them had a click handler. Stories now open in an in-page viewer:
   // videos embed inline (when the link is from a recognized host), articles
-  // render their full stored description — no dependency on media_url at all.
+  // render their article text (storyText.ts) — no dependency on media_url at all.
   const [viewer, setViewer] = useState<any>(null);
   const openStory = (story: any) => setViewer(story);
 
@@ -620,7 +621,7 @@ function ZaiInsights({ stories, fmtDate, C, t }: { stories: any[]; fmtDate: (d: 
               <h2 style={{ fontSize: 'clamp(20px, 2.8vw, 28px)', fontWeight: 400, margin: '0 0 8px' }}>{viewer.title}</h2>
               <div style={{ fontSize: 12, color: '#888', marginBottom: 20 }}>{fmtDate(viewer.published_at)}</div>
               <div style={{ fontSize: 14, lineHeight: 1.7, color: '#ddd', whiteSpace: 'pre-line' }}>
-                {viewer.description}
+                {articleText(viewer).map((p, i) => <p key={i} style={{ margin: i ? '16px 0 0' : 0 }}>{p}</p>)}
               </div>
               {viewer.media_url && !getEmbedUrl(viewer.media_url) && (
                 <a

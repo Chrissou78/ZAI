@@ -372,6 +372,50 @@ describe.skipIf(!url)('club events from the local tables', () => {
       expect(stripe.refund).not.toHaveBeenCalled();
     });
 
+    it('deletes an event with its free registrations, for admins only', async () => {
+      const e = await event();
+      await call('POST', `/api/events/${e.id}/register`, { token: tok(ANNA) });
+      expect((await call('DELETE', `/api/events/admin/${e.id}`, { token: tok(BEN) })).status).toBe(403);
+      expect((await call('DELETE', `/api/events/admin/${e.id}`)).status).toBe(401);
+      expect(await regs(e.id)).toEqual([ANNA]);
+      expect((await call('DELETE', `/api/events/admin/${e.id}`, { token: tok(ADMIN) })).status).toBe(200);
+      expect((await getPool().query('SELECT 1 FROM events WHERE id = $1', [e.id])).rowCount).toBe(0);
+      expect(await regs(e.id)).toEqual([]);
+      expect((await call('DELETE', `/api/events/admin/${e.id}`, { token: tok(ADMIN) })).status).toBe(404);
+    });
+
+    it('keeps an event while someone on it has paid, and keeps the payment record afterwards', async () => {
+      const e = await event({ price_chf: 80 });
+      await getPool().query(`INSERT INTO event_registrations (id, event_id, user_id) VALUES ('test-ev-r-del',$1,$2)`, [e.id, ANNA]);
+      await getPool().query(
+        `INSERT INTO event_payments (id, event_id, user_id, event_title, amount_chf, status)
+         VALUES ('test-ev-pay-del', $1, $2, 'x', 80, 'paid')`, [e.id, ANNA]);
+      const no = await call('DELETE', `/api/events/admin/${e.id}`, { token: tok(ADMIN) });
+      expect(no).toMatchObject({ status: 409, body: { error: 'event_paid' } });
+      expect(await regs(e.id)).toEqual([ANNA]);
+
+      // Taken off the event (and refunded in Stripe) by the team: now it can go.
+      await call('DELETE', `/api/events/admin/${e.id}/attendees/${ANNA}`, { token: tok(ADMIN) });
+      expect((await call('DELETE', `/api/events/admin/${e.id}`, { token: tok(ADMIN) })).status).toBe(200);
+      expect((await getPool().query(`SELECT 1 FROM event_payments WHERE id = 'test-ev-pay-del'`)).rowCount).toBe(1);
+    });
+
+    it('keeps an event that a collectible needs', async () => {
+      const e = await event();
+      const db = getPool();
+      try {
+        await db.query(`INSERT INTO collectible_series (id, name) VALUES ('test-ev-series', 'Test series')`);
+        await db.query(
+          `INSERT INTO collectible_cards (id, series_id, card_number, name, requires_event_id)
+           VALUES ('test-ev-card', 'test-ev-series', 1, 'Test card', $1)`, [e.id]);
+        expect(await call('DELETE', `/api/events/admin/${e.id}`, { token: tok(ADMIN) }))
+          .toMatchObject({ status: 409, body: { error: 'event_collectible' } });
+      } finally {
+        await db.query(`DELETE FROM collectible_series WHERE id = 'test-ev-series'`);
+      }
+      expect((await call('DELETE', `/api/events/admin/${e.id}`, { token: tok(ADMIN) })).status).toBe(200);
+    });
+
     it('offers the member list, and says when it cannot be read', async () => {
       const r = await call('GET', '/api/events/admin/members', { token: tok(ADMIN) });
       expect(r.body.data).toEqual([

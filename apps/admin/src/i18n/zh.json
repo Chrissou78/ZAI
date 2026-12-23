@@ -428,7 +428,8 @@
         "lifestyle": "生活方式",
         "product": "产品"
       },
-      "description": "描述",
+      "description": "摘要",
+      "descriptionHint": "显示在两个网站故事卡片上的简短文字。",
       "mediaUrl": "媒体链接（视频/文章）",
       "thumbnailUrl": "缩略图链接",
       "duration": "时长（视频用）",
@@ -836,8 +837,8 @@
         "slugInvalid": "Slug：小写字母、数字和单个连字符，最多 80 个字符。",
         "slugTaken": "另一篇故事已使用此 slug。",
         "slugNeeded": "故事需要 slug 才能显示在主站上。",
-        "body": "主站正文",
-        "bodyHint": "段落之间用空行分隔。",
+        "body": "文章正文",
+        "bodyHint": "打开故事时显示的完整文章，两个网站相同。段落之间用空行分隔。留空时显示摘要。",
         "exclusiveWarning": "此故事仅限会员，但也显示在主站：其标题、正文和图片将在主站公开。媒体链接仍只在俱乐部内提供。"
       }
     },
@@ -930,7 +931,9 @@
         "engageUnavailable": "无法读取 Engage，未导入任何内容，请稍后重试。",
         "alreadyRegistered": "该会员已报名。",
         "notMember": "此人不是 zai 会员。",
-        "notReady": "活动数据库正在更新，请一分钟后重试。"
+        "notReady": "活动数据库正在更新，请一分钟后重试。",
+        "deletePaid": "未删除：有人已为此活动付款。请先在 Stripe 退款并将其从参与者中移除，或隐藏此活动。",
+        "deleteCollectible": "未删除：有收藏品专为此活动的参加者保留。请改为隐藏此活动。"
       },
       "attendees": {
         "label": "参与者",
@@ -985,6 +988,16 @@
         "red": "Red",
         "black": "Black",
         "diamond": "Diamond"
+      },
+      "delete": {
+        "button": "删除",
+        "open": "删除 {{title}}",
+        "title": "删除此活动？",
+        "body": "活动将从俱乐部和主站永久消失，且无法撤销。如只想从两个网站撤下，请编辑活动并选择“隐藏”。",
+        "attendees": "已报名人数：{{n}}。他们将失去名额，且不会自动收到通知。",
+        "engage": "此活动来自 Engage：再次从 Engage 导入会将其恢复。",
+        "confirm": "永久删除",
+        "done": "活动已删除。"
       }
     }
   },

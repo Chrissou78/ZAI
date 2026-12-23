@@ -187,9 +187,15 @@ export default function StoryEditor({
             </select>
           </Field>
         </div>
-        <Field label={t('adminStore.mediaForm.description')}>
+        <Field label={t('adminStore.mediaForm.description')} hint={mainSiteFields ? t('adminStore.mediaForm.descriptionHint') : undefined}>
           <textarea value={d.description} onChange={(e) => set('description', e.target.value)} />
         </Field>
+        {/* The article is the same in the club and on the main site, so it does not depend on where the story appears. */}
+        {mainSiteFields && (
+          <Field label={t('adminStore.mainSite.story.body')} hint={t('adminStore.mainSite.story.bodyHint')}>
+            <textarea className="c-body" value={d.bodyText} onChange={(e) => set('bodyText', e.target.value)} />
+          </Field>
+        )}
         <Field label={t('adminStore.mediaForm.mediaUrl')}>
           <input value={d.media_url} onChange={(e) => set('media_url', e.target.value)} placeholder="https://..." />
         </Field>
@@ -255,17 +261,12 @@ export default function StoryEditor({
               </p>
             )}
             {d.placement !== 'club' && (
-              <>
-                <Field
-                  label={t('adminStore.mainSite.story.slug')}
-                  error={!d.slug.trim() ? t('adminStore.mainSite.story.slugNeeded') : undefined}
-                >
-                  <input value={d.slug} onChange={(e) => set('slug', e.target.value.toLowerCase())} placeholder="my-story" />
-                </Field>
-                <Field label={t('adminStore.mainSite.story.body')} hint={t('adminStore.mainSite.story.bodyHint')}>
-                  <textarea className="c-body" value={d.bodyText} onChange={(e) => set('bodyText', e.target.value)} />
-                </Field>
-              </>
+              <Field
+                label={t('adminStore.mainSite.story.slug')}
+                error={!d.slug.trim() ? t('adminStore.mainSite.story.slugNeeded') : undefined}
+              >
+                <input value={d.slug} onChange={(e) => set('slug', e.target.value.toLowerCase())} placeholder="my-story" />
+              </Field>
             )}
           </fieldset>
         )}

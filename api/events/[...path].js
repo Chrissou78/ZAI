@@ -7,7 +7,7 @@ import { getStripe, chargeContext, applyChargeRouting, onPaymentAccount } from '
 import { notifyOrder, notifyMember } from '../_lib/mailer.js';
 import { companyMembers } from '../_lib/companyMembers.js';
 import {
-  validateEventInput, listClubEvents, clubEventRow, toClubEvent, listPrice, tierAllows, tierName, pointsOf,
+  deleteEvent, validateEventInput, listClubEvents, clubEventRow, toClubEvent, listPrice, tierAllows, tierName, pointsOf,
   addRegistration, isRegistered, removeRegistration, listAttendees, importFromEngage,
 } from '../_lib/clubEvents.js';
 
@@ -317,6 +317,16 @@ async function handleAdminEvents(req, res, segments, adminId) {
        e.gallery ? JSON.stringify(e.gallery) : null, e.price_chf ?? null,
        setDiscount, e.discount_price_chf ?? null]);
     if (!r.rowCount) return done(404, { success: false, error: 'not_found' });
+    notifyMain().catch(() => {});
+    return done(200, { success: true });
+  }
+
+  // DELETE /api/events/admin/:id — for good; hiding (neither site) is the reversible way.
+  if (segments.length === 1 && method === 'DELETE') {
+    const r = await deleteEvent(db, segments[0]);
+    if (r === 'not_found') return done(404, { success: false, error: 'not_found' });
+    if (r !== 'ok') return done(409, { success: false, error: `event_${r}` });
+    console.log(`[events] event ${segments[0]} deleted by ${adminId}`);
     notifyMain().catch(() => {});
     return done(200, { success: true });
   }

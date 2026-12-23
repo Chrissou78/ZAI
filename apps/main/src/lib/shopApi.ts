@@ -227,7 +227,8 @@ export function toStory(s: ApiStory): Story {
     date: fmt(s.publishedAt, 'en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
     excerpt: text(s.description),
     img: text(s.thumbnailUrl),
-    body: s.body ?? [],
+    // No article text written: the summary is the article (the club does the same).
+    body: s.body?.length ? s.body : text(s.description).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
     featured: s.featured === true,
   }
 }

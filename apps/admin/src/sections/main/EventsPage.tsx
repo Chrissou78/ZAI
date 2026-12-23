@@ -9,7 +9,7 @@ import { Table } from '../../ui/Table'
 import { useToast } from '../../ui/Toast'
 import { EventAttendees } from './EventAttendees'
 import { EventEditor } from './EventEditor'
-import { eventsError, fetchEvents, importFromEngage, type AdminEvent } from './eventsApi'
+import { deleteEvent, eventsError, fetchEvents, importFromEngage, type AdminEvent } from './eventsApi'
 import { attendeeCount, eventPlacement, eventWhen, type EventPlacement } from './eventUtil'
 import './main.css'
 
@@ -29,6 +29,7 @@ export default function EventsPage() {
   const [filter, setFilter] = useState<Filter>('upcoming')
   const [editing, setEditing] = useState<AdminEvent | 'new' | null>(null)
   const [attendeesOf, setAttendeesOf] = useState<AdminEvent | null>(null)
+  const [deleting, setDeleting] = useState<AdminEvent | null>(null)
   const [importing, setImporting] = useState(false)
 
   const load = useCallback(async () => {
@@ -58,6 +59,17 @@ export default function EventsPage() {
       setImporting(false)
       toast(eventsError(e, t), 'error')
     }
+  }
+
+  const runDelete = async (e: AdminEvent) => {
+    try {
+      await deleteEvent(e.id)
+      toast(L('delete.done'))
+    } catch (err) {
+      toast(eventsError(err, t), 'error')
+    }
+    setDeleting(null)
+    load()
   }
 
   const ready = !loading && !loadFailed
@@ -174,11 +186,16 @@ export default function EventsPage() {
               key: 'edit',
               header: <span className="visually-hidden">{t('adminStore.common.edit')}</span>,
               align: 'right',
-              width: 80,
+              nowrap: true,
               render: (e) => (
-                <button type="button" className="btn btn--sm" onClick={() => setEditing(e)}>
-                  {t('adminStore.common.edit')}
-                </button>
+                <span className="m-rowactions">
+                  <button type="button" className="btn btn--sm" onClick={() => setEditing(e)}>
+                    {t('adminStore.common.edit')}
+                  </button>
+                  <button type="button" className="btn btn--sm m-delete" onClick={() => setDeleting(e)} aria-label={L('delete.open', { title: e.title })}>
+                    {L('delete.button')}
+                  </button>
+                </span>
               ),
             },
           ]}
@@ -202,6 +219,28 @@ export default function EventsPage() {
           event={attendeesOf}
           onClose={() => setAttendeesOf(null)}
           onChanged={(count) => setEvents((list) => list.map((x) => (x.id === attendeesOf.id ? { ...x, attendees: count } : x)))}
+        />
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          danger
+          title={L('delete.title')}
+          body={
+            <>
+              <p>
+                <strong>{deleting.title}</strong>
+                <br />
+                {when(deleting)}
+              </p>
+              <p>{L('delete.body')}</p>
+              {deleting.attendees > 0 && <p>{L('delete.attendees', { n: deleting.attendees })}</p>}
+              {deleting.imported_from === 'engage' && <p>{L('delete.engage')}</p>}
+            </>
+          }
+          confirmLabel={L('delete.confirm')}
+          onConfirm={() => runDelete(deleting)}
+          onCancel={() => setDeleting(null)}
         />
       )}
 

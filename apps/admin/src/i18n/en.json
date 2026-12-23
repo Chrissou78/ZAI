@@ -428,7 +428,8 @@
         "lifestyle": "Lifestyle",
         "product": "Product"
       },
-      "description": "Description",
+      "description": "Summary",
+      "descriptionHint": "Short text shown on the story cards, on both sites.",
       "mediaUrl": "Media URL (video/article link)",
       "thumbnailUrl": "Thumbnail URL",
       "duration": "Duration (for video)",
@@ -836,8 +837,8 @@
         "slugInvalid": "Slug: lowercase letters, digits and single dashes, at most 80 characters.",
         "slugTaken": "Another story already uses this slug.",
         "slugNeeded": "A story needs a slug before it can appear on the main site.",
-        "body": "Main-site text",
-        "bodyHint": "Separate paragraphs with a blank line.",
+        "body": "Article Text",
+        "bodyHint": "The full article, shown when the story is opened, on both sites. Separate paragraphs with a blank line. If left empty, the summary is shown instead.",
         "exclusiveWarning": "This story is members-only but also shown on the main site: its title, text and image become public there. The media link stays in the club."
       }
     },
@@ -930,7 +931,9 @@
         "engageUnavailable": "Engage could not be read. Nothing was imported; try again later.",
         "alreadyRegistered": "This member is already registered.",
         "notMember": "This person is not a zai member.",
-        "notReady": "The events database is being updated. Try again in a minute."
+        "notReady": "The events database is being updated. Try again in a minute.",
+        "deletePaid": "Not deleted: someone on this event has paid. Refund them in Stripe and remove them under Attendees first, or hide the event.",
+        "deleteCollectible": "Not deleted: a collectible is reserved for this event's attendees. Hide the event instead."
       },
       "attendees": {
         "label": "Attendees",
@@ -985,6 +988,16 @@
         "red": "Red",
         "black": "Black",
         "diamond": "Diamond"
+      },
+      "delete": {
+        "button": "Delete",
+        "open": "Delete {{title}}",
+        "title": "Delete this event?",
+        "body": "It disappears from the club and the main site for good. This cannot be undone. To take it off both sites but keep it here, edit it and choose Hidden.",
+        "attendees": "People registered: {{n}}. They lose their place and are not told automatically.",
+        "engage": "It came from Engage: running \"Import from Engage\" again would bring it back.",
+        "confirm": "Delete for good",
+        "done": "Event deleted."
       }
     }
   },

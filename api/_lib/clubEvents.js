@@ -265,6 +265,36 @@ export async function removeRegistration(db, eventId, userId) {
   return (await db.query('DELETE FROM event_registrations WHERE event_id = $1 AND user_id = $2', [eventId, userId])).rowCount > 0;
 }
 
+/**
+ * Deletes an event for good, with its registrations; payment records stay.
+ * Refused while someone still registered has paid ('paid': their money would be left
+ * without an event) or while a collectible is reserved for its attendees ('collectible').
+ * The row is locked, as in addRegistration, so nobody registers in between.
+ * Returns 'ok' | 'not_found' | 'paid' | 'collectible'.
+ */
+export async function deleteEvent(db, id) {
+  const c = await db.connect();
+  try {
+    await c.query('BEGIN');
+    const stop = async (why) => { await c.query('ROLLBACK'); return why; };
+    if (!(await c.query('SELECT 1 FROM events WHERE id = $1 FOR UPDATE', [id])).rowCount) return await stop('not_found');
+    const paid = await c.query(
+      `SELECT 1 FROM event_registrations r JOIN event_payments p ON p.event_id = r.event_id AND p.user_id = r.user_id
+        WHERE r.event_id = $1 AND p.status IN ('paid', 'refund_failed') LIMIT 1`, [id]);
+    if (paid.rowCount) return await stop('paid');
+    const card = await c.query('SELECT 1 FROM collectible_cards WHERE requires_event_id = $1 LIMIT 1', [id]);
+    if (card.rowCount) return await stop('collectible');
+    await c.query('DELETE FROM events WHERE id = $1', [id]);   // registrations go with it (ON DELETE CASCADE)
+    await c.query('COMMIT');
+    return 'ok';
+  } catch (e) {
+    await c.query('ROLLBACK').catch(() => {});
+    throw e;
+  } finally {
+    c.release();
+  }
+}
+
 /** The attendee list for the admin: profile names first, then what was saved at registration. */
 export async function listAttendees(db, eventId) {
   const r = await db.query(`

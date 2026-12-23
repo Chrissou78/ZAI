@@ -1633,11 +1633,13 @@ async function handleCollectibles(req, res, segments, method, userId) {
 }
 
 // ── MEDIA ───────────────────────────────────────────────
-// The club's own story columns. The main-site columns (show_on_main, slug,
-// body) are added by initDB on a best-effort basis, so they are only read or
-// written when mediaMainColumns() says they exist, and members never get them.
+// The club's own story columns. show_on_main, slug and body are added by initDB
+// on a best-effort basis, so they are only read or written when
+// mediaMainColumns() says they exist. body is the article text, the same in the
+// club and on the main site; members never get show_on_main and slug.
 const MEDIA_COLUMNS = `id, title, media_type, category, description, media_url,
               thumbnail_url, duration, exclusive, published_at, featured`;
+const articleColumn = () => (mediaMainColumns() ? ', body' : '');
 // A story placed on the main site only is hidden from members.
 const inClub = () => (mediaClubColumn() ? ' AND show_in_club' : '');
 
@@ -1646,7 +1648,7 @@ async function handleMedia(req, res, segments, method, decoded) {
   // GET /api/store/media
   if (method === 'GET' && segments.length === 0) {
     const r = await getPool().query(
-      `SELECT ${MEDIA_COLUMNS}
+      `SELECT ${MEDIA_COLUMNS}${articleColumn()}
        FROM media_stories
        WHERE active = true AND published_at <= NOW()${inClub()}
        ORDER BY featured DESC, published_at DESC`
@@ -1670,7 +1672,7 @@ async function handleMedia(req, res, segments, method, decoded) {
   // GET /api/store/media/:id
   if (method === 'GET' && segments.length === 1 && segments[0] !== 'admin') {
     const r = await getPool().query(
-      `SELECT ${MEDIA_COLUMNS}, active, created_at FROM media_stories WHERE id = $1 AND active = true${inClub()}`,
+      `SELECT ${MEDIA_COLUMNS}${articleColumn()}, active, created_at FROM media_stories WHERE id = $1 AND active = true${inClub()}`,
       [segments[0]]
     );
     if (!r.rows.length) return res.status(404).json({ error: 'Not found' });

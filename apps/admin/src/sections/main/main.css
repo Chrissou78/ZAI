@@ -13,6 +13,8 @@
 .m-error { color: var(--danger); font-size: 13px; line-height: 1.5; }
 .m-pos { color: var(--ok); font-weight: 600; }
 .m-neg { color: var(--danger); font-weight: 600; }
+.m-rowactions { display: inline-flex; gap: 6px; }
+.m-delete { color: var(--danger); }
 .m-low { color: var(--warn); font-weight: 600; }
 .m-stack > * + * { margin-top: 16px; }
 .m-note { padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--muted-soft); font-size: 13px; }

@@ -229,6 +229,13 @@ describe('events and journal', () => {
     })
   })
 
+  it('shows the summary as the article when no article text was written', () => {
+    const base = { slug: 's', title: 'S', publishedAt: '2026-12-01T12:00:00Z' }
+    expect(toStory({ ...base, description: 'One.\n\nTwo.', body: [] }).body).toEqual(['One.', 'Two.'])
+    expect(toStory({ ...base, description: 'Short.', body: ['Long.'] })).toMatchObject({ excerpt: 'Short.', body: ['Long.'] })
+    expect(toStory({ ...base, description: '', body: null }).body).toEqual([])
+  })
+
   it('reads events, the journal and one story', async () => {
     mockApi()
     const ev = await getEvents()

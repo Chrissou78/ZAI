@@ -428,7 +428,8 @@
         "lifestyle": "Životní styl",
         "product": "Produkt"
       },
-      "description": "Popis",
+      "description": "Shrnutí",
+      "descriptionHint": "Krátký text na kartách příběhů, na obou webech.",
       "mediaUrl": "URL média (odkaz na video/článek)",
       "thumbnailUrl": "URL náhledového obrázku",
       "duration": "Délka (u videa)",
@@ -836,8 +837,8 @@
         "slugInvalid": "Slug: malá písmena, číslice a jednotlivé pomlčky, nejvýše 80 znaků.",
         "slugTaken": "Tento slug už používá jiný příběh.",
         "slugNeeded": "Příběh potřebuje slug, než se může objevit na hlavním webu.",
-        "body": "Text pro hlavní web",
-        "bodyHint": "Odstavce oddělte prázdným řádkem.",
+        "body": "Text článku",
+        "bodyHint": "Celý článek, který se zobrazí po otevření příběhu, na obou webech. Odstavce oddělte prázdným řádkem. Pokud pole zůstane prázdné, zobrazí se shrnutí.",
         "exclusiveWarning": "Tento příběh je jen pro členy, ale zobrazuje se i na hlavním webu: jeho název, text a obrázek tam budou veřejné. Odkaz na média zůstává v klubu."
       }
     },
@@ -930,7 +931,9 @@
         "engageUnavailable": "Engage se nepodařilo načíst. Nic nebylo importováno; zkuste to později.",
         "alreadyRegistered": "Tento člen je již registrován.",
         "notMember": "Tato osoba není členem zai.",
-        "notReady": "Databáze akcí se právě aktualizuje. Zkuste to za minutu."
+        "notReady": "Databáze akcí se právě aktualizuje. Zkuste to za minutu.",
+        "deletePaid": "Nesmazáno: někdo za tuto akci zaplatil. Nejprve mu vraťte peníze ve Stripe a odeberte ho z účastníků, nebo akci skryjte.",
+        "deleteCollectible": "Nesmazáno: pro účastníky této akce je vyhrazen sběratelský předmět. Akci raději skryjte."
       },
       "attendees": {
         "label": "Účastníci",
@@ -985,6 +988,16 @@
         "red": "Red",
         "black": "Black",
         "diamond": "Diamond"
+      },
+      "delete": {
+        "button": "Smazat",
+        "open": "Smazat {{title}}",
+        "title": "Smazat tuto akci?",
+        "body": "Natrvalo zmizí z klubu i z hlavního webu. Nelze to vrátit zpět. Chcete-li ji jen skrýt na obou webech, upravte ji a zvolte „Skrytá“.",
+        "attendees": "Přihlášených osob: {{n}}. Přijdou o své místo a nebudou automaticky informovány.",
+        "engage": "Pochází z Engage: nový import z Engage by ji vrátil.",
+        "confirm": "Smazat natrvalo",
+        "done": "Akce smazána."
       }
     }
   },

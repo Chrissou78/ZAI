@@ -428,7 +428,8 @@
         "lifestyle": "Art de vivre",
         "product": "Produit"
       },
-      "description": "Description",
+      "description": "Résumé",
+      "descriptionHint": "Texte court affiché sur les cartes, sur les deux sites.",
       "mediaUrl": "URL du média (lien vidéo/article)",
       "thumbnailUrl": "URL de la vignette",
       "duration": "Durée (pour la vidéo)",
@@ -836,8 +837,8 @@
         "slugInvalid": "Slug : minuscules, chiffres et tirets simples, 80 caractères au plus.",
         "slugTaken": "Un autre article utilise déjà ce slug.",
         "slugNeeded": "Un article a besoin d'un slug avant de pouvoir apparaître sur le site principal.",
-        "body": "Texte du site principal",
-        "bodyHint": "Séparez les paragraphes par une ligne vide.",
+        "body": "Texte de l’article",
+        "bodyHint": "L’article complet, affiché à l’ouverture, sur les deux sites. Séparez les paragraphes par une ligne vide. Si le champ est vide, le résumé est affiché à la place.",
         "exclusiveWarning": "Cette story est réservée aux membres mais aussi affichée sur le site principal : son titre, son texte et son image y deviennent publics. Le lien média reste dans le club."
       }
     },
@@ -930,7 +931,9 @@
         "engageUnavailable": "Impossible de lire Engage. Rien n’a été importé ; réessayez plus tard.",
         "alreadyRegistered": "Ce membre est déjà inscrit.",
         "notMember": "Cette personne n’est pas membre zai.",
-        "notReady": "La base des événements est en cours de mise à jour. Réessayez dans une minute."
+        "notReady": "La base des événements est en cours de mise à jour. Réessayez dans une minute.",
+        "deletePaid": "Non supprimé : une personne inscrite a payé. Remboursez-la d’abord dans Stripe et retirez-la des participants, ou masquez l’événement.",
+        "deleteCollectible": "Non supprimé : un objet de collection est réservé aux participants de cet événement. Masquez plutôt l’événement."
       },
       "attendees": {
         "label": "Participants",
@@ -985,6 +988,16 @@
         "red": "Red",
         "black": "Black",
         "diamond": "Diamond"
+      },
+      "delete": {
+        "button": "Supprimer",
+        "open": "Supprimer {{title}}",
+        "title": "Supprimer cet événement ?",
+        "body": "Il disparaît définitivement du club et du site principal. Cette action est irréversible. Pour le retirer des deux sites en le gardant ici, modifiez-le et choisissez « Masqué ».",
+        "attendees": "Personnes inscrites : {{n}}. Elles perdent leur place et ne sont pas prévenues automatiquement.",
+        "engage": "Il vient d’Engage : relancer l’import depuis Engage le ferait revenir.",
+        "confirm": "Supprimer définitivement",
+        "done": "Événement supprimé."
       }
     }
   },

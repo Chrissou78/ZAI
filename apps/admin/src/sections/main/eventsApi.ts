@@ -82,6 +82,11 @@ export async function saveEvent(id: string | null, input: EventInput): Promise<v
   unwrap(id ? await api.put(`/events/admin/${enc(id)}`, input) : await api.post('/events/admin', input))
 }
 
+/** For good, with its registrations. Refused (event_paid) while someone still on it has paid. */
+export async function deleteEvent(id: string): Promise<void> {
+  unwrap(await api.delete(`/events/admin/${enc(id)}`))
+}
+
 export async function fetchAttendees(eventId: string): Promise<Attendee[]> {
   return unwrap<Attendee[]>(await api.get(`/events/admin/${enc(eventId)}/attendees`))
 }
@@ -109,6 +114,8 @@ const OWN_ERRORS: Record<string, string> = {
   engage_unavailable: 'adminStore.events.errors.engageUnavailable',
   already_registered: 'adminStore.events.errors.alreadyRegistered',
   not_member: 'adminStore.events.errors.notMember',
+  event_paid: 'adminStore.events.errors.deletePaid',
+  event_collectible: 'adminStore.events.errors.deleteCollectible',
   main_site_columns_missing: 'adminStore.events.errors.notReady',
 }
 
