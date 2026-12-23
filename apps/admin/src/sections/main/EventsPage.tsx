@@ -227,7 +227,7 @@ export default function EventsPage() {
           danger
           title={L('delete.title')}
           body={
-            <>
+            <div className="m-stack">
               <p>
                 <strong>{deleting.title}</strong>
                 <br />
@@ -236,7 +236,7 @@ export default function EventsPage() {
               <p>{L('delete.body')}</p>
               {deleting.attendees > 0 && <p>{L('delete.attendees', { n: deleting.attendees })}</p>}
               {deleting.imported_from === 'engage' && <p>{L('delete.engage')}</p>}
-            </>
+            </div>
           }
           confirmLabel={L('delete.confirm')}
           onConfirm={() => runDelete(deleting)}
