@@ -91,4 +91,4 @@
 ### Task 8: Deploy on Dokploy (controller)
 
 - [ ] Create GitHub repos `OC-Labs/zai-main` (deploy source) and `Chrissou78/zai-main` (mirror), push `main` to both.
-- [ ] Dokploy (dpc.onchainlabs.ch, project "zai"): application from GitHub `OC-Labs/zai-main` branch main, Railpack, port 3000, generated temporary domain, env vars from `.env.example`; deploy, open the domain; check every route at desktop and 390 px, bag flow, product variants, profile panel loads the WalletTwo iframe and a sign-in round-trip works (or record what blocks it, e.g. WalletTwo domain allow-list).
+- [ ] Dokploy (<Dokploy address>, project "zai"): application from GitHub `OC-Labs/zai-main` branch main, Railpack, port 3000, generated temporary domain, env vars from `.env.example`; deploy, open the domain; check every route at desktop and 390 px, bag flow, product variants, profile panel loads the WalletTwo iframe and a sign-in round-trip works (or record what blocks it, e.g. WalletTwo domain allow-list).

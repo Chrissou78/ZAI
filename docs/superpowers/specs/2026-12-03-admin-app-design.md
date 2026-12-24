@@ -28,7 +28,7 @@ inside the club's admin moves here, in a clean back-office layout.
   `apps/frontend` or `api/`.
 - **Serving + API proxy**: `apps/admin/server.mjs`, a small Node (express, already a root dep) server
   that serves the built files, answers unknown paths with `index.html` (SPA), and forwards
-  `/api/*` to `ZAI_API_URL` (the club API's internal Docker URL, e.g. `http://zai-zaiclub-dv1x8g:3000`)
+  `/api/*` to `ZAI_API_URL` (the club API's internal Docker URL, e.g. `http://<club-service>:3000`)
   with method, body, `Authorization`, `Content-Type`, and `X-Forwarded-For` (client IP appended) so
   the club's rate limits keep seeing real visitors. Same origin for the browser: no CORS, no API URL
   baked into the build. Upload size limit 10 MB (images are 8 MB max). Security headers:
@@ -89,7 +89,7 @@ only.
 
 - Dokploy app `zai-admin`, Dockerfile `apps/admin/Dockerfile`, context repo root, frozen lockfile,
   `--filter zai-admin...`, runtime `node apps/admin/server.mjs` on port 3000 as the `node` user.
-- Env: `ZAI_API_URL=http://zai-zaiclub-dv1x8g:3000`; build args none required
+- Env: `ZAI_API_URL=http://<club-service>:3000`; build args none required
   (`VITE_COMPANY_ID`, `VITE_ENV_LABEL` optional, read at build).
 - Domain `zai-admin.qwilon.com` (A record exists) with HTTPS (Let's Encrypt).
 - Club copy: `ADMIN_URL=https://zai-admin.qwilon.com`, `VITE_ADMIN_URL=https://zai-admin.qwilon.com`.

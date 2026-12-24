@@ -176,4 +176,4 @@ The main site and the admin are built from their own Dockerfiles, and the club w
 
 ---
 
-Built by [OnChain Labs](https://onchainlabs.ch) for zai. Private project, all rights reserved.
+Built by [OnChain Labs](https://onchainlabs.ch) for zai. The code is public to read; all rights reserved.

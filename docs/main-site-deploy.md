@@ -128,7 +128,7 @@ own admin pages keep working until then.
 - Dokploy service: Dockerfile build, Dockerfile path `apps/admin/Dockerfile`,
   build context the repository root (`.`), port 3000.
 - Runtime env `ZAI_API_URL`: the club service's internal URL on the Dokploy
-  network, `http://zai-zaiclub-dv1x8g:3000` (the club's Dokploy app name, port
+  network, `http://<club-service>:3000` (the club's Dokploy app name, port
   3000). The admin's own server serves the built files and forwards `/api/*` to
   it, so the browser only talks to the admin's origin (no CORS, no API address
   in the build). It refuses to start without it.
@@ -138,7 +138,7 @@ own admin pages keep working until then.
   as main-site paths such as `/assets/ski-onza.png`; the admin loads them from
   this address. Unset, those thumbnails stay blank.
 - Domain: `zai-admin.qwilon.com`. Add an A record for `zai-admin` in the
-  `qwilon.com` zone at OVH pointing to `188.245.100.184`, then add the domain
+  `qwilon.com` zone at OVH pointing to `<server IP>`, then add the domain
   to the service in Dokploy with HTTPS on and Let's Encrypt as the certificate
   provider. If the certificate does not appear (the browser gets Traefik's
   default certificate), save the domain again or reload Traefik in Dokploy so

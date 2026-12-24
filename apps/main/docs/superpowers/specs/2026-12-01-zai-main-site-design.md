@@ -31,7 +31,7 @@ Only phase 1 is specified in detail here; phases 2–4 get their own specs.
   opens soon.
 - Sign-in = the Experience Club's WalletTwo login, same accounts. No visible "Sign in"/"Register"
   buttons: a subtle profile icon top right, next to the bag.
-- Hosting: Dokploy (dpc.onchainlabs.ch), project "zai", from the mock-up on: a temporary generated
+- Hosting: Dokploy (<Dokploy address>), project "zai", from the mock-up on: a temporary generated
   domain until zai's real domain is pointed. Phase 2 adds Postgres and the media volume on the same
   server. Deploy source `OC-Labs/zai-main` (branch main, autodeploy); mirror `Chrissou78/zai-main`.
 
